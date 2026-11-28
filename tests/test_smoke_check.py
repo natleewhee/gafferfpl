@@ -104,3 +104,14 @@ def test_workflow_runs_only_after_successful_deploys():
         for step in job["steps"]:
             if "gh issue list" in step.get("run", ""):
                 assert "--author app/github-actions" in step["run"]
+
+
+def test_a_production_deploy_of_main_closes_the_not_deploying_alarm():
+    """With the Production branch set to main, main gets no Preview deployments, so only the smoke
+    job (on Production) can close the production-branch job's alarm."""
+    wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github/workflows/deploy-smoke.yml").read_text())
+    steps = wf["jobs"]["smoke"]["steps"]
+    close = next(s for s in steps if "not deploying to Production" in s.get("name", ""))
+    assert close["if"].startswith("success()")
+    assert "main is not deploying to Production" in close["run"]
+    assert 'commits/main' in close["run"], "only main's newest commit proves it"
