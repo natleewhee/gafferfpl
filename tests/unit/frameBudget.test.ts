@@ -44,11 +44,11 @@ test("choosing 3D again forgets the old figures", () => {
   assert.equal(latestFrameStats(), null);
 });
 
-test("only very low-powered devices start in 2D; the crowd rule stays stricter", () => {
+test("only very low-powered devices start in 2D; the stands rule stays stricter", () => {
   assert.equal(startIn2d({ hardwareConcurrency: 4 }), false, "Safari reports 4 cores on fast iPhones");
   assert.equal(startIn2d({ hardwareConcurrency: 2 }), true);
   assert.equal(startIn2d({ hardwareConcurrency: 8, deviceMemory: 2 }), true);
   assert.equal(startIn2d({ hardwareConcurrency: 8, connection: { saveData: true } }), true);
   assert.equal(startIn2d(undefined), false, "server render: 3D, as before");
-  assert.equal(lowPowerDevice({ hardwareConcurrency: 4 }), true, "no crowd on 4 cores, as before");
+  assert.equal(lowPowerDevice({ hardwareConcurrency: 4 }), true, "no stands on 4 cores, as before");
 });
