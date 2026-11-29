@@ -74,13 +74,16 @@ def load_bootstrap() -> dict | None:
     return load_json(path) if path else None
 
 
-def load_event_live_history() -> list[dict]:
-    """Current-season per-gameweek results, oldest first (KTD4)."""
+def _event_live_files() -> list[Path]:
     d = DATA_DIR / "event-live"
     if not d.exists():
         return []
-    files = sorted(d.glob("gw*.json"), key=lambda p: int(p.stem.removeprefix("gw")))
-    return [load_json(f) for f in files]
+    return sorted(d.glob("gw*.json"), key=lambda p: int(p.stem.removeprefix("gw")))
+
+
+def load_event_live_history() -> list[dict]:
+    """Current-season per-gameweek results, oldest first (KTD4)."""
+    return [load_json(f) for f in _event_live_files()]
 
 
 FORM_WINDOW = 5
@@ -101,6 +104,78 @@ def recent_form_by_id(window: int = FORM_WINDOW) -> dict[int, list[int | None]]:
         per_gw.append(gw_points)
     ids: set[int] = set().union(*per_gw) if per_gw else set()
     return {pid: [gw_points.get(pid) for gw_points in per_gw] for pid in ids}
+
+
+def recent_detail_by_id(window: int = FORM_WINDOW) -> tuple[list[int], dict[int, dict]]:
+    """The same gameweeks as ``recent_form_by_id``, with each player's minutes and the model's own
+    projection for that week as frozen before its deadline (``data/predictions``, see
+    scripts/log_predictions.py). Returns the gameweek numbers and, per player, ``minutes`` and
+    ``expected`` lists aligned with them; ``None`` where the player didn't feature or no prediction
+    was frozen for that week. Feeds the player sheet's "last five" stats."""
+    files = _event_live_files()[-window:]
+    gws = [int(f.stem.removeprefix("gw")) for f in files]
+    minutes_by_gw: list[dict[int, int]] = []
+    expected_by_gw: list[dict] = []
+    for f, gw in zip(files, gws):
+        payload = load_json(f)
+        minutes_by_gw.append(
+            {el["id"]: int((el.get("stats") or {}).get("minutes") or 0) for el in payload.get("elements", [])}
+        )
+        pred = DATA_DIR / "predictions" / f"gw{gw}.json"
+        expected_by_gw.append((load_json(pred).get("model") or {}) if pred.exists() else {})
+    ids: set[int] = set().union(*minutes_by_gw) if minutes_by_gw else set()
+    out: dict[int, dict] = {}
+    for pid in ids:
+        exp = [e.get(str(pid)) for e in expected_by_gw]
+        out[pid] = {
+            "minutes": [m.get(pid) for m in minutes_by_gw],
+            "expected": [round(float(v), 1) if isinstance(v, (int, float)) else None for v in exp],
+        }
+    return gws, out
+
+
+def captain_history(elements_by_id: dict) -> list[dict]:
+    """The owner's armband, week by week: who wore it (whoever FPL doubled, so the vice when the
+    captain didn't play), what he scored, and the best scorer in that week's picked XI. Read from
+    the finished weeks' public picks (``picks-<TEAM_ID>/gwN.json``) and ``event-live``. Owner only:
+    a guest lookup fetches one week's picks, not the season's."""
+    picks_dir = DATA_DIR / f"picks-{TEAM_ID}"
+    if not picks_dir.exists():
+        return []
+    rows = []
+    for f in sorted(picks_dir.glob("gw*.json"), key=lambda p: int(p.stem.removeprefix("gw"))):
+        gw = int(f.stem.removeprefix("gw"))
+        live = DATA_DIR / "event-live" / f"gw{gw}.json"
+        if not live.exists():
+            continue
+        points = {
+            el["id"]: int((el.get("stats") or {}).get("total_points") or 0)
+            for el in load_json(live).get("elements", [])
+        }
+        picks = load_json(f).get("picks", [])
+        xi = [p for p in picks if (p.get("position") or 99) <= 11]
+        if not xi:
+            continue
+        armband = next((p for p in picks if (p.get("multiplier") or 0) > 1), None) or next(
+            (p for p in picks if p.get("is_captain")), None
+        )
+        if armband is None:
+            continue
+        best = max(xi, key=lambda p: points.get(p["element"], 0))
+        name = lambda pid: elements_by_id.get(pid, {}).get("web_name", f"#{pid}")  # noqa: E731
+        rows.append(
+            {
+                "gameweek": gw,
+                "captainId": armband["element"],
+                "captain": name(armband["element"]),
+                "captainPoints": points.get(armband["element"], 0),
+                "multiplier": int(armband.get("multiplier") or 1),
+                "bestId": best["element"],
+                "best": name(best["element"]),
+                "bestPoints": points.get(best["element"], 0),
+            }
+        )
+    return rows
 
 
 def load_fixtures() -> list[dict]:
@@ -571,13 +646,18 @@ def _player_card(
     elements_by_id: dict,
     teams_by_id: dict,
     form_by_id: dict[int, list[int | None]] | None = None,
+    detail_by_id: dict[int, dict] | None = None,
 ) -> dict:
     el = elements_by_id.get(pid, {})
+    detail = (detail_by_id or {}).get(pid) or {}
     return {
         # FPL's photo code (the headshot is served as <code>.png) and the last
         # few gameweeks' points, for the pitch tokens.
         "code": el.get("code"),
         "recentPoints": (form_by_id or {}).get(pid, []),
+        "recentMinutes": detail.get("minutes", []),
+        "recentExpected": detail.get("expected", []),
+        "selectedByPercent": float(el.get("selected_by_percent") or 0),
         "id": pid,
         "webName": el.get("web_name", "???"),
         "team": teams_by_id.get(el.get("team"), "???"),
@@ -1181,6 +1261,7 @@ def build_pool_context(bootstrap: dict, target_gw: int) -> dict:
         return legs_by_gw
 
     form_by_id = recent_form_by_id()
+    recent_gws, detail_by_id = recent_detail_by_id()
     pool = []
     for pid in pool_ids:
         el = elements_by_id.get(pid, {})
@@ -1212,6 +1293,9 @@ def build_pool_context(bootstrap: dict, target_gw: int) -> dict:
                 "form": float(el.get("form") or 0),
                 "code": el.get("code"),
                 "recentPoints": form_by_id.get(pid, []),
+                "recentMinutes": (detail_by_id.get(pid) or {}).get("minutes", []),
+                "recentExpected": (detail_by_id.get(pid) or {}).get("expected", []),
+                "priceWatch": _price_change_info(el),
                 "perGameweek": [round(v, 2) for v in per_gw],
                 "total": round(sum(per_gw), 2),
                 "opponents": _pool_opponents(el.get("team")),
@@ -1233,6 +1317,7 @@ def build_pool_context(bootstrap: dict, target_gw: int) -> dict:
         "baselineWindow": baseline_window,
         "minutesRiskById": minutes_risk_by_id,
         "residualsByPosition": residuals_by_position,
+        "recentGameweeks": recent_gws,
         "pool": pool,
     }
 
@@ -1272,6 +1357,7 @@ def build_personal_forecast(
     pool = pool_ctx["pool"]
     season_history = season_history or {}
     form_by_id = recent_form_by_id()
+    recent_gws, detail_by_id = recent_detail_by_id()
 
     # ``picks``/``entry_history`` are the based-on gameweek's own (reviewed in
     # lastGameweek). ``squad_picks``/``squad_entry_history`` are the squad held
@@ -1297,7 +1383,7 @@ def build_personal_forecast(
                 players.append(held)
             continue
         detail = model.project_detail(feature_frame.loc[pid], target_gw, ctx)
-        card = _player_card(pid, elements_by_id, teams_by_id, form_by_id)
+        card = _player_card(pid, elements_by_id, teams_by_id, form_by_id, detail_by_id)
         sell_price = card["price"]  # public data has no purchase price; assume bought at today's
         card["sellPrice"] = sell_price
         card["projectedPoints"] = detail.get("points")
@@ -1635,6 +1721,8 @@ def build_personal_forecast(
         # Per-team chip windows (None = unknown, see compute_chip_status).
         "chips": compute_chip_status(bootstrap.get("chips"), season_history.get("chips"), target_gw),
         "history": build_history(season_history, include_model_record),
+        # the gameweeks the cards' recentPoints / recentMinutes / recentExpected cover, oldest first
+        "recentGameweeks": recent_gws,
     }
     return forecast
 
@@ -1721,6 +1809,8 @@ def main(now: datetime | None = None) -> int:
         squad_entry_history=squad_entry_history,
         free_hit_reverted_from=squad_from_gw,
     )
+    # the owner's armband record; a guest lookup only has one week's picks
+    forecast["captainHistory"] = captain_history(pool_ctx["elementsById"])
 
     out_dir = DATA_DIR / "forecast"
     out_dir.mkdir(parents=True, exist_ok=True)

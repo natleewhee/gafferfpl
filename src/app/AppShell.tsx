@@ -50,6 +50,8 @@ import { inviteShareData } from "@/lib/invite";
 import { STALE_AFTER_HOURS, describeAge, forecastAgeHours, sgDateTime } from "@/lib/time";
 import CaptainShortlist from "./CaptainShortlist";
 import FixtureTicker from "./FixtureTicker";
+import SeasonStats from "./SeasonStats";
+import TeamFixtures from "./TeamFixtures";
 import { liveTransfers, type PendingTransfer } from "@/lib/transfers";
 import type { TransferTools } from "./ReplaceSheet";
 import { readShownPitchView, setPitchAmbient, setPitchView, usePitch3dFallback, usePitch3dUnavailable, usePitchAmbient, useShownPitchView, usePrefersReducedMotion } from "@/lib/pitchView";
@@ -915,6 +917,7 @@ export default function AppShell({
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
       <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
 
+      {forecast.history && <SeasonStats history={forecast.history} captainWeeks={isGuest ? null : forecast.captainHistory} />}
       {forecast.history && <History history={forecast.history} />}
 
       {!isGuest && <ParCalibrationModule calibration={forecast.parCalibration} />}
@@ -955,6 +958,8 @@ export default function AppShell({
           }
         />
       )}
+
+      {(forecast.pool?.length ?? 0) > 0 && <TeamFixtures pool={forecast.pool} firstGameweek={forecast.targetGameweek} />}
 
       {isGuest ? (
         <Panel>

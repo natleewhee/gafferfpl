@@ -769,6 +769,87 @@ def test_player_card_carries_photo_code_and_recent_points():
     assert bare["recentPoints"] == []
 
 
+def _write(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload))
+
+
+def _live(*rows):
+    return {"elements": [{"id": i, "stats": {"minutes": m, "total_points": p}} for i, m, p in rows]}
+
+
+def test_recent_detail_lines_up_minutes_and_frozen_xp_with_the_gameweeks(monkeypatch, tmp_path):
+    _write(tmp_path / "event-live" / "gw8.json", _live((1, 90, 2)))  # outside the window
+    _write(tmp_path / "event-live" / "gw9.json", _live((1, 90, 6), (2, 0, 0)))
+    _write(tmp_path / "event-live" / "gw10.json", _live((1, 60, 9)))
+    _write(tmp_path / "event-live" / "gw11.json", _live((1, 0, 0), (2, 90, 4)))
+    _write(tmp_path / "predictions" / "gw9.json", {"model": {"1": 5.24, "2": 1.0}})
+    # no prediction frozen for GW10
+    _write(tmp_path / "predictions" / "gw11.json", {"model": {"1": 4.96}})
+    monkeypatch.setattr(cf, "DATA_DIR", tmp_path)
+
+    gws, detail = cf.recent_detail_by_id(window=3)
+
+    assert gws == [9, 10, 11]  # numeric order, not gw10 < gw9
+    assert detail[1] == {"minutes": [90, 60, 0], "expected": [5.2, None, 5.0]}
+    assert detail[2] == {"minutes": [0, None, 90], "expected": [1.0, None, None]}
+
+
+def test_recent_detail_is_empty_without_results(monkeypatch, tmp_path):
+    monkeypatch.setattr(cf, "DATA_DIR", tmp_path)
+    assert cf.recent_detail_by_id() == ([], {})
+
+
+def test_captain_history_follows_the_armband_and_the_best_starter(monkeypatch, tmp_path):
+    picks_dir = tmp_path / f"picks-{cf.TEAM_ID}"
+
+    def picks(captain, vice, doubled):
+        rows = []
+        for pos, pid in enumerate([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], start=1):
+            rows.append({
+                "element": pid, "position": pos, "is_captain": pid == captain, "is_vice_captain": pid == vice,
+                "multiplier": 2 if pid == doubled else (0 if pos > 11 else 1),
+            })
+        return {"picks": rows, "active_chip": None}
+
+    _write(picks_dir / "gw1.json", picks(captain=3, vice=4, doubled=3))
+    _write(tmp_path / "event-live" / "gw1.json", _live((3, 90, 6), (5, 90, 12), (13, 90, 20)))
+    # GW2: the captain didn't play, so FPL doubled the vice
+    _write(picks_dir / "gw2.json", picks(captain=3, vice=4, doubled=4))
+    _write(tmp_path / "event-live" / "gw2.json", _live((3, 0, 0), (4, 90, 8)))
+    # GW3 has picks but no results yet: skipped
+    _write(picks_dir / "gw3.json", picks(captain=3, vice=4, doubled=3))
+    _write(picks_dir / "live" / "gw3.json", picks(captain=3, vice=4, doubled=3))  # not a finished week
+    monkeypatch.setattr(cf, "DATA_DIR", tmp_path)
+    names = {3: {"web_name": "Saka"}, 4: {"web_name": "Palmer"}, 5: {"web_name": "Haaland"}}
+
+    rows = cf.captain_history(names)
+
+    assert [r["gameweek"] for r in rows] == [1, 2]
+    assert rows[0] == {
+        "gameweek": 1, "captainId": 3, "captain": "Saka", "captainPoints": 6, "multiplier": 2,
+        # the bench player's 20 doesn't count: only the picked XI could have worn it
+        "bestId": 5, "best": "Haaland", "bestPoints": 12,
+    }
+    assert rows[1]["captain"] == "Palmer" and rows[1]["captainPoints"] == 8
+    assert rows[1]["best"] == "Palmer"
+
+
+def test_captain_history_is_empty_without_picks(monkeypatch, tmp_path):
+    monkeypatch.setattr(cf, "DATA_DIR", tmp_path)
+    assert cf.captain_history({}) == []
+
+
+def test_player_card_carries_minutes_expected_and_ownership():
+    elements = {7: {"web_name": "Saka", "team": 1, "element_type": 3, "now_cost": 100, "selected_by_percent": "41.2"}}
+    card = cf._player_card(7, elements, {1: "ARS"}, {7: [5]}, {7: {"minutes": [90], "expected": [5.1]}})
+    assert card["recentMinutes"] == [90]
+    assert card["recentExpected"] == [5.1]
+    assert card["selectedByPercent"] == 41.2
+    bare = cf._player_card(7, elements, {1: "ARS"})
+    assert bare["recentMinutes"] == [] and bare["recentExpected"] == []
+
+
 # --- Chip windows (2026/27: two of each chip, GW1-19 and GW20-38) ---
 
 def _bootstrap_chips() -> list[dict]:

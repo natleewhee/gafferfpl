@@ -5,6 +5,7 @@ import type { ForecastPlayer, OpponentLeg, ProjectionComponents } from "@/lib/sn
 import { availabilityFlag } from "@/lib/availability";
 import { OppChip } from "./Pitch";
 import BottomSheet from "./BottomSheet";
+import { Market, RecentForm } from "./PlayerStats";
 
 const COMPONENT_LABEL: Record<keyof ProjectionComponents, string> = {
   appearance: "Appearance",
@@ -50,6 +51,7 @@ export default function PlayerBreakdownSheet({
   onClose,
   footer,
   peek = false,
+  recentGameweeks,
 }: {
   player: ForecastPlayer;
   xp: number | null;
@@ -60,6 +62,8 @@ export default function PlayerBreakdownSheet({
   footer?: ReactNode; // an action under the details, e.g. "Replace this player"
   /** Open as a short card first (used with the 3D pitch). */
   peek?: boolean;
+  /** the weeks player.recentPoints covers (Forecast.recentGameweeks) */
+  recentGameweeks?: number[];
 }) {
   const b = player.breakdown;
   const components = isTargetGw && b.components ? b.components : null;
@@ -177,6 +181,8 @@ export default function PlayerBreakdownSheet({
           </>
         )}
       </dl>
+      <RecentForm player={player} gameweeks={recentGameweeks} />
+      <Market player={player} />
       {footer && <div className="mt-4">{footer}</div>}
     </BottomSheet>
   );
