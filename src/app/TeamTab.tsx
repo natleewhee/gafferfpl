@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { sgDayTime } from "@/lib/time";
-import { initialTeamMode, type TeamMode } from "@/lib/teamMode";
+import { initialTeamMode, urlPicksHalf, type TeamMode } from "@/lib/teamMode";
 import { markTeamSwitch } from "@/lib/teamSwitch";
 
 /** Live and Squad in one tab: the same fifteen players, now (live points) or next (the
@@ -13,11 +13,17 @@ export default function TeamTab({
   next,
   deadline,
   nextGameweek,
+  liveWeekLastKickoff,
+  liveWeekOver,
 }: {
   now: ReactNode;
   next: ReactNode;
   deadline: string | null | undefined;
   nextGameweek: number;
+  /** last kickoff of the week before nextGameweek, from the fixtures snapshot */
+  liveWeekLastKickoff?: string | null;
+  /** from the live tracker's first poll: whether every match of the live week is finished (null = not known yet) */
+  liveWeekOver?: boolean | null;
 }) {
   // the server render shows the plan; the browser picks the right half after mount
   const [mode, setMode] = useState<TeamMode>("next");
@@ -53,7 +59,7 @@ export default function TeamTab({
   };
 
   useEffect(() => {
-    const start = initialTeamMode(window.location.search, deadline, Date.now());
+    const start = initialTeamMode(window.location.search, deadline, Date.now(), liveWeekLastKickoff);
     const startTimer = setTimeout(() => {
       modeRef.current = start;
       setMode(start);
@@ -83,6 +89,21 @@ export default function TeamTab({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per page load
   }, []);
+
+  // The fixtures snapshot can be a day old (a match moved, or one running late): the live tracker's
+  // first answer settles which half opens, unless the viewer or the URL already chose one. Only
+  // once, so a final whistle never moves the page from under someone watching it.
+  const settled = useRef(false);
+  useEffect(() => {
+    if (liveWeekOver == null || settled.current) return;
+    settled.current = true;
+    if (chosen.current || urlPicksHalf(window.location.search)) return;
+    const deadlineMs = deadline ? Date.parse(deadline) : NaN;
+    if (!(Number.isFinite(deadlineMs) && Date.now() < deadlineMs)) return; // past the deadline: Now either way
+    const t = setTimeout(() => switchTo(liveWeekOver ? "next" : "now"), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deadline is fixed for the page
+  }, [liveWeekOver]);
 
   const pick = (m: TeamMode) => {
     chosen.current = true;

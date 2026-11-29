@@ -579,6 +579,17 @@ function latestDeadline(): string {
   return latestForecast().deadlineTime;
 }
 
+/** The last kickoff of the week before the forecast's, from the committed fixtures snapshot. */
+function liveWeekLastKickoff(): number {
+  const dir = join(__dirname, "..", "..", "data", "fixtures");
+  const latest = readdirSync(dir).filter((f) => f.endsWith(".json")).sort().at(-1)!;
+  const gw = latestForecast().targetGameweek - 1;
+  const kos = (JSON.parse(readFileSync(join(dir, latest), "utf8")).fixtures as { event: number | null; kickoff_time: string | null }[])
+    .filter((f) => f.event === gw && f.kickoff_time)
+    .map((f) => Date.parse(f.kickoff_time!));
+  return Math.max(...kos);
+}
+
 test.describe("Deadline banner", () => {
   test("counts down before the deadline and is gone after it", async ({ page, context }) => {
     const deadline = Date.parse(latestDeadline());
@@ -1385,13 +1396,43 @@ test.describe("Opens on the right view for the week", () => {
   const activeTab = (page: Page) => page.locator(".sticky .segment button[data-active='true']");
   const pressed = (page: Page, half: "Now" | "Next") => expect(teamHalf(page, half)).toHaveAttribute("aria-pressed", "true");
 
+  // after this week's games are all over (2.5 hours after the last kickoff) and before next week's deadline
+  const between = () => Math.min(liveWeekLastKickoff() + 3 * 3_600_000, Date.parse(latestDeadline()) - 3_600_000);
+
   test("before the deadline it opens on Team · Next with the week's decisions", async ({ page }) => {
-    await page.clock.install({ time: Date.parse(latestDeadline()) - 3 * 24 * 3_600_000 });
+    await page.clock.install({ time: between() });
     await mockLive(page, { current: "a" });
     await page.goto("/");
     await expect(activeTab(page)).toHaveText("Team");
     await pressed(page, "Next");
     await expect(page.getByText("THIS WEEK’S DECISIONS")).toBeVisible();
+  });
+
+  test("while this week's games are still being played it opens on Now", async ({ page }) => {
+    await page.clock.install({ time: liveWeekLastKickoff() - 3_600_000 });
+    await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+    await page.goto("/");
+    await expect(activeTab(page)).toHaveText("Team");
+    await pressed(page, "Now");
+  });
+
+  test("the live tracker's answer wins over the fixtures snapshot: a match still running opens Now", async ({ page }) => {
+    await page.clock.install({ time: between() });
+    const gw = latestForecast().targetGameweek - 1;
+    await page.route("**/api/live*", (route) => {
+      if (route.request().url().includes("squad=1")) return route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+      const live = JSON.parse(fixture("live-a.json"));
+      return route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...live, gameweek: gw }) }); // live-a has unfinished games
+    });
+    await page.goto("/");
+    await pressed(page, "Now");
+  });
+
+  test("a link to the plan still opens Next while games are being played", async ({ page }) => {
+    await page.clock.install({ time: liveWeekLastKickoff() - 3_600_000 });
+    await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+    await page.goto("/?tab=squad");
+    await pressed(page, "Next");
   });
 
   test("it flips to Now by itself when the deadline passes", async ({ page }) => {
