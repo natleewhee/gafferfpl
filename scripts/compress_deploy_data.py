@@ -46,7 +46,7 @@ FULL_ARCHIVE_DIRS = ["history", "understat"]
 LATEST_ONLY_DIRS = ["bootstrap-static", "fixtures", "minutes-model", "entity-resolution"]
 
 # Small, and the whole season's worth is read every time (not just latest).
-FULL_SMALL_DIRS = ["event-live"]
+FULL_SMALL_DIRS = ["event-live", "predictions"]
 
 # Single files read directly, not through latest_file().
 EXTRA_FILES = ["record/residuals.json"]

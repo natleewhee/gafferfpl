@@ -137,6 +137,11 @@ export type PlayerCard = {
   newToFpl?: boolean;
   code?: number | null; // FPL photo code (headshot filename)
   recentPoints?: (number | null)[]; // last few gameweeks' points, oldest first; null = didn't play
+  /** Same weeks as recentPoints (Forecast.recentGameweeks): minutes played, and the model's xP
+   * frozen before that week's deadline. null = not in that week's data. */
+  recentMinutes?: (number | null)[];
+  recentExpected?: (number | null)[];
+  selectedByPercent?: number;
 };
 
 export type ForecastPlayer = PlayerCard & {
@@ -237,6 +242,21 @@ export type Forecast = {
   // team you asked for" after a team-ID switch.
   teamName?: string;
   managerName?: string;
+  /** The gameweeks the cards' recentPoints/recentMinutes/recentExpected cover, oldest first. */
+  recentGameweeks?: number[];
+  /** The app owner's armband, week by week (absent for a guest, and on older forecasts). */
+  captainHistory?: CaptainWeek[] | null;
+};
+
+export type CaptainWeek = {
+  gameweek: number;
+  captainId: number;
+  captain: string; // whoever FPL doubled: the vice when the captain didn't play
+  captainPoints: number; // raw, before the multiplier
+  multiplier: number; // 2, or 3 on a Triple Captain week
+  bestId: number;
+  best: string; // the top scorer in that week's picked XI
+  bestPoints: number;
 };
 
 /** A personal fit of log(overall rank) ~ intercept + slope*(points - gameweek
@@ -268,6 +288,9 @@ export type PoolPlayer = {
   components: ProjectionComponents | null; // target-GW-only breakdown, for the live tracker's decay math
   code?: number | null; // FPL photo code (headshot filename)
   recentPoints?: (number | null)[]; // last few gameweeks' points, oldest first; null = didn't play
+  recentMinutes?: (number | null)[];
+  recentExpected?: (number | null)[];
+  priceWatch?: PriceWatch | null;
 };
 
 // A scenario's transfer-in/out player, as it should be shown in the UI.

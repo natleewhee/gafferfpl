@@ -18,7 +18,7 @@ function legLabel(l: { team: string | null; wasHome: boolean; fdrRating: number 
 }
 
 /** The difficulty colour is a bar beside the text, never the only signal: the opponent is always written. */
-function Cell({ cell, gw }: { cell: TickerCell; gw: number }) {
+export function Cell({ cell, gw }: { cell: TickerCell; gw: number }) {
   if (cell.kind === "blank") {
     return (
       <span className="block text-center text-[10px] text-ink-faint" aria-label={`GW${gw}: no fixture`} data-cell="blank">
@@ -144,6 +144,7 @@ export default function FixtureTicker({
           opponents={target.players.find((p) => p.id === opened.id)?.opponents ?? []}
           gameweek={target.gameweek}
           isTargetGw
+          recentGameweeks={forecast.recentGameweeks}
           onClose={() => {
             setOpenId(null);
             triggerRef.current?.focus();

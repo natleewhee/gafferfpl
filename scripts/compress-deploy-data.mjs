@@ -21,7 +21,7 @@ const OUT_DIR = join(ROOT, "data-deploy");
 
 const FULL_ARCHIVE_DIRS = ["history", "understat"];
 const LATEST_ONLY_DIRS = ["bootstrap-static", "fixtures", "minutes-model", "entity-resolution"];
-const FULL_SMALL_DIRS = ["event-live"];
+const FULL_SMALL_DIRS = ["event-live", "predictions"];
 const EXTRA_FILES = ["record/residuals.json"];
 // The daily cron's pickled build_pool_context() output (see
 // scripts/compute_forecast.py's save_pool_context()) -- a .pkl, not .json,

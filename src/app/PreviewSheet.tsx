@@ -5,6 +5,7 @@ import type { PoolPlayer } from "@/lib/snapshots";
 import { removeTransfer } from "@/lib/transfersClient";
 import type { PendingTransfer } from "@/lib/transfers";
 import BottomSheet from "./BottomSheet";
+import { Market, RecentForm } from "./PlayerStats";
 
 /** What a tap on a previewed (saved-but-not-yet-rebuilt) player shows: who
  * they replace, the numbers that are known, and a way to undo the transfer. */
@@ -18,6 +19,7 @@ export default function PreviewSheet({
   onClose,
   applied = false,
   peek = false,
+  recentGameweeks,
 }: {
   incoming: PoolPlayer;
   replaces: string;
@@ -30,6 +32,7 @@ export default function PreviewSheet({
   applied?: boolean;
   /** Open as a short card first (used with the 3D pitch). */
   peek?: boolean;
+  recentGameweeks?: number[];
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +67,8 @@ export default function PreviewSheet({
         <dt className="text-ink-faint">Form</dt>
         <dd className="text-right font-mono text-ink">{incoming.form.toFixed(1)}</dd>
       </dl>
+      <RecentForm player={incoming} gameweeks={recentGameweeks} />
+      <Market player={incoming} />
       {!applied && (
       <button
         type="button"

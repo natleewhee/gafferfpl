@@ -554,6 +554,7 @@ export default function Pitch({
         <PreviewSheet
           applied={previewTok.preview.applied}
           peek={view === "3d"}
+          recentGameweeks={forecast.recentGameweeks}
           incoming={previewTok.preview.pool}
           replaces={previewTok.preview.replaces}
           outId={previewTok.preview.outId}
@@ -572,6 +573,7 @@ export default function Pitch({
           isTargetGw={isTargetGw}
           onClose={closeSheet}
           peek={view === "3d"}
+          recentGameweeks={forecast.recentGameweeks}
           footer={
             transferTools && isTargetGw ? (
               <button
