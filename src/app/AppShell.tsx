@@ -645,6 +645,7 @@ export default function AppShell({
   pitchKits,
   footer,
   build,
+  lastKickoffs,
 }: {
   initialForecast: Forecast;
   bootstrap: BootstrapSnapshot;
@@ -655,6 +656,8 @@ export default function AppShell({
   footer: ReactNode;
   /** Short commit id of this deploy, shown in About so a problem report can name it. */
   build?: string | null;
+  /** last kickoff of each gameweek, from the fixtures snapshot (picks the Team tab's opening half) */
+  lastKickoffs?: Record<number, string>;
 }) {
   const [aboutOpen, setAboutOpen] = useState(false);
   // Focus goes back to what opened About. From Team options that item is gone with the closed menu,
@@ -695,6 +698,8 @@ export default function AppShell({
   // Whether matches are live right now (reported by the Live tab), so the
   // recap card can fold itself away while there's football to watch.
   const [liveActive, setLiveActive] = useState(false);
+  // Whether every match of the live gameweek is over (the Live tab's first poll); null until it answers.
+  const [liveWeek, setLiveWeek] = useState<{ gameweek: number; allFinished: boolean } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // A guest forecast can take ~10s on a cold start: after a few seconds say so.
@@ -904,6 +909,7 @@ export default function AppShell({
       <LiveTracker
         teamId={isViewingSharedLink ? teamId : null}
         onActive={setLiveActive}
+        onWeek={setLiveWeek}
       />
       <RecapCard teamId={isViewingSharedLink ? teamId : null} collapsed={liveActive} />
     </>
@@ -1042,6 +1048,8 @@ export default function AppShell({
                       next={squadTab}
                       deadline={forecast.deadlineTime}
                       nextGameweek={forecast.targetGameweek}
+                      liveWeekLastKickoff={lastKickoffs?.[forecast.targetGameweek - 1] ?? null}
+                      liveWeekOver={liveWeek ? liveWeek.gameweek < forecast.targetGameweek - 1 || liveWeek.allFinished : null}
                     />
                   ),
                 },

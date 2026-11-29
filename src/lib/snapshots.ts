@@ -495,6 +495,20 @@ function readForecastCached(filePath: string): Forecast {
   return forecast;
 }
 
+/** The last kickoff of each gameweek, from the latest fixtures snapshot (postponed games, with no
+ * kickoff time, are left out). The Team tab uses it to tell whether a gameweek is still being played. */
+export function loadLastKickoffs(): Record<number, string> {
+  const found = latestFile("fixtures");
+  if (!found) return {};
+  const raw = JSON.parse(fs.readFileSync(found.filePath, "utf-8"));
+  const out: Record<number, string> = {};
+  for (const f of (raw.fixtures ?? []) as { event: number | null; kickoff_time: string | null }[]) {
+    if (f.event == null || !f.kickoff_time) continue;
+    if (!out[f.event] || Date.parse(f.kickoff_time) > Date.parse(out[f.event])) out[f.event] = f.kickoff_time;
+  }
+  return out;
+}
+
 export function loadBootstrapSnapshot(): BootstrapSnapshot | null {
   const found = latestFile("bootstrap-static");
   if (!found) return null;

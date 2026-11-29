@@ -557,7 +557,7 @@ function estimateRank(
 
 const MATCH_MINUTES = 90;
 const OFF_PITCH_MIN_POLL_GAP_MS = 90_000;
-const MATCH_WINDOW_TAIL_MS = 150 * 60_000;
+export const MATCH_WINDOW_TAIL_MS = 150 * 60_000;
 
 /** Still-to-play fraction of a 90-minute match (KTD6). Stoppage time clamps to 0. */
 export function decayFactor(minute: number): number {

@@ -46,9 +46,12 @@ const useOnline = () =>
 export default function LiveTracker({
   teamId,
   onActive,
+  onWeek,
 }: {
   // Told whenever matches go live or stop, so other cards can make way.
   onActive?: (active: boolean) => void;
+  // Told the live gameweek's state after each poll, so the Team tab can open on the right half.
+  onWeek?: (week: { gameweek: number; allFinished: boolean }) => void;
   // Set only while viewing a shared link that differs from the saved
   // cookie (AppShell's isViewingSharedLink) -- passed through explicitly
   // so this tab follows the URL's team, not whatever's saved, per the
@@ -94,6 +97,13 @@ export default function LiveTracker({
   useEffect(() => {
     onActive?.(active);
   }, [active, onActive]);
+
+  const cur = polls.cur;
+  const week = cur && cur.fixtures.length > 0 ? { gameweek: cur.gameweek, allFinished: cur.fixtures.every((f) => f.finished) } : null;
+  useEffect(() => {
+    if (week) onWeek?.(week);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the week's state changes
+  }, [week?.gameweek, week?.allFinished, onWeek]);
 
   useEffect(() => {
     if (!active) return; // stopped outside match windows (AE6, R8)
