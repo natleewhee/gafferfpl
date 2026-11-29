@@ -416,9 +416,9 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
     reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   } catch {}
 
-  // goals, nets and boards everywhere; stands and a crowd where the device can take them
+  // goals, nets and boards everywhere; empty stands where the device can take them
   const stadium = buildStadium(scene, own, {
-    crowd: !lowPowerDevice(typeof navigator === "undefined" ? undefined : (navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } })),
+    stands: !lowPowerDevice(typeof navigator === "undefined" ? undefined : (navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } })),
     reduceMotion,
   });
   let pushedIn = false; // the camera has pushed in on a live goal and should come back after it
@@ -1200,7 +1200,7 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
       f.anim.queue = [kind];
       startNext(f, 0);
       if (kind === "goal") {
-        // the net ripples and the crowd jumps; the camera pushes part of the way in, and back after
+        // the net ripples; the camera pushes part of the way in, and back after
         stadium.goal();
         goTo(goalPushShot(f.homeX, f.homeZ, f.scale));
         pushedIn = true;

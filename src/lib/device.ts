@@ -4,7 +4,7 @@
 
 export type DeviceHints = { hardwareConcurrency?: number; deviceMemory?: number; connection?: { saveData?: boolean } } | undefined;
 
-/** Skip the extras (the crowd): few cores, little memory, or data saver on. */
+/** Skip the extras (the stands): few cores, little memory, or data saver on. */
 export function lowPowerDevice(nav: DeviceHints): boolean {
   if (!nav) return true;
   if (nav.connection?.saveData) return true;
