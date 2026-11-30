@@ -10,7 +10,7 @@ import {
 import { buildRankThreats, stillToPlayCount } from "@/lib/rankThreats";
 import { clockTime } from "@/lib/time";
 import { staleness } from "@/lib/staleness";
-import { FPL_UPDATING_TEXT } from "@/lib/fplApi";
+import { LiveLoadError, codeFromResponse, plainLiveError } from "@/lib/liveErrors";
 import DuelMini from "./DuelMini";
 import LivePitch from "./LivePitch";
 import { NextUpLines } from "./LiveUpdates";
@@ -70,13 +70,14 @@ export default function LiveTracker({
     try {
       const qs = teamId ? `?teamId=${teamId}` : "";
       const res = await fetch(`/api/live${qs}`, { cache: "no-store" });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.updating ? FPL_UPDATING_TEXT : json.error || `HTTP ${res.status}`);
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) throw new LiveLoadError(json?.updating ? "fpl_updating" : codeFromResponse(res.status, json) ?? "unknown");
       setPolls((p) => ({ cur: json as LivePayload, prev: p.cur }));
       setError(null);
       setLastOk(new Date().toISOString());
     } catch (err) {
-      setError((err as Error).message);
+      // Keep only a code: raw messages and paths never reach the screen.
+      setError(err instanceof LiveLoadError ? err.code : "unknown");
     } finally {
       setLoading(false);
       setNow(Date.now());
@@ -196,9 +197,7 @@ function LoadFailed({ error, online, onRetry }: { error: string; online: boolean
       <p className="text-xs text-[var(--warn)]">
         {!online
           ? "You're offline. Live data will load when you're back."
-          : error === FPL_UPDATING_TEXT
-            ? "FPL is updating for the new season. Live data comes back when it's done."
-            : `Couldn't load live data: ${error}`}
+          : plainLiveError(error)}
       </p>
       <button
         type="button"

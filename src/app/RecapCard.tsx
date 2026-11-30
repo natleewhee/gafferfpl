@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RecapResponse } from "./api/recap/route";
 import { rankMove, regretCopy, tier, verdict, type Recap } from "@/lib/recap";
 import { pickCaption } from "@/lib/shareCaption";
+import { LiveLoadError, codeFromResponse, plainLiveError } from "@/lib/liveErrors";
 import { readJson, writeJson } from "@/lib/storage";
 import { ChevronIcon, CrystalIcon } from "./Icons";
 import { renderRecapCard } from "./recapCanvas";
@@ -62,8 +63,8 @@ export default function RecapCard({
         if (selected != null) params.set("gw", String(selected));
         const qs = params.toString() ? `?${params.toString()}` : "";
         const res = await fetch(`/api/recap${qs}`);
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json) throw new LiveLoadError(codeFromResponse(res.status, json) ?? "unknown");
         if (cancelled) return;
         const body = json as RecapResponse;
         if (body.recap) cache.current.set(key, body.recap);
@@ -72,7 +73,7 @@ export default function RecapCard({
         setNote(null);
         setError(null);
       } catch (err) {
-        if (!cancelled) setError((err as Error).message);
+        if (!cancelled) setError(err instanceof LiveLoadError ? err.code : "unknown");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -215,7 +216,7 @@ export default function RecapCard({
             Share this card
           </button>
           {(note || error) && (
-            <p className="text-xs text-ink-faint">{note ?? `Couldn't load that week: ${error}`}</p>
+            <p className="text-xs text-ink-faint">{note ?? plainLiveError(error)}</p>
           )}
 
           {recap.achievements.length > 0 && (

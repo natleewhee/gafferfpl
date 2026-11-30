@@ -1,4 +1,5 @@
 import { ageText } from "./time.ts";
+import { shortLiveError } from "./liveErrors.ts";
 
 /* How fresh the live numbers are, in words the Live tab can show. Pure so it
  * can be tested without a clock or a network. */
@@ -14,6 +15,7 @@ export function staleness(args: {
   lastOkMs: number | null;
   nowMs: number;
   active: boolean;
+  /** A live error code (see liveErrors.ts), or any other string for "something failed". Never printed raw. */
   error: string | null;
   online: boolean;
 }): Staleness {
@@ -21,7 +23,10 @@ export function staleness(args: {
   const age = lastOkMs == null ? null : nowMs - lastOkMs;
   const when = age == null ? "no update yet" : `last update ${ageText(age)}`;
   if (!online) return { level: "offline", text: `You're offline, ${when}. It will refresh when you're back.` };
-  if (error) return { level: "error", text: `Live data unavailable, ${when}. Retrying.` };
+  if (error) {
+    const why = shortLiveError(error);
+    return { level: "error", text: `Live data unavailable${why ? ` (${why})` : ""}, ${when}. Retrying.` };
+  }
   if (active && age != null && age > STALE_AFTER_MS) return { level: "stale", text: `Numbers are ${ageText(age).replace(" ago", " old")}.` };
   return { level: "ok", text: age == null ? "" : `updated ${ageText(age)}` };
 }

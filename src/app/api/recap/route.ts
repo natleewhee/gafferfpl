@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildRecap, type Recap, type RecapInputs } from "@/lib/recap";
 import { fpl as fplFetch, upstreamFailure } from "@/lib/fplApi";
+import { liveFailureBody } from "@/lib/liveErrors";
 import { resolveTeamIdFromRequest } from "@/lib/teamId";
 
 const REVALIDATE = 300; // a finished gameweek barely changes
@@ -74,7 +75,7 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json({ recap, gameweeks: finished } satisfies RecapResponse);
   } catch (err) {
-    const { status, body } = upstreamFailure(err);
+    const { status, body } = liveFailureBody(err, upstreamFailure(err));
     return NextResponse.json(body, { status });
   }
 }
