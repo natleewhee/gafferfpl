@@ -96,3 +96,25 @@ test("a recap week that fails to load says so in plain words", async ({ page }) 
   await expect(recap).toContainText("no picks for this team yet");
   expect(await recap.innerText()).not.toMatch(RAW);
 });
+
+test("the problem report lists the live failure, and sends nothing", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: ORIGIN });
+  await page.route("**/api/live*", (route) =>
+    route.fulfill({
+      status: 502,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "FPL /entry/1168513/event/12/picks/ -> 403", code: "fpl_refused" }),
+    }),
+  );
+  await openLive(page);
+  await expect(page.getByTestId("live-failed")).toBeVisible();
+  const sent: string[] = [];
+  page.on("request", (r) => { if (r.method() !== "GET") sent.push(r.url()); });
+  await page.getByRole("button", { name: "Team options" }).click();
+  await page.getByRole("menuitem", { name: "Report a problem" }).click();
+  await expect(page.getByRole("banner").getByRole("status")).toHaveText("Details copied");
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain("Recent errors (newest first, SGT):");
+  expect(text).toMatch(/- \d+ \w{3} \d\d:\d\d live: fpl_refused: FPL \/entry\/1168513\/event\/12\/picks\/ -> 403/);
+  expect(sent).toEqual([]);
+});

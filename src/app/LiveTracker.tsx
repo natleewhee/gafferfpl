@@ -10,7 +10,8 @@ import {
 import { buildRankThreats, stillToPlayCount } from "@/lib/rankThreats";
 import { clockTime } from "@/lib/time";
 import { staleness } from "@/lib/staleness";
-import { LiveLoadError, codeFromResponse, plainLiveError } from "@/lib/liveErrors";
+import { recordError } from "@/lib/errorLog";
+import { LiveLoadError, codeFromResponse, loadErrorLogText, plainLiveError, responseDetail } from "@/lib/liveErrors";
 import DuelMini from "./DuelMini";
 import LivePitch from "./LivePitch";
 import { NextUpLines } from "./LiveUpdates";
@@ -71,12 +72,13 @@ export default function LiveTracker({
       const qs = teamId ? `?teamId=${teamId}` : "";
       const res = await fetch(`/api/live${qs}`, { cache: "no-store" });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json) throw new LiveLoadError(json?.updating ? "fpl_updating" : codeFromResponse(res.status, json) ?? "unknown");
+      if (!res.ok || !json) throw new LiveLoadError(json?.updating ? "fpl_updating" : codeFromResponse(res.status, json) ?? "unknown", responseDetail(res.status, json));
       setPolls((p) => ({ cur: json as LivePayload, prev: p.cur }));
       setError(null);
       setLastOk(new Date().toISOString());
     } catch (err) {
-      // Keep only a code: raw messages and paths never reach the screen.
+      // Keep only a code on screen: raw messages and paths never reach it. The report gets the detail.
+      recordError("live", loadErrorLogText(err));
       setError(err instanceof LiveLoadError ? err.code : "unknown");
     } finally {
       setLoading(false);

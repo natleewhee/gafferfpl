@@ -38,3 +38,33 @@ test("with no forecast yet it says so", () => {
   assert.match(text, /Team ID: none/);
   assert.match(text, /Build: unknown/);
 });
+
+const bare = { teamId: "1", view: "Team · Now", url: "x", userAgent: PIXEL, viewport: { width: 1, height: 1, dpr: 1 }, now: new Date(0) };
+
+test("recent errors are listed newest first, in Singapore time, and long ones are cut", () => {
+  const text = problemReport({
+    ...bare,
+    errors: [
+      { at: Date.parse("2026-11-22T10:05:00Z"), source: "live", message: "no_picks: FPL /entry/1/event/3/picks/ -> 404" },
+      { at: Date.parse("2026-11-21T16:30:00Z"), source: "scenarios", message: "y".repeat(400) },
+    ],
+  });
+  const lines = text.split("\n");
+  const at = lines.indexOf("Recent errors (newest first, SGT):");
+  assert.ok(at > 0 && lines[at - 1] === "");
+  assert.equal(lines[at + 1], "- 22 Nov 18:05 live: no_picks: FPL /entry/1/event/3/picks/ -> 404");
+  assert.match(lines[at + 2], /^- 22 Nov 00:30 scenarios: y+…$/); // 16:30 UTC is 00:30 the next day in SGT
+  assert.ok(lines[at + 2].length < 175);
+});
+
+test("no errors, no section", () => {
+  assert.doesNotMatch(problemReport({ ...bare, errors: [] }), /Recent errors/);
+});
+
+test("without an explicit list the report reads the in-memory log itself", async () => {
+  const { recordError, clearErrors } = await import("@/lib/errorLog");
+  clearErrors();
+  recordError("recap", "fpl_down: HTTP 502", Date.parse("2026-11-22T10:05:00Z"));
+  assert.match(problemReport(bare), /- 22 Nov 18:05 recap: fpl_down: HTTP 502/);
+  clearErrors();
+});
