@@ -13,6 +13,20 @@ export class FplUpdatingError extends Error {
   }
 }
 
+/** A non-2xx answer from FPL (other than the 503 that means "updating"). Carries the status so
+ * routes can tell a refusal from an outage. The message format is unchanged, so routes that
+ * print it (the league routes) behave as before. */
+export class FplHttpError extends Error {
+  readonly status: number;
+  readonly path: string;
+  constructor(path: string, status: number) {
+    super(`FPL ${path} -> ${status}`);
+    this.name = "FplHttpError";
+    this.status = status;
+    this.path = path;
+  }
+}
+
 /** The status and JSON body a route should return for an upstream failure. */
 export function upstreamFailure(err: unknown): { status: number; body: { error: string; updating?: true } } {
   if (err instanceof FplUpdatingError) return { status: 503, body: { error: FPL_UPDATING_TEXT, updating: true } };
@@ -30,7 +44,7 @@ export async function fpl<T>(path: string, revalidate = 40): Promise<T> {
     headers: { "User-Agent": "gafferfpl-live/1.0" },
   });
   if (res.status === 503) throw new FplUpdatingError(path);
-  if (!res.ok) throw new Error(`FPL ${path} -> ${res.status}`);
+  if (!res.ok) throw new FplHttpError(path, res.status);
   try {
     return (await res.json()) as T;
   } catch {
