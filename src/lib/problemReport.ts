@@ -4,6 +4,8 @@
  * the caller reads the browser bits and passes them in. Nothing is sent
  * anywhere: it only lands on the friend's own clipboard. */
 
+import { recentErrors, type LoggedError } from "./errorLog";
+
 export type ReportContext = {
   teamId: string;
   /** "Team · Now", "Scenarios", ... -- whatever was on screen. */
@@ -20,7 +22,31 @@ export type ReportContext = {
   /** The 3D pitch's measured frame times on this device (frameBudget.ts), if it has drawn enough. */
   frames?: { frames: number; medianMs: number; slow: boolean } | null;
   now: Date;
+  /** The last errors this tab saw, newest first. Left out, the in-memory log (errorLog.ts) is read. */
+  errors?: LoggedError[];
 };
+
+const REPORT_MESSAGE_MAX = 140;
+
+/** "22 Nov 18:05" in Singapore time, the clock the app's users read. */
+export function sgtStamp(ms: number): string {
+  const d = new Date(ms + 8 * 3_600_000);
+  const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()];
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getUTCDate()} ${mon} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}`;
+}
+
+function errorLines(errors: LoggedError[]): string[] {
+  if (!errors.length) return [];
+  return [
+    "",
+    "Recent errors (newest first, SGT):",
+    ...errors.map((e) => {
+      const msg = e.message.length > REPORT_MESSAGE_MAX ? `${e.message.slice(0, REPORT_MESSAGE_MAX - 1)}…` : e.message;
+      return `- ${sgtStamp(e.at)} ${e.source}: ${msg}`;
+    }),
+  ];
+}
 
 /** Keeps the report short: the browser and OS names, not the whole UA string. */
 export function shortDevice(userAgent: string): string {
@@ -45,6 +71,7 @@ export function problemReport(c: ReportContext, note = ""): string {
     ...(c.frames ? [`3D frames: median ${c.frames.medianMs} ms over ${c.frames.frames}${c.frames.slow ? " (too slow, switched to 2D)" : ""}`] : []),
     `Time: ${c.now.toISOString()}`,
     `Page: ${c.url}`,
+    ...errorLines(c.errors ?? recentErrors()),
   ];
   return lines.join("\n");
 }

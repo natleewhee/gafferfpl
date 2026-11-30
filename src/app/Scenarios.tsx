@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { recordError } from "@/lib/errorLog";
 import Carousel from "./Carousel";
 import type {
   ChipWindow,
@@ -521,6 +522,7 @@ function ForceLockPanel({
       setResult(data as Scenario);
       setStatus("idle");
     } catch (e) {
+      recordError("scenarios", e instanceof Error ? e.message : "solve failed");
       setError(e instanceof Error ? e.message : "solve failed");
       setStatus("error");
     }

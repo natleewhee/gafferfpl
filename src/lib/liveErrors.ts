@@ -68,9 +68,24 @@ export function liveFailureBody(err: unknown, upstream: { status: number; body: 
 /** Thrown inside a screen's fetch routine so its catch can tell a coded failure from anything else. */
 export class LiveLoadError extends Error {
   readonly code: LiveErrorCode | "unknown";
-  constructor(code: LiveErrorCode | "unknown") {
+  /** What the server said, for the problem report only; never shown on screen. */
+  readonly detail: string;
+  constructor(code: LiveErrorCode | "unknown", detail = "") {
     super(code);
+    this.detail = detail;
     this.name = "LiveLoadError";
     this.code = code;
   }
+}
+
+/** The line the problem report keeps for a failed load: the code, plus the server's own words if it gave any. */
+export function loadErrorLogText(err: unknown): string {
+  if (err instanceof LiveLoadError) return err.detail ? `${err.code}: ${err.detail}` : err.code;
+  return err instanceof Error ? err.message : "unknown error";
+}
+
+/** The server's error text, or the HTTP status, as a log detail. */
+export function responseDetail(status: number, body: unknown): string {
+  const e = (body as { error?: unknown } | null)?.error;
+  return typeof e === "string" && e ? e : `HTTP ${status}`;
 }

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { RecapResponse } from "./api/recap/route";
 import { rankMove, regretCopy, tier, verdict, type Recap } from "@/lib/recap";
 import { pickCaption } from "@/lib/shareCaption";
-import { LiveLoadError, codeFromResponse, plainLiveError } from "@/lib/liveErrors";
+import { recordError } from "@/lib/errorLog";
+import { LiveLoadError, codeFromResponse, loadErrorLogText, plainLiveError, responseDetail } from "@/lib/liveErrors";
 import { readJson, writeJson } from "@/lib/storage";
 import { ChevronIcon, CrystalIcon } from "./Icons";
 import { renderRecapCard } from "./recapCanvas";
@@ -64,7 +65,7 @@ export default function RecapCard({
         const qs = params.toString() ? `?${params.toString()}` : "";
         const res = await fetch(`/api/recap${qs}`);
         const json = await res.json().catch(() => null);
-        if (!res.ok || !json) throw new LiveLoadError(codeFromResponse(res.status, json) ?? "unknown");
+        if (!res.ok || !json) throw new LiveLoadError(codeFromResponse(res.status, json) ?? "unknown", responseDetail(res.status, json));
         if (cancelled) return;
         const body = json as RecapResponse;
         if (body.recap) cache.current.set(key, body.recap);
@@ -73,7 +74,10 @@ export default function RecapCard({
         setNote(null);
         setError(null);
       } catch (err) {
-        if (!cancelled) setError(err instanceof LiveLoadError ? err.code : "unknown");
+        if (!cancelled) {
+          recordError("recap", loadErrorLogText(err));
+          setError(err instanceof LiveLoadError ? err.code : "unknown");
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
