@@ -47,6 +47,7 @@ import {
   isValidTeamIdInput,
 } from "@/lib/forecastErrors";
 import { inviteShareData } from "@/lib/invite";
+import { recordError } from "@/lib/errorLog";
 import { clearCachedForecast, readCachedForecast, saveCachedForecast, savedForecastNote } from "@/lib/guestForecastCache";
 import { STALE_AFTER_HOURS, describeAge, forecastAgeHours, sgDateTime } from "@/lib/time";
 import CaptainShortlist from "./CaptainShortlist";
@@ -843,6 +844,10 @@ export default function AppShell({
     } catch (err) {
       if (seq !== requestSeq.current) return; // abandoned by the person, not a failure
       const isAbort = err instanceof DOMException && err.name === "AbortError";
+      recordError(
+        "forecast",
+        isAbort && timedOut ? TIMEOUT_MESSAGE : err instanceof ForecastRequestError ? err.message : NETWORK_MESSAGE,
+      );
       if (cached) {
         // keep what's on screen; say what it is instead of replacing it with an error
         const offline = !(err instanceof ForecastRequestError) && !(isAbort && timedOut);

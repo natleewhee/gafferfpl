@@ -105,3 +105,28 @@ test("with nothing saved the team ID screen appears", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Enter your FPL team ID" })).toBeVisible();
 });
+
+test("a refused refresh shows up in the problem report", async ({ page, context }) => {
+  const origin = `http://localhost:${process.env.PW_PORT ?? 3123}`;
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  let answer: "ok" | "refused" = "ok";
+  await page.route("**/api/forecast*", (route) =>
+    answer === "ok"
+      ? route.fulfill({ contentType: "application/json", body: JSON.stringify(guestForecast()) })
+      : route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "FPL refused", fplRefused: true }) }),
+  );
+  await page.goto("/?team=999333");
+  await expect(page.getByTestId("team-bar")).toContainText("Cached FC");
+  await expect
+    .poll(() => page.evaluate(async () => !!(await (await caches.open("gafferfpl-guest-forecast-v1")).match("/__guest-forecast/999333"))))
+    .toBe(true);
+  answer = "refused";
+  await page.reload();
+  await expect(page.getByTestId("saved-forecast-note")).toBeVisible();
+  await page.getByRole("button", { name: "Team options" }).click();
+  await page.getByRole("menuitem", { name: "Report a problem" }).click();
+  await expect(page.getByRole("banner").getByRole("status")).toHaveText("Details copied");
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain("Recent errors (newest first, SGT):");
+  expect(text).toMatch(/forecast: .*FPL is refusing requests/);
+});
