@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   buildTracker,
   withinMatchWindow,
@@ -10,6 +10,7 @@ import {
 import { buildRankThreats, stillToPlayCount } from "@/lib/rankThreats";
 import { clockTime } from "@/lib/time";
 import { staleness } from "@/lib/staleness";
+import { duePoll } from "@/lib/pollBackoff";
 import { recordError } from "@/lib/errorLog";
 import { LiveLoadError, codeFromResponse, loadErrorLogText, plainLiveError, responseDetail } from "@/lib/liveErrors";
 import DuelMini from "./DuelMini";
@@ -66,18 +67,25 @@ export default function LiveTracker({
   const [lastOk, setLastOk] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const online = useOnline();
+  // Polls that failed in a row, and when the last one started: after a few failures the timer
+  // below polls less often (pollBackoff.ts). A success or the page coming back resets it.
+  const failures = useRef(0);
+  const lastAttempt = useRef(0);
 
   const tick = useCallback(async () => {
+    lastAttempt.current = Date.now();
     try {
       const qs = teamId ? `?teamId=${teamId}` : "";
       const res = await fetch(`/api/live${qs}`, { cache: "no-store" });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json) throw new LiveLoadError(json?.updating ? "fpl_updating" : codeFromResponse(res.status, json) ?? "unknown", responseDetail(res.status, json));
       setPolls((p) => ({ cur: json as LivePayload, prev: p.cur }));
+      failures.current = 0;
       setError(null);
       setLastOk(new Date().toISOString());
     } catch (err) {
       // Keep only a code on screen: raw messages and paths never reach it. The report gets the detail.
+      failures.current += 1;
       recordError("live", loadErrorLogText(err));
       setError(err instanceof LiveLoadError ? err.code : "unknown");
     } finally {
@@ -115,6 +123,7 @@ export default function LiveTracker({
       // handler below catches up the moment the tab is visible again.
       if (document.visibilityState === "hidden") return;
       setNow(Date.now());
+      if (!duePoll(failures.current, Date.now() - lastAttempt.current)) return;
       void tick();
     }, POLL_MS);
     return () => clearInterval(id);
@@ -128,7 +137,10 @@ export default function LiveTracker({
 
   // Back online: don't wait for the next scheduled poll.
   useEffect(() => {
-    const onOnline = () => void tick();
+    const onOnline = () => {
+      failures.current = 0;
+      void tick();
+    };
     window.addEventListener("online", onOnline);
     return () => window.removeEventListener("online", onOnline);
   }, [tick]);
@@ -141,6 +153,7 @@ export default function LiveTracker({
   useEffect(() => {
     const onWake = () => {
       if (document.visibilityState === "visible") {
+        failures.current = 0;
         setNow(Date.now());
         void tick();
       }
