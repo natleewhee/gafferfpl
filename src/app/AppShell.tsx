@@ -542,6 +542,30 @@ function SavedForecastNote({ text }: { text: string }) {
   );
 }
 
+/** What a returning guest sees while their team loads, instead of the team-ID screen:
+ * the same dimmed page shape, a line saying whose team it is, and the slow-load note. `id` is
+ * null for the instant before the saved team has been read. */
+function TeamLoadingSkeleton({ id, slow }: { id: string | null; slow: boolean }) {
+  return (
+    <div data-testid="team-loading">
+      <Header subtitle={id ? `Team ${id}` : "GW —"} />
+      <Shell>
+        <div className="space-y-3 py-4">
+          <p role="status" className="px-1 text-xs text-ink-soft">
+            {id ? `Loading team ${id}…` : ""}
+            {id && slow ? ` ${SLOW_LOAD_NOTE}` : ""}
+          </p>
+          <div aria-hidden className="motion-safe:animate-pulse space-y-3">
+            <div className="h-24 rounded-xl border border-line bg-[var(--bg-2)]" />
+            <div className="h-64 rounded-xl border border-line bg-[var(--bg-2)]" />
+            <div className="h-24 rounded-xl border border-line bg-[var(--bg-2)]" />
+          </div>
+        </div>
+      </Shell>
+    </div>
+  );
+}
+
 /** First-visit gate: shown whenever no team ID cookie exists yet, instead of
  * silently defaulting to this app's own team -- a visitor's dashboard should
  * never look like it's showing their team when it's actually someone else's
@@ -721,6 +745,10 @@ export default function AppShell({
   const [slow, setSlow] = useState(false);
   // Set when the forecast on screen is the copy saved on this phone because the refresh failed.
   const [savedNote, setSavedNote] = useState<string | null>(null);
+  // Start-up: the saved team (cookie or ?team=) can only be read in the browser, so until the first
+  // look the page shows a loading skeleton, never the team-ID screen. That screen appears only
+  // when nothing is saved, or when loading the saved team failed (with the reason).
+  const [boot, setBoot] = useState<{ done: boolean; id: string | null }>({ done: false, id: null });
   // Saved transfers waiting for the next rebuild. `null` until one is saved or
   // removed this visit, when the committed file's list is used. Shared by the
   // transfer form, the pitch's replace sheet and the deadline banner.
@@ -793,7 +821,7 @@ export default function AppShell({
     try {
       const res = await fetch(`/api/forecast?teamId=${id}`, { signal: controller.signal });
       const text = await res.text();
-      let json: (Forecast & { error?: unknown }) | null = null;
+      let json: (Forecast & { error?: unknown; fplRefused?: unknown }) | null = null;
       try {
         json = JSON.parse(text);
       } catch {
@@ -802,7 +830,7 @@ export default function AppShell({
       if (seq !== requestSeq.current) return;
       if (!res.ok || !json) {
         const fromApp = !!json && typeof json.error === "string";
-        throw new ForecastRequestError(forecastErrorMessage(res.ok ? 502 : res.status, id, fromApp));
+        throw new ForecastRequestError(forecastErrorMessage(res.ok ? 502 : res.status, id, fromApp, !res.ok && json?.fplRefused === true));
       }
       if (save) {
         setClientTeamId(id);
@@ -878,10 +906,14 @@ export default function AppShell({
     const urlTeam = getUrlTeamId();
     const stored = getClientTeamId();
     const toLoad = urlTeam ?? stored;
-    if (!toLoad) return;
     const t = setTimeout(() => {
+      if (!toLoad) {
+        setBoot({ done: true, id: null });
+        return;
+      }
+      setBoot({ done: false, id: toLoad });
       setSavedTeamId(stored);
-      loadTeam(toLoad, { save: toLoad === stored, quiet: true });
+      void loadTeam(toLoad, { save: toLoad === stored, quiet: true }).finally(() => setBoot({ done: true, id: toLoad }));
     }, 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -922,6 +954,7 @@ export default function AppShell({
       : null;
 
   if (!teamId || !forecast) {
+    if (!boot.done) return <TeamLoadingSkeleton id={boot.id} slow={slow} />;
     return (
       <>
         <TeamIdGate onSubmit={loadTeam} onAbout={openAbout} loading={loading} slow={slow} error={error} />

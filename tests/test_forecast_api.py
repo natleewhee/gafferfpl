@@ -12,6 +12,8 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import urllib.error
+
 import pytest
 
 import api.forecast as forecast_api
@@ -117,6 +119,82 @@ def test_build_forecast_for_team_404s_for_an_unknown_team(monkeypatch):
 
     assert status == 404
     assert "error" in payload
+
+
+def _refusal(code: int):
+    import urllib.error
+
+    return urllib.error.HTTPError("https://fpl.example/x", code, "Forbidden", {}, None)
+
+
+@pytest.mark.parametrize("code", [403, 429])
+def test_an_fpl_refusal_becomes_a_named_503_after_one_retry(monkeypatch, code):
+    calls, slept = [], []
+
+    def fake_get(path: str, timeout: float = 15) -> dict:
+        calls.append(path)
+        raise _refusal(code)
+
+    monkeypatch.setattr(forecast_api, "_fpl_get", fake_get)
+    monkeypatch.setattr(forecast_api.time, "sleep", slept.append)
+
+    status, payload = forecast_api.build_forecast_for_team(123456)
+
+    assert status == 503
+    assert payload["fplRefused"] is True
+    assert f"HTTP {code}" in payload["error"]
+    assert len(calls) == 2 and slept == [1]  # the first FPL call only, once, after a second
+
+
+def test_a_refusal_that_clears_on_the_retry_carries_on(monkeypatch):
+    answers = iter([_refusal(403)])
+
+    def fake_get(path: str, timeout: float = 15) -> dict:
+        try:
+            raise next(answers)
+        except StopIteration:
+            raise _refusal(404)  # past the first call: stop the build here with a different answer
+
+    monkeypatch.setattr(forecast_api, "_fpl_get", fake_get)
+    monkeypatch.setattr(forecast_api.time, "sleep", lambda s: None)
+
+    status, _ = forecast_api.build_forecast_for_team(123456)
+    assert status == 404  # got past the refusal
+
+
+def test_a_refusal_on_a_later_call_is_named_but_not_retried(monkeypatch):
+    calls = []
+
+    def fake_get(path: str, timeout: float = 15) -> dict:
+        calls.append(path)
+        if "history" in path:
+            raise _refusal(429)
+        return {}
+
+    monkeypatch.setattr(forecast_api, "_fpl_get", fake_get)
+    monkeypatch.setattr(forecast_api.time, "sleep", lambda s: pytest.fail("must not retry"))
+
+    status, payload = forecast_api.build_forecast_for_team(123456)
+    assert (status, payload["fplRefused"]) == (503, True)
+    assert len(calls) == 2
+
+
+def test_other_fpl_errors_are_still_a_plain_502(monkeypatch):
+    def fake_get(path: str, timeout: float = 15) -> dict:
+        raise _refusal(500)
+
+    monkeypatch.setattr(forecast_api, "_fpl_get", fake_get)
+    status, payload = forecast_api.build_forecast_for_team(123456)
+    assert status == 502 and "fplRefused" not in payload
+
+
+def test_a_slow_refusal_is_not_retried(monkeypatch):
+    ticks = iter([0.0, 9.0])
+    monkeypatch.setattr(forecast_api.time, "monotonic", lambda: next(ticks))
+    monkeypatch.setattr(forecast_api.time, "sleep", lambda s: pytest.fail("must not retry"))
+    monkeypatch.setattr(forecast_api, "_fpl_get", lambda path, timeout=15: (_ for _ in ()).throw(_refusal(403)))
+    with pytest.raises(urllib.error.HTTPError):
+        forecast_api._first_fpl_get("/entry/1/")
 
 
 def _respond_headers(status: int) -> dict[str, str]:

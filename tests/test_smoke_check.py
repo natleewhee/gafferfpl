@@ -84,6 +84,45 @@ def test_a_failure_is_retried_once():
     assert results[1][0] and len(calls) == 2
 
 
+REFUSED = (503, b'{"error": "FPL refused the request from our server (HTTP 403)", "fplRefused": true}')
+
+
+def test_an_fpl_refusal_is_retried_three_times_then_fails_with_a_clear_label():
+    calls = []
+
+    def get(url: str):
+        if url.endswith("/"):
+            return HOME[1]
+        calls.append(url)
+        return REFUSED
+
+    results = smoke.run("https://x.example", ["7"], get=get, retries=0, refused_wait_s=0)
+    ok, line = results[1]
+    assert not ok  # still a failure, so the alarm issue opens
+    assert line.startswith("FPL refused (upstream), not an app fault")
+    assert len(calls) == 1 + 3
+
+
+def test_an_fpl_refusal_that_clears_passes():
+    answers = iter([REFUSED, REFUSED, (200, FORECAST)])
+
+    def get(url: str):
+        return HOME[1] if url.endswith("/") else next(answers)
+
+    results = smoke.run("https://x.example", ["7"], get=get, retries=0, refused_wait_s=0)
+    assert results[1][0]
+
+
+def test_a_plain_503_is_not_called_a_refusal():
+    get = _site(dict([HOME, ("teamId=1", (503, b'{"error": "no bootstrap"}'))]))
+    ok, line = smoke.check_forecast("https://x.example", "1", get)
+    assert not ok and "FPL refused" not in line
+
+
+def test_the_refusal_retries_span_about_ninety_seconds():
+    assert smoke.REFUSED_RETRIES * smoke.REFUSED_WAIT_S == 90
+
+
 def test_main_exit_codes(monkeypatch, capsys):
     monkeypatch.setattr(smoke, "run", lambda base, ids: [(True, "a"), (False, "b")])
     assert smoke.main(["x", "https://x.example", "1"]) == 1

@@ -74,3 +74,34 @@ test("Switch team forgets the saved copy", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Enter your FPL team ID" })).toBeVisible();
   await expect.poll(saved).toBe(false);
 });
+
+test("a saved team with a slow forecast shows a loading screen, never the team ID screen", async ({ page, context }) => {
+  await context.addCookies([{ name: "fpl_team_id", value: "999444", url: `http://localhost:${process.env.PW_PORT ?? 3123}` }]);
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  await page.route("**/api/forecast*", async (route) => {
+    await gate;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(guestForecast()) });
+  });
+  const heading = page.getByRole("heading", { name: "Enter your FPL team ID" });
+  await page.goto("/");
+  await expect(page.getByTestId("team-loading")).toContainText("Loading team 999444…");
+  await expect(page.getByTestId("team-loading")).toContainText("Building your forecast"); // the slow-load note, after ~3s
+  await expect(heading).toHaveCount(0);
+  release();
+  await expect(page.getByTestId("team-bar")).toContainText("Cached FC");
+  await expect(heading).toHaveCount(0);
+});
+
+test("a saved team that fails to load ends on the team ID screen with the error", async ({ page, context }) => {
+  await context.addCookies([{ name: "fpl_team_id", value: "999555", url: `http://localhost:${process.env.PW_PORT ?? 3123}` }]);
+  await page.route("**/api/forecast*", (route) => route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ error: "bad" }) }));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Enter your FPL team ID" })).toBeVisible();
+  await expect(page.getByText("Couldn't get your forecast from FPL just now")).toBeVisible();
+});
+
+test("with nothing saved the team ID screen appears", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Enter your FPL team ID" })).toBeVisible();
+});
