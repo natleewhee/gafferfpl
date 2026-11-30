@@ -133,13 +133,50 @@ test("the guest forecast fetch asks for a 900s revalidate window", async () => {
   assert.equal((init as { next?: { revalidate?: number } } | undefined)?.next?.revalidate, 900);
 });
 
-test("a failed guest forecast is not cached and the next call tries again", async () => {
+test("a failed guest forecast falls back to pool inputs, flagged provisional, and is not a 503", async () => {
   const { GET } = await import("../../src/app/api/live/route.ts");
   forecastReply = () => Response.json({ error: "boom" }, { status: 502 });
-  assert.equal((await GET(req("/api/live?teamId=999"))).status, 503);
+  const res = await GET(req("/api/live?teamId=999"));
+  assert.equal(res.status, 200);
+  const json = await res.json();
+  assert.equal(json.provisional, true);
+  assert.equal(json.marginProvisional, true);
+  assert.deepEqual(json.componentXpByElement[String(squadIds[0])], comps10.get(squadIds[0]));
+  // a healthy guest and the owner are not flagged
   forecastReply = () => Response.json(gw11);
-  assert.equal((await GET(req("/api/live?teamId=999"))).status, 200);
-  assert.equal(seen.filter((u) => u.includes("/api/forecast")).length, 2);
+  const ok = await (await GET(req("/api/live?teamId=1000"))).json();
+  assert.equal(ok.provisional, undefined);
+  assert.equal((await (await GET(req("/api/live"))).json()).provisional, undefined);
+});
+
+test("a thrown forecast fetch also falls back", async () => {
+  const { GET } = await import("../../src/app/api/live/route.ts");
+  forecastReply = () => { throw new Error("network"); };
+  const json = await (await GET(req("/api/live?teamId=999"))).json();
+  assert.equal(json.provisional, true);
+});
+
+test("three polls inside two minutes make at most one forecast fetch after a failure", async () => {
+  const { GET } = await import("../../src/app/api/live/route.ts");
+  forecastReply = () => Response.json({ error: "boom" }, { status: 502 });
+  for (let i = 0; i < 3; i += 1) assert.equal((await GET(req("/api/live?teamId=999"))).status, 200);
+  assert.equal(seen.filter((u) => u.includes("/api/forecast")).length, 1);
+});
+
+test("the failure is forgotten after two minutes, and a later success is cached", async () => {
+  const { guestForecastInputs, GUEST_FAILURE_TTL_S } = await import("../../src/lib/liveInputs.ts");
+  const url = new URL("http://localhost/api/live");
+  const forecasts = () => seen.filter((u) => u.includes("/api/forecast")).length;
+  forecastReply = () => Response.json({ error: "boom" }, { status: 503 });
+  assert.equal(await guestForecastInputs("777", url, 1_000), null);
+  assert.equal(await guestForecastInputs("777", url, 1_000 + 119_000), null);
+  assert.equal(forecasts(), 1);
+  forecastReply = () => Response.json(gw11);
+  assert.equal(GUEST_FAILURE_TTL_S, 120);
+  assert.ok(await guestForecastInputs("777", url, 1_000 + 120_000));
+  assert.equal(forecasts(), 2);
+  assert.ok(await guestForecastInputs("777", url, 1_000 + 121_000));
+  assert.equal(forecasts(), 2);
 });
 
 test("the owner's par and rank inputs come from the gw10 file, not next week's gw11", async () => {

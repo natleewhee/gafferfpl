@@ -314,7 +314,10 @@ function TrackerPanel({
             <div className="stat text-4xl leading-none text-ink">
               <RollingNumber value={view.estimatedRank.rank} prefix="~" lowerIsBetter />
             </div>
-            <div className="eyebrow mt-1">est. overall rank</div>
+            <div className="eyebrow mt-1">
+              est. overall rank
+              {payload.provisional && <span className="chip ml-1">provisional</span>}
+            </div>
           </div>
         )}
       </div>
@@ -331,8 +334,17 @@ function TrackerPanel({
           score above <span className="font-mono font-semibold text-ink">{safetyScore.toFixed(0)}</span>{" "}
           and you&rsquo;re in the clear
         </span>
-        {view.lowConfidence && <span className="chip">low confidence</span>}
+        {payload.provisional ? (
+          <span className="chip">provisional</span>
+        ) : (
+          view.lowConfidence && <span className="chip">low confidence</span>
+        )}
       </div>
+      {payload.provisional && (
+        <p className="text-xs text-[var(--warn)]" data-testid="provisional-note">
+          Your forecast couldn&rsquo;t be built, so these are rough.
+        </p>
+      )}
 
       <details className="text-xs text-ink-faint">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-ink-soft hover:text-ink">
