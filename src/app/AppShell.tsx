@@ -821,7 +821,7 @@ export default function AppShell({
     try {
       const res = await fetch(`/api/forecast?teamId=${id}`, { signal: controller.signal });
       const text = await res.text();
-      let json: (Forecast & { error?: unknown }) | null = null;
+      let json: (Forecast & { error?: unknown; fplRefused?: unknown }) | null = null;
       try {
         json = JSON.parse(text);
       } catch {
@@ -830,7 +830,7 @@ export default function AppShell({
       if (seq !== requestSeq.current) return;
       if (!res.ok || !json) {
         const fromApp = !!json && typeof json.error === "string";
-        throw new ForecastRequestError(forecastErrorMessage(res.ok ? 502 : res.status, id, fromApp));
+        throw new ForecastRequestError(forecastErrorMessage(res.ok ? 502 : res.status, id, fromApp, !res.ok && json?.fplRefused === true));
       }
       if (save) {
         setClientTeamId(id);

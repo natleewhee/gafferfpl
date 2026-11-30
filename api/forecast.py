@@ -124,6 +124,36 @@ def _fpl_get(path: str, timeout: float = 15) -> dict:
         return json.loads(res.read())
 
 
+# FPL answers 403 (or 429) when it decides to refuse requests from our host's address, which
+# says nothing about the team asked for. That is reported as its own 503 so the app and the
+# smoke check can tell it from a fault of ours.
+FPL_REFUSED_CODES = (403, 429)
+REFUSED_ERROR = "FPL refused the request from our server"
+# Refusals come back at once; only retry while there is room in the function's 30 s limit
+# (first try up to 15 s, then at most 1 s + 8 s more).
+RETRY_ONLY_IF_FASTER_THAN_S = 8
+RETRY_DELAY_S = 1
+RETRY_TIMEOUT_S = 8
+
+
+def _refused(exc: urllib.error.HTTPError) -> tuple[int, dict]:
+    return 503, {"error": f"{REFUSED_ERROR} (HTTP {exc.code})", "fplRefused": True}
+
+
+def _first_fpl_get(path: str) -> dict:
+    """The first FPL call of a build, retried once after a second if FPL refuses it: a refusal
+    is often a passing one. Only this call is retried, so a refused build never spends more
+    than a few extra seconds."""
+    started = time.monotonic()
+    try:
+        return _fpl_get(path)
+    except urllib.error.HTTPError as exc:
+        if exc.code not in FPL_REFUSED_CODES or time.monotonic() - started > RETRY_ONLY_IF_FASTER_THAN_S:
+            raise
+    time.sleep(RETRY_DELAY_S)
+    return _fpl_get(path, timeout=RETRY_TIMEOUT_S)
+
+
 def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
     """(status, payload) -- mirrors api/solve.py's testable request/response
     split. Fetches this team's own squad/history live, then runs the exact
@@ -144,11 +174,13 @@ def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
     )
 
     try:
-        entry = _fpl_get(f"/entry/{team_id}/")
+        entry = _first_fpl_get(f"/entry/{team_id}/")
         history = _fpl_get(f"/entry/{team_id}/history/")
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return 404, {"error": f"no FPL team found with ID {team_id}"}
+        if exc.code in FPL_REFUSED_CODES:
+            return _refused(exc)
         return 502, {"error": f"FPL API error: {exc}"}
     except urllib.error.URLError as exc:
         return 502, {"error": f"couldn't reach the FPL API: {exc}"}
@@ -162,6 +194,8 @@ def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
         # gameweek", not "FPL has no team with this ID".
         if exc.code == 404:
             return 422, no_picks
+        if exc.code in FPL_REFUSED_CODES:
+            return _refused(exc)
         return 502, {"error": f"FPL API error: {exc}"}
     except urllib.error.URLError as exc:
         return 502, {"error": f"couldn't reach the FPL API: {exc}"}

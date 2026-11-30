@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  FPL_REFUSED_MESSAGE,
   INVALID_TEAM_ID_MESSAGE,
   TIMEOUT_MESSAGE,
   cleanTeamIdInput,
@@ -53,4 +54,11 @@ test("pasting a FPL address or a padded ID gives the team ID", () => {
   assert.equal(cleanTeamIdInput(" 1168513 "), "1168513");
   assert.equal(cleanTeamIdInput("11a68"), "1168");
   assert.equal(cleanTeamIdInput("abc"), "");
+});
+
+test("an FPL refusal is named for what it is, whatever the status", () => {
+  assert.equal(forecastErrorMessage(503, "1", true, true), FPL_REFUSED_MESSAGE);
+  assert.match(FPL_REFUSED_MESSAGE, /^FPL is refusing requests from our server right now\. Try again in a few minutes\.$/);
+  // without the flag a 503 keeps its old wording
+  assert.match(forecastErrorMessage(503, "1", true, false), /first gameweek hasn't finished yet/);
 });
