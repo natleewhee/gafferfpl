@@ -1,13 +1,10 @@
 {
-  "basedOnGw": 10,
+  "basedOnGw": 11,
   "transfers": [
     {
-      "out": 154,
-      "in": 15
-    },
-    {
-      "out": 569,
-      "in": 379
+      "out": 15,
+      "in": 366,
+      "savedAt": "2026-11-30T22:23:45.194Z"
     }
   ]
 }
