@@ -84,6 +84,8 @@ export type LivePayload = {
   nextDeadline: string | null; // the next not-yet-passed gameweek deadline, for the idle-state countdown
   rankCalibration: RankCalibration | null;
   provisionalXpIds?: number[]; // players whose xP is next week's number (not in this gameweek's forecast pool)
+  /** True when the guest's own forecast could not be built: par, safety score and rank are rough. */
+  provisional?: boolean;
   /** Highly-owned players the manager does not hold who still have a match to play (see `pickThreats`). */
   threats?: LiveThreat[];
 };
@@ -222,6 +224,8 @@ export type LiveProjectionInputs = {
   rankCalibration: RankCalibration | null;
   /** Players whose components are next week's numbers (no entry in this gameweek's forecast). */
   provisionalXpIds?: number[];
+  /** The guest's own forecast failed, so these are pool-based fallbacks (par and rank are rough). */
+  provisional?: boolean;
 };
 
 export function forecastLiveInputs(forecast: Forecast): LiveProjectionInputs {
@@ -422,6 +426,7 @@ export function buildLivePayload(args: {
     rankCalibration: inputs.rankCalibration,
     threats: pickThreats({ bootstrap, picks, fixturesByTeam, teamName, components, provisionalXpIds: inputs.provisionalXpIds }),
     ...(inputs.provisionalXpIds?.length ? { provisionalXpIds: inputs.provisionalXpIds } : {}),
+    ...(inputs.provisional ? { provisional: true } : {}),
   };
 }
 

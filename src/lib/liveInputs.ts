@@ -30,9 +30,10 @@ export function liveInputsFor(args: {
   if (args.owner) {
     return { ...forecastLiveInputs(file), componentXpByElement: fromFile.componentXpByElement };
   }
-  // A guest with no forecast of their own has no par/rank inputs: don't invent them.
+  // A guest whose forecast could not be built still gets live points and the projection from the
+  // pool; par and rank are rough, so the payload says `provisional` and the screen labels them.
   const guest = args.guestInputs;
-  if (!guest) return null;
+  if (!guest) return { ...fromFile, provisional: true };
   const componentXpByElement = { ...fromFile.componentXpByElement };
   const provisionalXpIds: number[] = [];
   for (const [id, components] of Object.entries(guest.componentXpByElement)) {
@@ -51,6 +52,11 @@ export const GUEST_FORECAST_TTL_S = 900;
 const MAX_ENTRIES = 200;
 const guestCache = new Map<string, { at: number; inputs: LiveProjectionInputs }>();
 
+/* A failed forecast build is remembered for 2 minutes (per server instance, per team) so each 60s
+ * poll doesn't rebuild it: that is 3+ FPL calls every time. */
+export const GUEST_FAILURE_TTL_S = 120;
+const guestFailures = new Map<string, number>();
+
 export async function guestForecastInputs(
   teamId: string | number,
   url: URL,
@@ -61,12 +67,23 @@ export async function guestForecastInputs(
   const key = String(teamId);
   const hit = guestCache.get(key);
   if (hit && nowMs - hit.at < GUEST_FORECAST_TTL_S * 1000) return hit.inputs;
-  const res = await fetch(new URL(`/api/forecast?teamId=${key}`, url), {
-    headers,
-    next: { revalidate: GUEST_FORECAST_TTL_S },
-  });
-  if (!res.ok) return null;
-  const inputs = forecastLiveInputs(await res.json());
+  const failedAt = guestFailures.get(key);
+  if (failedAt !== undefined && nowMs - failedAt < GUEST_FAILURE_TTL_S * 1000) return null;
+  let inputs: LiveProjectionInputs;
+  try {
+    const res = await fetch(new URL(`/api/forecast?teamId=${key}`, url), {
+      headers,
+      next: { revalidate: GUEST_FORECAST_TTL_S },
+    });
+    if (!res.ok) throw new Error(`forecast ${res.status}`);
+    inputs = forecastLiveInputs(await res.json());
+  } catch {
+    guestFailures.delete(key);
+    while (guestFailures.size >= MAX_ENTRIES) guestFailures.delete(guestFailures.keys().next().value!);
+    guestFailures.set(key, nowMs);
+    return null;
+  }
+  guestFailures.delete(key);
   guestCache.delete(key);
   while (guestCache.size >= MAX_ENTRIES) guestCache.delete(guestCache.keys().next().value!);
   guestCache.set(key, { at: nowMs, inputs });
@@ -76,4 +93,5 @@ export async function guestForecastInputs(
 /** Test hook. */
 export function clearGuestForecastCache() {
   guestCache.clear();
+  guestFailures.clear();
 }
