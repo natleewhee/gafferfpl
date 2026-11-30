@@ -1155,7 +1155,8 @@ test.describe("Match day", () => {
     );
     await page.goto("/?tab=live");
     const failed = page.getByTestId("live-failed");
-    await expect(failed).toContainText("FPL is down");
+    await expect(failed).toContainText("FPL isn't answering right now"); // plain words, not the server's text
+    await expect(failed).not.toContainText("FPL is down");
     down = false;
     await failed.getByRole("button", { name: "Retry" }).click();
     await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();

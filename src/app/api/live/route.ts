@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fpl, upstreamFailure } from "@/lib/fplApi";
+import { liveFailureBody } from "@/lib/liveErrors";
 import { guestForecastInputs, liveInputsFor } from "@/lib/liveInputs";
 import {
   buildLivePayload,
@@ -44,7 +45,7 @@ export async function GET(req: NextRequest) {
     });
     if (!inputs) {
       return NextResponse.json(
-        { error: "no committed forecast snapshot on disk" },
+        { error: "no committed forecast snapshot on disk", code: "no_snapshot" },
         { status: 503 },
       );
     }
@@ -66,7 +67,7 @@ export async function GET(req: NextRequest) {
     });
     return NextResponse.json(payload);
   } catch (err) {
-    const { status, body } = upstreamFailure(err);
+    const { status, body } = liveFailureBody(err, upstreamFailure(err));
     return NextResponse.json(body, { status });
   }
 }
