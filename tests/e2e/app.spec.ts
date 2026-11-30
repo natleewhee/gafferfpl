@@ -285,7 +285,9 @@ test.describe("Squad and Scenarios tabs", () => {
     });
     await mockLive(page, { current: "a" });
     await page.goto("/?tab=squad");
-    const pitch = page.getByTestId("pitch3d").first();
+    // the Next half's pitch: "the first pitch" can be the Live half's, which is hidden off to the side,
+    // and waiting for that one to become visible can outlast the fallback that removes it
+    const pitch = page.locator("[data-team-half='next'] [data-testid=pitch3d]");
     await pitch.scrollIntoViewIfNeeded();
     await expect(page.getByText(/3D was too slow on this phone, so you’re seeing the 2D pitch/).first()).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId("pitch3d")).toHaveCount(0);
