@@ -37,11 +37,17 @@ export const CLIENT_TIMEOUT_MS = 35_000;
 export const RATE_LIMITED_MESSAGE =
   "Too many team lookups from your connection. Wait a few minutes, then try again.";
 
+/** api/forecast.py's 503 with `fplRefused`: FPL itself turned our server away. */
+export const FPL_REFUSED_MESSAGE =
+  "FPL is refusing requests from our server right now. Try again in a few minutes.";
+
 export const NETWORK_MESSAGE = "Couldn't reach the server. Check your connection and try again.";
 
 /** `fromApp` is true when the body was JSON with an `error` field, i.e. our own function
- * answered; a 404 without that is the platform's, not "no such team". */
-export function forecastErrorMessage(status: number, teamId: string, fromApp = true): string {
+ * answered; a 404 without that is the platform's, not "no such team". `fplRefused` is the
+ * body's flag for an upstream FPL 403 or 429. */
+export function forecastErrorMessage(status: number, teamId: string, fromApp = true, fplRefused = false): string {
+  if (fplRefused) return FPL_REFUSED_MESSAGE;
   switch (status) {
     case 400:
       return INVALID_TEAM_ID_MESSAGE;
