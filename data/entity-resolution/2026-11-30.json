@@ -1,6 +1,6 @@
 {
-  "bootstrapDate": "2026-11-16",
-  "generatedAt": "2026-11-16T10:50:07.809660+00:00",
+  "bootstrapDate": "2026-11-30",
+  "generatedAt": "2026-11-30T13:11:35.863150+00:00",
   "resolved": {
     "1": {
       "bySeason": {
@@ -3416,6 +3416,12 @@
       },
       "webName": "Rayan"
     },
+    "673": {
+      "bySeason": {
+        "2025-26": 555
+      },
+      "webName": "Browne"
+    },
     "68": {
       "bySeason": {
         "2023-24": 86,
@@ -3663,13 +3669,13 @@
       "webName": "Milambo"
     }
   },
-  "resolvedCount": 517,
+  "resolvedCount": 518,
   "seasonsAttempted": [
     "2025-26",
     "2024-25",
     "2023-24"
   ],
-  "totalPlayers": 672,
+  "totalPlayers": 675,
   "unresolved": [
     {
       "ambiguousIn": [],
@@ -4160,6 +4166,13 @@
       "matchedSeasons": [],
       "normalizedName": "david affengruber",
       "webName": "Affengruber"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 674,
+      "matchedSeasons": [],
+      "normalizedName": "dino kaiser",
+      "webName": "Kaiser"
     },
     {
       "ambiguousIn": [],
@@ -4755,7 +4768,14 @@
       "matchedSeasons": [],
       "normalizedName": "juan angulo",
       "webName": "J.Angulo"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 675,
+      "matchedSeasons": [],
+      "normalizedName": "tom proctor",
+      "webName": "Proctor"
     }
   ],
-  "unresolvedCount": 155
+  "unresolvedCount": 157
 }
