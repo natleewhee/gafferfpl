@@ -47,6 +47,7 @@ import {
   isValidTeamIdInput,
 } from "@/lib/forecastErrors";
 import { inviteShareData } from "@/lib/invite";
+import { clearCachedForecast, readCachedForecast, saveCachedForecast, savedForecastNote } from "@/lib/guestForecastCache";
 import { STALE_AFTER_HOURS, describeAge, forecastAgeHours, sgDateTime } from "@/lib/time";
 import CaptainShortlist from "./CaptainShortlist";
 import FixtureTicker from "./FixtureTicker";
@@ -504,7 +505,7 @@ function SharedLinkBanner({
  * the squad, scenarios and any saved transfers on screen are then out of date,
  * and nothing else in the app says so. "Now" is read after mount -- this page
  * is built statically, so a server-side clock would be frozen at build time. */
-function StaleForecastBanner({ generatedAt }: { generatedAt: string }) {
+function StaleForecastBanner({ generatedAt, guest }: { generatedAt: string; guest: boolean }) {
   const [nowMs, setNowMs] = useState<number | null>(null);
   useEffect(() => {
     const id = setTimeout(() => setNowMs(Date.now()), 0);
@@ -520,9 +521,23 @@ function StaleForecastBanner({ generatedAt }: { generatedAt: string }) {
     >
       <span className="font-semibold text-[var(--warn)]">Forecast is {describeAge(hours)} old.</span>{" "}
       <span className="text-ink-soft">
-        Last rebuilt {sgDateTime(generatedAt)}. The daily rebuild may be failing, so your
-        squad, scenarios and any saved transfers could be out of date.
+        {guest
+          ? `Saved ${sgDateTime(generatedAt)}. We couldn't refresh it from FPL, so your squad and scenarios could be out of date.`
+          : `Last rebuilt ${sgDateTime(generatedAt)}. The daily rebuild may be failing, so your squad, scenarios and any saved transfers could be out of date.`}
       </span>
+    </div>
+  );
+}
+
+/** Shown over a forecast saved on this phone when FPL couldn't be asked for a fresh one. */
+function SavedForecastNote({ text }: { text: string }) {
+  return (
+    <div
+      role="status"
+      data-testid="saved-forecast-note"
+      className="mx-1 mt-3 rounded-lg border border-[var(--warn)]/40 bg-[color-mix(in_srgb,var(--warn)_10%,transparent)] px-3 py-2 text-xs text-ink-soft"
+    >
+      {text}
     </div>
   );
 }
@@ -704,6 +719,8 @@ export default function AppShell({
   const [error, setError] = useState<string | null>(null);
   // A guest forecast can take ~10s on a cold start: after a few seconds say so.
   const [slow, setSlow] = useState(false);
+  // Set when the forecast on screen is the copy saved on this phone because the refresh failed.
+  const [savedNote, setSavedNote] = useState<string | null>(null);
   // Saved transfers waiting for the next rebuild. `null` until one is saved or
   // removed this visit, when the committed file's list is used. Shared by the
   // transfer form, the pitch's replace sheet and the deadline banner.
@@ -746,7 +763,20 @@ export default function AppShell({
     }
     setLoading(true);
     setError(null);
+    setSavedNote(null);
     setSlow(false);
+    // A returning guest sees the copy saved on this phone straight away; the refresh below replaces it.
+    const cached = await readCachedForecast(id);
+    if (seq !== requestSeq.current) return;
+    if (cached) {
+      if (save) {
+        setClientTeamId(id);
+        setSavedTeamId(id);
+      }
+      setTeamId(id);
+      setForecast(cached.forecast);
+      setUrlTeamId(id);
+    }
     const slowTimer = setTimeout(() => setSlow(true), SLOW_LOAD_AFTER_MS);
     // api/forecast.py fits the same model the daily cron does, live, on a
     // cold container -- measured ~8s+ for that alone, before the FPL API
@@ -781,9 +811,22 @@ export default function AppShell({
       setTeamId(id);
       setForecast(json);
       setUrlTeamId(id);
+      void saveCachedForecast(id, json);
     } catch (err) {
       if (seq !== requestSeq.current) return; // abandoned by the person, not a failure
       const isAbort = err instanceof DOMException && err.name === "AbortError";
+      if (cached) {
+        // keep what's on screen; say what it is instead of replacing it with an error
+        const offline = !(err instanceof ForecastRequestError) && !(isAbort && timedOut);
+        setSavedNote(
+          savedForecastNote(
+            { savedAt: cached.savedAt, targetGameweek: cached.forecast.targetGameweek, deadlineTime: cached.forecast.deadlineTime },
+            Date.now(),
+            offline,
+          ),
+        );
+        return;
+      }
       setError(
         isAbort && timedOut
           ? TIMEOUT_MESSAGE
@@ -808,6 +851,8 @@ export default function AppShell({
     inFlight.current = null;
     setLoading(false);
     setSlow(false);
+    if (teamId) void clearCachedForecast(teamId);
+    setSavedNote(null);
     setClientTeamId(null);
     setUrlTeamId(null);
     setTeamId(null);
@@ -1013,7 +1058,7 @@ export default function AppShell({
           slow={slow}
           error={error}
         />
-        <StaleForecastBanner generatedAt={forecast.generatedAt} />
+        {savedNote ? <SavedForecastNote text={savedNote} /> : <StaleForecastBanner generatedAt={forecast.generatedAt} guest={isGuest} />}
         <DeadlineBanner
           deadline={forecast.deadlineTime}
           gameweek={forecast.targetGameweek}
