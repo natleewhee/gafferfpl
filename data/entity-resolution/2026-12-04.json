@@ -1,6 +1,6 @@
 {
-  "bootstrapDate": "2026-11-20",
-  "generatedAt": "2026-11-20T11:06:45.448393+00:00",
+  "bootstrapDate": "2026-12-04",
+  "generatedAt": "2026-12-04T04:01:06.182563+00:00",
   "resolved": {
     "1": {
       "bySeason": {
@@ -3416,6 +3416,18 @@
       },
       "webName": "Rayan"
     },
+    "673": {
+      "bySeason": {
+        "2025-26": 555
+      },
+      "webName": "Browne"
+    },
+    "677": {
+      "bySeason": {
+        "2025-26": 774
+      },
+      "webName": "Jones"
+    },
     "68": {
       "bySeason": {
         "2023-24": 86,
@@ -3663,13 +3675,13 @@
       "webName": "Milambo"
     }
   },
-  "resolvedCount": 517,
+  "resolvedCount": 519,
   "seasonsAttempted": [
     "2025-26",
     "2024-25",
     "2023-24"
   ],
-  "totalPlayers": 672,
+  "totalPlayers": 677,
   "unresolved": [
     {
       "ambiguousIn": [],
@@ -4121,6 +4133,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 676,
+      "matchedSeasons": [],
+      "normalizedName": "george pickford",
+      "webName": "G. Pickford"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 569,
       "matchedSeasons": [],
       "normalizedName": "gonzalo garcia",
@@ -4160,6 +4179,13 @@
       "matchedSeasons": [],
       "normalizedName": "david affengruber",
       "webName": "Affengruber"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 674,
+      "matchedSeasons": [],
+      "normalizedName": "dino kaiser",
+      "webName": "Kaiser"
     },
     {
       "ambiguousIn": [],
@@ -4755,7 +4781,14 @@
       "matchedSeasons": [],
       "normalizedName": "juan angulo",
       "webName": "J.Angulo"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 675,
+      "matchedSeasons": [],
+      "normalizedName": "tom proctor",
+      "webName": "Proctor"
     }
   ],
-  "unresolvedCount": 155
+  "unresolvedCount": 158
 }
