@@ -2,10 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // Next does not trace a computed path like `gw${n}.json` from a route
-  // handler, so force the committed forecast data into the /api/live
-  // serverless bundle (KTD5).
+  // handler, so force the committed forecast data (KTD5) and the Top 1k
+  // effective-ownership snapshots (data/eo/top1k-gw{N}.json) into the
+  // /api/live serverless bundle.
   outputFileTracingIncludes: {
-    "/api/live": ["data/forecast/**/*"],
+    "/api/live": ["data/forecast/**/*", "data/eo/**/*"],
   },
 };
 

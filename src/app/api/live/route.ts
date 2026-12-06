@@ -10,6 +10,7 @@ import {
   type FplLive,
   type FplPicks,
 } from "@/lib/liveBlend";
+import { buildEoGroups } from "@/lib/eoGroups";
 import { OWNER_TEAM_ID, resolveTeamIdFromRequest } from "@/lib/teamId";
 import { internalOrigin } from "@/lib/internalOrigin";
 import { internalForecastHeaders } from "@/lib/internalCall";
@@ -65,6 +66,8 @@ export async function GET(req: NextRequest) {
       gameweek,
       now: new Date().toISOString(),
     });
+    const eoGroups = buildEoGroups(gameweek, bootstrap);
+    if (eoGroups) payload.eoGroups = eoGroups;
     return NextResponse.json(payload);
   } catch (err) {
     const { status, body } = liveFailureBody(err, upstreamFailure(err));
