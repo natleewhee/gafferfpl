@@ -132,3 +132,72 @@ for (const width of [390, 360]) {
     }
   });
 }
+
+/** Replays the two polls of live-eo; `poll.current` can be switched mid-test. */
+async function mockPolls(page: Page, poll: { current: "live-eo.json" | "live-eo-b.json" }) {
+  await page.route("**/api/live*", (route) =>
+    route.request().url().includes("squad=1")
+      ? route.fulfill({ status: 503, contentType: "application/json", body: "{}" })
+      : route.fulfill({ contentType: "application/json", body: fixture(poll.current) }),
+  );
+}
+const nextPoll = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+test.describe("Swings", () => {
+  test("a new poll adds its events, priced against the chosen group, and they survive a reload", async ({ page }) => {
+    const poll = { current: "live-eo.json" as "live-eo.json" | "live-eo-b.json" };
+    await mockPolls(page, poll);
+    await open(page);
+    const swings = page.getByTestId("vs-swings");
+    await expect(swings).toBeVisible();
+    await expect(swings.locator("p")).toBeHidden(); // collapsed, and nothing has happened yet
+    await swings.getByText("Swings").click();
+    await expect(swings).toContainText("will appear here as they happen");
+
+    poll.current = "live-eo-b.json"; // Palmer scores (I have him, 130% of the top 1k have him) and Isak assists (I don't)
+    await nextPoll(page);
+    const lines = swings.getByTestId("vs-swing");
+    await expect(lines).toHaveText(["Isak assist +3 → −1.8 vs Top 1k", "Palmer goal +5 → −1.5 vs Top 1k"]); // newest first
+
+    // another group re-prices the same events
+    await page.getByTestId("vs-switch").getByRole("button", { name: "Overall" }).click();
+    await expect(lines).toHaveText(["Isak assist +3 → −1.2 vs Overall", "Palmer goal +5 → +3.8 vs Overall"]);
+
+    await page.reload();
+    await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
+    await page.getByTestId("vs-swings").getByText("Swings").click();
+    await expect(page.getByTestId("vs-swings").getByTestId("vs-swing")).toHaveCount(2);
+    await expect(page.getByTestId("vs-swings").getByTestId("vs-swing").first()).toContainText("Isak assist +3");
+  });
+
+  test("an event that happened while the page was closed shows up on the next visit", async ({ page }) => {
+    const poll = { current: "live-eo.json" as "live-eo.json" | "live-eo-b.json" };
+    await mockPolls(page, poll);
+    await open(page); // first visit stores the baseline
+    poll.current = "live-eo-b.json";
+    await page.reload(); // the goal came in while nobody was looking
+    await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
+    const swings = page.getByTestId("vs-swings");
+    await swings.getByText("Swings").click();
+    await expect(swings.getByTestId("vs-swing")).toHaveCount(2);
+  });
+
+  test("nothing animates under prefers-reduced-motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const poll = { current: "live-eo.json" as "live-eo.json" | "live-eo-b.json" };
+    await mockPolls(page, poll);
+    await open(page);
+    poll.current = "live-eo-b.json";
+    await nextPoll(page);
+    const swings = page.getByTestId("vs-swings");
+    await swings.getByText("Swings").click();
+    await expect(swings.getByTestId("vs-swing")).toHaveCount(2);
+    const moving = await swings.evaluate((el) =>
+      [el, ...el.querySelectorAll("*")].filter((n) => {
+        const s = getComputedStyle(n);
+        return (s.animationName !== "none" && parseFloat(s.animationDuration) > 0) || parseFloat(s.transitionDuration) > 0;
+      }).length,
+    );
+    expect(moving).toBe(0);
+  });
+});

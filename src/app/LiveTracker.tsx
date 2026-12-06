@@ -402,7 +402,7 @@ function TrackerPanel({
         </div>
       </details>
 
-      <VsFieldCard payload={payload} view={view} now={now} />
+      <VsFieldCard payload={payload} prev={prev} view={view} now={now} />
 
       <StillToPlayCard view={view} lines={threatLines} />
 

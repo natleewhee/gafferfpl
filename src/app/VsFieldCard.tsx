@@ -11,6 +11,7 @@ import {
   type PlayerImportance,
 } from "@/lib/importance";
 import type { LivePayload, TrackerView } from "@/lib/liveBlend";
+import ImpactFeed from "./ImpactFeed";
 import { readItem, writeItem } from "@/lib/storage";
 import {
   availableGroups,
@@ -30,7 +31,7 @@ import {
 const SHOWN = 3; // edges and threats listed before "Show all"
 const ALL_CAP = 15;
 
-export default function VsFieldCard({ payload, view, now }: { payload: LivePayload; view: TrackerView; now: number }) {
+export default function VsFieldCard({ payload, prev, view, now }: { payload: LivePayload; prev: LivePayload | null; view: TrackerView; now: number }) {
   const groups = useMemo(() => availableGroups(payload.eoGroups), [payload.eoGroups]);
   const [saved, setSaved] = useState<string | null>(() => readItem(GROUP_STORAGE_KEY));
   const chosen: EoGroupId | null = chooseGroup(saved, groups.map((g) => g.id));
@@ -134,6 +135,8 @@ export default function VsFieldCard({ payload, view, now }: { payload: LivePaylo
           </div>
         </details>
       )}
+
+      <ImpactFeed payload={payload} prev={prev} mult={mult} group={group} names={names} />
     </section>
   );
 }
