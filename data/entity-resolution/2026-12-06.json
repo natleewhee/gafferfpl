@@ -1,6 +1,6 @@
 {
-  "bootstrapDate": "2026-11-22",
-  "generatedAt": "2026-11-22T10:55:56.827451+00:00",
+  "bootstrapDate": "2026-12-06",
+  "generatedAt": "2026-12-06T11:35:38.303468+00:00",
   "resolved": {
     "1": {
       "bySeason": {
@@ -3422,6 +3422,18 @@
       },
       "webName": "Browne"
     },
+    "677": {
+      "bySeason": {
+        "2025-26": 774
+      },
+      "webName": "Jones"
+    },
+    "678": {
+      "bySeason": {
+        "2023-24": 726
+      },
+      "webName": "Chambers"
+    },
     "68": {
       "bySeason": {
         "2023-24": 86,
@@ -3669,13 +3681,13 @@
       "webName": "Milambo"
     }
   },
-  "resolvedCount": 518,
+  "resolvedCount": 520,
   "seasonsAttempted": [
     "2025-26",
     "2024-25",
     "2023-24"
   ],
-  "totalPlayers": 674,
+  "totalPlayers": 679,
   "unresolved": [
     {
       "ambiguousIn": [],
@@ -4124,6 +4136,13 @@
       "matchedSeasons": [],
       "normalizedName": "ainsley maitland-niles",
       "webName": "Maitland-Niles"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 676,
+      "matchedSeasons": [],
+      "normalizedName": "george pickford",
+      "webName": "G. Pickford"
     },
     {
       "ambiguousIn": [],
@@ -4722,6 +4741,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 679,
+      "matchedSeasons": [],
+      "normalizedName": "grady mcdonnell",
+      "webName": "McDonnell"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 525,
       "matchedSeasons": [],
       "normalizedName": "mateus fernandes",
@@ -4768,7 +4794,14 @@
       "matchedSeasons": [],
       "normalizedName": "juan angulo",
       "webName": "J.Angulo"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 675,
+      "matchedSeasons": [],
+      "normalizedName": "tom proctor",
+      "webName": "Proctor"
     }
   ],
-  "unresolvedCount": 156
+  "unresolvedCount": 159
 }
