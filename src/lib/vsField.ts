@@ -47,10 +47,11 @@ export function vsLine(me: number, groups: { label: string; average: number }[])
   return [`You ${Math.round(me)}`, ...groups.map((g) => `${g.label} ${g.average.toFixed(1)}`)].join(" · ");
 }
 
-/** Names of the players the card can list: my squad and the payload's threats. A group may also bring
- * its own `names` (element id -> web name) so players outside both can be listed. */
+/** Names of the players the card can list: the names sent with the comparison groups (every player with
+ * EO of at least 1% in a group), a group's own `names` if it has them, the payload's threats and my squad. */
 export function nameMap(payload: LivePayload, group?: (EoGroup & { names?: Record<string, string> }) | null): Record<number, string> {
   const out: Record<number, string> = {};
+  for (const [k, v] of Object.entries(payload.eoGroups?.names ?? {})) out[Number(k)] = v;
   for (const [k, v] of Object.entries(group?.names ?? {})) out[Number(k)] = v;
   for (const t of payload.threats ?? []) out[t.id] = t.webName;
   for (const s of payload.squad) out[s.id] = s.webName;

@@ -58,6 +58,8 @@ test("names come from the squad and the threats, and a group may add more", () =
   const withNames = nameMap(p, { ...p.eoGroups!.top1k!, names: { "999": "Odegaard", "6": "Wrong" } });
   assert.equal(withNames[999], "Odegaard");
   assert.equal(withNames[6], "Saka"); // my own squad wins
+  const shared = nameMap({ ...p, eoGroups: { ...p.eoGroups, names: { "888": "Isak" } } });
+  assert.equal(shared[888], "Isak"); // names sent with the groups cover players outside my fifteen
 });
 
 test("a player's timing: full time, playing now, or his kickoff", () => {
