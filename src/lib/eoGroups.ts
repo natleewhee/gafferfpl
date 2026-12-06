@@ -7,7 +7,19 @@ import type { EoGroup, LiveEoGroups } from "./eoTypes";
 /** Below this, a player is too lightly owned to matter and is left out (keeps the payload small). */
 export const OVERALL_MIN_PCT = 0.1;
 
-type BootstrapOwnership = { elements: { id: number; selected_by_percent?: string | number | null }[] };
+type BootstrapOwnership = { elements: { id: number; web_name?: string; selected_by_percent?: string | number | null }[] };
+
+/** Players need at least this EO (in some group) to have their name sent along. */
+export const NAME_MIN_EO = 1;
+
+/** Web names for every player with EO >= NAME_MIN_EO in any of the groups. */
+export function namesFor(bootstrap: BootstrapOwnership, groups: (EoGroup | undefined)[]): Record<string, string> {
+  const wanted = new Set<string>();
+  for (const g of groups) for (const [id, eo] of Object.entries(g?.eo ?? {})) if (eo >= NAME_MIN_EO) wanted.add(id);
+  const out: Record<string, string> = {};
+  for (const el of bootstrap.elements) if (el.web_name && wanted.has(String(el.id))) out[String(el.id)] = el.web_name;
+  return out;
+}
 
 /** Overall is a proxy: FPL's selected_by_percent is plain ownership (benched players count, the captain
  * does not), not effective ownership. Flagged `proxy: true` so the screen can say so. */
@@ -45,5 +57,11 @@ export function buildEoGroups(gameweek: number, bootstrap: BootstrapOwnership): 
   } catch {
     // leave the group out
   }
-  return groups.top1k || groups.overall ? groups : undefined;
+  if (!groups.top1k && !groups.overall) return undefined;
+  try {
+    groups.names = namesFor(bootstrap, [groups.top1k, groups.overall]);
+  } catch {
+    // names are a nicety: the card falls back to the manager's own players
+  }
+  return groups;
 }

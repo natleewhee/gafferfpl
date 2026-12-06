@@ -34,8 +34,10 @@ export type EoGroup = {
   proxy?: boolean;
 };
 
-/** Optional extra on the /api/live payload. Each group is absent when its data is missing. */
-export type LiveEoGroups = { top1k?: EoGroup; overall?: EoGroup };
+/** Optional extra on the /api/live payload. Each group is absent when its data is missing. `names`
+ * (element id -> web name) covers every player with EO of at least 1% in any group sent, so the card
+ * can list threats and swings for players outside the manager's fifteen. */
+export type LiveEoGroups = { top1k?: EoGroup; overall?: EoGroup; names?: Record<string, string> };
 
 /** The /api/league/eo response for one mini-league the manager belongs to. */
 export type LeagueEoResponse = { leagueId: number; group: EoGroup } | { error: string; code?: string };

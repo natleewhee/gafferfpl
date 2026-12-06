@@ -90,3 +90,16 @@ test("no data for either group: no eoGroups field at all", async () => {
   assert.equal("eoGroups" in json, false);
   assert.equal(json.gameweek, 10); // the rest of the payload is untouched
 });
+
+test("namesFor names every player with EO of at least 1% in any group, and no one else", async () => {
+  const { namesFor } = await import("@/lib/eoGroups");
+  const bootstrap = { elements: [
+    { id: 1, web_name: "Salah" }, { id: 2, web_name: "Palmer" }, { id: 3, web_name: "Obscure" }, { id: 4, web_name: "Mid" },
+  ] };
+  const names = namesFor(bootstrap, [
+    { id: "top1k", label: "Top 1k", gameweek: 14, n: 1000, asOf: null, eo: { "1": 180.2, "3": 0.4 } },
+    { id: "overall", label: "Overall", gameweek: 14, n: 0, asOf: null, eo: { "2": 35, "4": 1 }, proxy: true },
+    undefined,
+  ]);
+  assert.deepEqual(names, { "1": "Salah", "2": "Palmer", "4": "Mid" });
+});
