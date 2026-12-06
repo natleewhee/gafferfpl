@@ -1,0 +1,134 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/* The Live tab's "Vs the field" card, from a mocked /api/live payload that carries comparison groups
+ * (fixtures/live-eo.json: live-a plus eoGroups and four popular players the manager does not own). */
+
+const OWNER = "1168513";
+const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
+const fixture = (name: string) => readFileSync(join(__dirname, "fixtures", name), "utf8");
+
+test.beforeEach(async ({ context, page }) => {
+  await context.addCookies([{ name: "fpl_team_id", value: OWNER, url: ORIGIN }]);
+  await page.addInitScript(() => {
+    (window as Window & { __gafferSkipFrameCheck?: boolean }).__gafferSkipFrameCheck = true;
+  });
+  await page.route("**/api/recap*", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.clock.install({ time: Date.parse("2026-10-11T13:48:00Z") }); // 21:48 in Singapore
+});
+
+async function mock(page: Page, name = "live-eo.json") {
+  await page.route("**/api/live*", (route) =>
+    route.request().url().includes("squad=1")
+      ? route.fulfill({ status: 503, contentType: "application/json", body: "{}" })
+      : route.fulfill({ contentType: "application/json", body: fixture(name) }),
+  );
+}
+
+async function open(page: Page) {
+  await page.goto("/?tab=live");
+  await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
+}
+
+test("the card shows the switch, the comparison line, edges and threats", async ({ page }) => {
+  await mock(page);
+  await open(page);
+  const card = page.getByTestId("vs-field");
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("heading", { name: "Vs the field" })).toBeVisible();
+  const sw = card.getByTestId("vs-switch");
+  await expect(sw.getByRole("button")).toHaveText(["Top 1k", "Overall"]);
+  await expect(sw.getByRole("button", { name: "Top 1k" })).toHaveAttribute("aria-pressed", "true");
+  expect((await sw.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+  await expect(card.getByTestId("vs-line")).toHaveText("You 50 · Top 1k 29.8 · Overall 17.0");
+  await expect(card.getByTestId("vs-proxy-note")).toHaveCount(0);
+  // three edges and three threats, biggest first; the armband gets a (c)
+  await expect(card.locator("[data-testid=vs-edge]:visible")).toHaveText([/\+160%\s*Saka ©/, /\+90%\s*Raya/, /\+80%\s*Van Dijk/]);
+  await expect(card.locator("[data-testid=vs-threat]:visible")).toHaveText([/−95%\s*Salah · plays 23:30/, /−60%\s*Isak · full time/, /−45%\s*Foden · plays 23:30/]);
+  // the card sits after the headline numbers and before the still-to-play card
+  const order = await page.evaluate(() => {
+    const at = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().top ?? -1;
+    return [at("[data-testid=vs-field]"), at("[data-testid=rank-threats]")];
+  });
+  expect(order[0]).toBeGreaterThan(0);
+  expect(order[0]).toBeLessThan(order[1]);
+});
+
+test("Show all lists the rest", async ({ page }) => {
+  await mock(page);
+  await open(page);
+  const card = page.getByTestId("vs-field");
+  const threats = card.locator("[data-testid=vs-threat]:visible");
+  const edges = card.locator("[data-testid=vs-edge]:visible");
+  await expect(threats).toHaveCount(3);
+  await expect(edges).toHaveCount(3);
+  await card.getByText("Show all").click();
+  await expect(threats).toHaveCount(4); // Rice is the fourth
+  await expect(threats.last()).toContainText("Rice");
+  await expect(edges).toHaveCount(10);
+});
+
+test("switching to Overall shows ownership, not EO, and is remembered", async ({ page }) => {
+  await mock(page);
+  await open(page);
+  const card = page.getByTestId("vs-field");
+  await card.getByRole("button", { name: "Overall" }).click();
+  await expect(card.getByRole("button", { name: "Overall" })).toHaveAttribute("aria-pressed", "true");
+  await expect(card.getByTestId("vs-proxy-note")).toContainText("ownership, not EO");
+  await expect(card.locator("[data-testid=vs-edge]:visible").first()).toContainText("+170%");
+  await expect(card.locator("[data-testid=vs-threat]:visible").first()).toContainText("−70%");
+  await page.reload();
+  await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
+  await expect(page.getByTestId("vs-field").getByRole("button", { name: "Overall" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("without Top 1k the card opens on Overall", async ({ page }) => {
+  const payload = JSON.parse(fixture("live-eo.json"));
+  delete payload.eoGroups.top1k;
+  await page.route("**/api/live*", (route) =>
+    route.request().url().includes("squad=1")
+      ? route.fulfill({ status: 503, contentType: "application/json", body: "{}" })
+      : route.fulfill({ contentType: "application/json", body: JSON.stringify(payload) }),
+  );
+  await open(page);
+  const card = page.getByTestId("vs-field");
+  await expect(card.getByRole("button", { name: "Top 1k" })).toHaveCount(0);
+  await expect(card.getByTestId("vs-line")).toHaveText("You 50 · Overall 17.0");
+  await expect(card.getByTestId("vs-proxy-note")).toBeVisible();
+});
+
+test("no card when the payload has no comparison groups", async ({ page }) => {
+  await mock(page, "live-a.json");
+  await open(page);
+  await expect(page.getByTestId("rank-threats")).toBeVisible();
+  await expect(page.getByTestId("vs-field")).toHaveCount(0);
+});
+
+for (const width of [390, 360]) {
+  test(`no sideways scroll at ${width}px, and every control is 44px to tap`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await mock(page);
+    await open(page);
+    const card = page.getByTestId("vs-field");
+    await card.getByText("Show all").click();
+    const scroll = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
+    expect(scroll.w).toBeLessThanOrEqual(scroll.c);
+    const box = await card.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    for (const b of await card.locator("button, summary").all()) {
+      await b.scrollIntoViewIfNeeded();
+      const r = (await b.boundingBox())!;
+      // the segment's pills are 36px tall inside a 44px bar, with a tap area that covers the bar
+      const tap = await b.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        let top = rect.top, bottom = rect.bottom;
+        const probe = (y: number) => document.elementFromPoint(rect.left + rect.width / 2, y)?.closest("button, summary") === el;
+        while (probe(top - 1)) top -= 1;
+        while (probe(bottom + 1)) bottom += 1;
+        return bottom - top;
+      });
+      expect(Math.max(r.height, tap), (await b.textContent()) ?? "").toBeGreaterThanOrEqual(43);
+    }
+  });
+}

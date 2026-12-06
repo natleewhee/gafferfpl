@@ -17,6 +17,7 @@ import DuelMini from "./DuelMini";
 import LivePitch from "./LivePitch";
 import { NextUpLines } from "./LiveUpdates";
 import RollingNumber from "./RollingNumber";
+import VsFieldCard from "./VsFieldCard";
 
 /* The in-gameweek surface (KTD7): while matches are live it leads the page with
  * a projected final total, the par band and arrow, and a per-player breakdown,
@@ -400,6 +401,8 @@ function TrackerPanel({
           )}
         </div>
       </details>
+
+      <VsFieldCard payload={payload} view={view} now={now} />
 
       <StillToPlayCard view={view} lines={threatLines} />
 
