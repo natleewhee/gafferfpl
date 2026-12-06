@@ -38,7 +38,7 @@ test("the card shows the switch, the comparison line, edges and threats", async 
   await expect(card).toBeVisible();
   await expect(card.getByRole("heading", { name: "Vs the field" })).toBeVisible();
   const sw = card.getByTestId("vs-switch");
-  await expect(sw.getByRole("button")).toHaveText(["Top 1k", "Overall"]);
+  await expect(sw.getByRole("button")).toHaveText(["Top 1k", "Overall", "League \u25be"]);
   await expect(sw.getByRole("button", { name: "Top 1k" })).toHaveAttribute("aria-pressed", "true");
   expect((await sw.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
   await expect(card.getByTestId("vs-line")).toHaveText("You 50 · Top 1k 29.8 · Overall 17.0");
@@ -199,5 +199,76 @@ test.describe("Swings", () => {
       }).length,
     );
     expect(moving).toBe(0);
+  });
+});
+
+test.describe("League option", () => {
+  const leagueGroup = { id: "league", label: "Mates", gameweek: 6, n: 8, asOf: "2026-10-10T17:30:00Z", avgHit: 0, eo: { "6": 100, "11": 50, "101": 25 } };
+  const leaguesBody = JSON.stringify({ gameweek: 6, generatedAt: "x", leagues: [{ leagueId: 1, leagueName: "Mates" }, { leagueId: 2, leagueName: "Work" }], league: null });
+
+  async function mockLeague(page: Page, eo: { calls: string[]; fail?: boolean }) {
+    await mock(page);
+    await page.route(/\/api\/league(\?|$)/, (r) => r.fulfill({ contentType: "application/json", body: leaguesBody }));
+    await page.route(/\/api\/league\/eo/, (r) => {
+      eo.calls.push(r.request().url());
+      if (eo.fail) return r.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ error: "FPL /x -> 500", code: "fpl_down" }) });
+      return r.fulfill({ contentType: "application/json", body: JSON.stringify({ leagueId: 1, group: leagueGroup }) });
+    });
+  }
+
+  test("pick a league, see its numbers, and fetch only once per gameweek", async ({ page }) => {
+    const eo = { calls: [] as string[] };
+    await mockLeague(page, eo);
+    await open(page);
+    const card = page.getByTestId("vs-field");
+    await expect(card.getByTestId("vs-switch").getByRole("button")).toHaveText(["Top 1k", "Overall", "League ▾"]);
+    expect(eo.calls).toHaveLength(0); // nothing is fetched until it is wanted
+    await card.getByRole("button", { name: /^League/ }).click();
+    await expect(card.getByTestId("vs-league-picker").getByRole("button")).toHaveText(["Mates", "Work"]);
+    await card.getByTestId("vs-league-picker").getByRole("button", { name: "Mates" }).click();
+    await expect(card.getByTestId("vs-line")).toContainText("Mates");
+    await expect(card.getByTestId("vs-league-picker")).toHaveCount(0);
+    await expect(card.locator("[data-testid=vs-edge]:visible").first()).toContainText("+100%"); // Saka: 200 - 100
+    expect(eo.calls).toHaveLength(1);
+    expect(eo.calls[0]).toContain("leagueId=1");
+    // reload: the choice and the numbers come back without another request
+    await page.reload();
+    await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
+    await expect(page.getByTestId("vs-line")).toContainText("Mates");
+    expect(eo.calls).toHaveLength(1);
+  });
+
+  test("a failure says so in plain words and Retry works", async ({ page }) => {
+    const eo = { calls: [] as string[], fail: true };
+    await mockLeague(page, eo);
+    await open(page);
+    const card = page.getByTestId("vs-field");
+    await card.getByRole("button", { name: /^League/ }).click();
+    await card.getByTestId("vs-league-picker").getByRole("button", { name: "Mates" }).click();
+    const err = card.getByTestId("vs-league-error");
+    await expect(err).toContainText("FPL isn't answering right now");
+    await expect(err).not.toContainText("/x");
+    eo.fail = false;
+    await err.getByRole("button", { name: "Retry" }).click();
+    await expect(card.getByTestId("vs-line")).toContainText("Mates");
+    await expect(err).toHaveCount(0);
+  });
+
+  test("a slow league shows a loading line, with no sideways scroll at 360px", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await mock(page);
+    await page.route(/\/api\/league(\?|$)/, (r) => r.fulfill({ contentType: "application/json", body: leaguesBody }));
+    await page.route(/\/api\/league\/eo/, async (r) => {
+      await new Promise((res) => setTimeout(res, 800));
+      await r.fulfill({ contentType: "application/json", body: JSON.stringify({ leagueId: 2, group: { ...leagueGroup, label: "Work" } }) });
+    });
+    await open(page);
+    const card = page.getByTestId("vs-field");
+    await card.getByRole("button", { name: /^League/ }).click();
+    await card.getByTestId("vs-league-picker").getByRole("button", { name: "Work" }).click();
+    await expect(card.getByTestId("vs-league-loading")).toBeVisible();
+    const w = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(w[0]).toBeLessThanOrEqual(w[1]);
+    await expect(card.getByTestId("vs-line")).toContainText("Work");
   });
 });

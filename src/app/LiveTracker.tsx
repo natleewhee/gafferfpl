@@ -201,6 +201,7 @@ export default function LiveTracker({
       lastOk={lastOk}
       now={now}
       online={online}
+      teamId={teamId}
     />
   );
 }
@@ -249,6 +250,7 @@ function TrackerPanel({
   lastOk,
   now,
   online,
+  teamId,
 }: {
   view: TrackerView;
   payload: LivePayload;
@@ -258,6 +260,7 @@ function TrackerPanel({
   lastOk: string | null;
   now: number;
   online: boolean;
+  teamId?: string | null;
 }) {
   const fresh = staleness({
     lastOkMs: lastOk ? Date.parse(lastOk) : null,
@@ -402,7 +405,7 @@ function TrackerPanel({
         </div>
       </details>
 
-      <VsFieldCard payload={payload} prev={prev} view={view} now={now} />
+      <VsFieldCard payload={payload} prev={prev} view={view} now={now} teamId={teamId} />
 
       <StillToPlayCard view={view} lines={threatLines} />
 
