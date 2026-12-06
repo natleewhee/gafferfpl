@@ -12,8 +12,15 @@ const fixture = (name: string) => readFileSync(join(__dirname, "fixtures", name)
 test.beforeEach(async ({ context, page }) => {
   await context.addCookies([{ name: "fpl_team_id", value: OWNER, url: ORIGIN }]);
   await page.addInitScript(() => {
+    // the card does not depend on the pitch: use the flat 2D tokens, as the other Live specs do, so a
+    // runner without hardware WebGL never decides whether the pitch's buttons appear
+    try { if (!localStorage.getItem("fpl-pitch-view")) localStorage.setItem("fpl-pitch-view", "2d"); } catch {}
     (window as Window & { __gafferSkipFrameCheck?: boolean }).__gafferSkipFrameCheck = true;
   });
+  // headshots come from FPL's site: never reach it from a test
+  await page.route("**/resources.premierleague.com/**", (route) =>
+    route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>' }),
+  );
   await page.route("**/api/recap*", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await page.clock.install({ time: Date.parse("2026-10-11T13:48:00Z") }); // 21:48 in Singapore
 });
