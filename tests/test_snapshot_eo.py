@@ -169,3 +169,41 @@ def test_bench_boost_bench_players_count_as_owned_not_benched():
     snap = eo.build_snapshot(12, payloads, "t")
     assert snap["eo"] == {"1": 100.0, "100": 100.0} and snap["benchOwn"] == {}
     assert snap["chips"] == {"bboost": 100.0}
+
+
+def test_fpl_refusing_everything_aborts_within_the_threshold_and_writes_nothing(env, capsys):
+    tmp_path, stub, _ = env
+    stub.fail = lambda url: urllib.error.HTTPError(url, 503, "down", {}, None)
+    assert eo.snapshot_eo(_boot(), NOW) is False  # no exception: the script exits 0
+    # each failed call is retried (4 requests), so 10 failed calls are at most 40 requests, not ~1,020
+    assert len(stub.urls) <= eo.MAX_CONSECUTIVE_FAILURES * eo.ATTEMPTS
+    assert not (tmp_path / "eo" / "top1k-gw12.json").exists()
+    assert "FPL keeps refusing" in capsys.readouterr().err
+
+
+def test_refusing_picks_after_standings_aborts_after_ten_calls(env):
+    tmp_path, stub, _ = env
+    stub.fail = lambda url: urllib.error.HTTPError(url, 403, "no", {}, None) if "/picks/" in url else None
+    assert eo.snapshot_eo(_boot(), NOW) is False
+    assert len([u for u in stub.urls if "/picks/" in u]) == eo.MAX_CONSECUTIVE_FAILURES
+    assert not (tmp_path / "eo" / "top1k-gw12.json").exists()
+
+
+def test_intermittent_failures_do_not_trigger_the_abort(env):
+    tmp_path, stub, _ = env
+    stub.fail = lambda url: (
+        urllib.error.HTTPError(url, 404, "nf", {}, None)
+        if "/picks/" in url and int(url.split("/entry/")[1].split("/")[0]) % 3 == 0 else None
+    )
+    assert eo.snapshot_eo(_boot(), NOW) is True
+    assert _saved(tmp_path)["n"] == 1000 - 333
+
+
+def test_nine_failures_in_a_row_then_success_does_not_abort(env):
+    tmp_path, stub, _ = env
+    stub.fail = lambda url: (
+        urllib.error.HTTPError(url, 404, "nf", {}, None)
+        if "/picks/" in url and 10 <= int(url.split("/entry/")[1].split("/")[0]) <= 18 else None
+    )
+    assert eo.snapshot_eo(_boot(), NOW) is True
+    assert _saved(tmp_path)["n"] == 991

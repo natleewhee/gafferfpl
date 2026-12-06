@@ -27,6 +27,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 LEAGUE_ID = 314  # the overall league
 STANDINGS_PAGES = 20  # 50 per page -> the top 1,000
 MAX_CALLS = 1020  # standings + picks requests, retries included
+MAX_CONSECUTIVE_FAILURES = 10  # calls failed in a row (after their own retries) before the run gives up
 MIN_N = 500  # fewer successful picks than this and the snapshot is not written (the next run tries again)
 PAUSE_S = 0.2
 RETRY_STATUSES = {429, 500, 502, 503, 504}
@@ -38,7 +39,12 @@ class CallBudgetExceeded(RuntimeError):
     pass
 
 
+class RunAborted(RuntimeError):
+    """FPL keeps refusing: stop instead of spending the whole call budget."""
+
+
 _calls = 0
+_streak = 0  # failed calls in a row
 
 
 def sleep(seconds: float) -> None:
@@ -52,7 +58,23 @@ def fetch(url: str) -> dict:
 
 
 def fetch_counted(url: str) -> dict:
-    """One FPL call under the hard cap, retried with backoff on 429 and 5xx (each retry counts)."""
+    """One FPL call under the hard cap, retried with backoff on 429 and 5xx (each retry counts).
+    MAX_CONSECUTIVE_FAILURES failed calls in a row abort the run (RunAborted)."""
+    global _streak
+    try:
+        result = _fetch_with_retries(url)
+    except CallBudgetExceeded:
+        raise
+    except Exception:
+        _streak += 1
+        if _streak >= MAX_CONSECUTIVE_FAILURES:
+            raise RunAborted(f"{_streak} calls in a row failed, last: {url}")
+        raise
+    _streak = 0
+    return result
+
+
+def _fetch_with_retries(url: str) -> dict:
     global _calls
     for attempt in range(1, ATTEMPTS + 1):
         if _calls >= MAX_CALLS:
@@ -96,7 +118,7 @@ def top_entry_ids() -> list[int]:
     for page in range(1, STANDINGS_PAGES + 1):
         try:
             data = fetch_counted(f"{FPL_BASE}/leagues-classic/{LEAGUE_ID}/standings/?page_standings={page}")
-        except CallBudgetExceeded:
+        except (CallBudgetExceeded, RunAborted):
             raise
         except Exception as exc:  # noqa: BLE001 - a missing page just means fewer managers
             print(f"standings page {page}: failed ({exc}) -- continuing", file=sys.stderr)
@@ -174,7 +196,7 @@ def prune(gw: int) -> None:
 
 def snapshot_eo(bootstrap: dict, now: datetime | None = None) -> bool:
     """Write the file for the gameweek in play if its deadline has passed and we have none. True if written."""
-    global _calls
+    global _calls, _streak
     now = now or datetime.now(timezone.utc)
     gw = current_gameweek(bootstrap, now)
     if gw is None:
@@ -187,6 +209,15 @@ def snapshot_eo(bootstrap: dict, now: datetime | None = None) -> bool:
         return False
 
     _calls = 0
+    _streak = 0
+    try:
+        return _read_and_write(gw, out, now)
+    except RunAborted as exc:
+        print(f"eo: aborted after {_calls} calls, nothing written: FPL keeps refusing ({exc})", file=sys.stderr)
+        return False
+
+
+def _read_and_write(gw: int, out: Path, now: datetime) -> bool:
     ids = top_entry_ids()
     if not ids:
         print("eo: no standings read, giving up for now", file=sys.stderr)
@@ -200,6 +231,8 @@ def snapshot_eo(bootstrap: dict, now: datetime | None = None) -> bool:
         except CallBudgetExceeded:
             print("eo: call cap reached", file=sys.stderr)
             break
+        except RunAborted:
+            raise
         except Exception as exc:  # noqa: BLE001 - skip this manager; n only counts the ones we read
             print(f"eo: picks for {entry} failed ({exc}) -- skipped", file=sys.stderr)
         sleep(PAUSE_S)
