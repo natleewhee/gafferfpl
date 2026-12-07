@@ -1,0 +1,216 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { EoGroupId } from "@/lib/eoTypes";
+import {
+  edgesAndThreats,
+  groupLiveAverage,
+  myLivePoints,
+  myMultipliers,
+  playerImportances,
+  type PlayerImportance,
+} from "@/lib/importance";
+import type { LivePayload, TrackerView } from "@/lib/liveBlend";
+import ImpactFeed from "./ImpactFeed";
+import { useLeagueEo } from "./useLeagueEo";
+import { readItem, writeItem } from "@/lib/storage";
+import {
+  availableGroups,
+  chooseGroup,
+  GROUP_LABEL,
+  GROUP_ORDER,
+  GROUP_STORAGE_KEY,
+  nameMap,
+  playsText,
+  signedPct,
+  vsLine,
+} from "@/lib/vsField";
+
+/* "Vs the field" on the Live tab: how your gameweek compares with the top 1k and everyone, and which
+ * players put you ahead of them (edges) or behind (threats). The numbers come from importance.ts;
+ * the words from vsField.ts. Shows nothing when the live payload carries no comparison groups. */
+
+const SHOWN = 3; // edges and threats listed before "Show all"
+const ALL_CAP = 15;
+
+export default function VsFieldCard({
+  payload,
+  prev,
+  view,
+  now,
+  teamId,
+}: {
+  payload: LivePayload;
+  prev: LivePayload | null;
+  view: TrackerView;
+  now: number;
+  teamId?: string | null;
+}) {
+  const [saved, setSaved] = useState<string | null>(() => readItem(GROUP_STORAGE_KEY));
+  const league = useLeagueEo({ gameweek: payload.gameweek, teamId, wanted: saved === "league" });
+  const groups = useMemo(() => availableGroups(payload.eoGroups, league.group), [payload.eoGroups, league.group]);
+  const chosen: EoGroupId | null = saved === "league" ? "league" : chooseGroup(saved, groups.map((g) => g.id));
+  const group = groups.find((g) => g.id === chosen) ?? null;
+
+  const mult = useMemo(() => myMultipliers(view, payload.picks.chip), [view, payload.picks.chip]);
+  const names = useMemo(() => nameMap(payload, group), [payload, group]);
+
+  // Nothing to compare with at all (the payload has no groups): the card stays out of the way.
+  if (!payload.eoGroups?.top1k && !payload.eoGroups?.overall) return null;
+  if (chosen == null) return null;
+
+  const me = myLivePoints(mult, payload.liveByElement) - view.hit;
+  const averages = groups.map((g) => ({ label: g.label, average: groupLiveAverage(g.eo, payload.liveByElement, g.avgHit ?? 0) }));
+  const { edges, threats } = edgesAndThreats(playerImportances(mult, group?.eo ?? {}).filter((p) => names[p.id] != null));
+  const moreEdges = edges.slice(SHOWN, ALL_CAP);
+  const moreThreats = threats.slice(SHOWN, ALL_CAP);
+
+  const remember = (id: EoGroupId) => {
+    setSaved(id);
+    writeItem(GROUP_STORAGE_KEY, id);
+  };
+  const pick = (id: EoGroupId) => {
+    remember(id);
+    if (id !== "league") return league.closePicker();
+    // League: open the list when there is no league yet, or when it is already showing (to change it)
+    if (league.leagueId == null || (chosen === "league" && !league.picking)) league.openPicker();
+  };
+  const leagueName = group?.id === "league" ? group.label : league.leagues?.find((l) => l.leagueId === league.leagueId)?.leagueName ?? null;
+  const leagueWaiting = chosen === "league" && !group && !league.picking;
+
+  const edgeLine = (p: PlayerImportance) => (
+    <li key={p.id} className="flex min-h-6 items-baseline gap-2 text-xs text-ink-soft" data-testid="vs-edge">
+      <span className="w-14 shrink-0 font-mono font-semibold text-[var(--accent)]">{signedPct(p.importance)}</span>
+      <span className="min-w-0 truncate text-ink">
+        {names[p.id]}
+        {p.mult >= 2 && <span aria-label=", captain"> ©</span>}
+      </span>
+    </li>
+  );
+  const threatLine = (p: PlayerImportance) => {
+    const when = playsText(payload, p.id, now);
+    return (
+      <li key={p.id} className="flex min-h-6 items-baseline gap-2 text-xs text-ink-soft" data-testid="vs-threat">
+        <span className="w-14 shrink-0 font-mono font-semibold text-[var(--warn)]">{signedPct(p.importance)}</span>
+        <span className="min-w-0 truncate">
+          <span className="text-ink">{names[p.id]}</span>
+          {when && <span> · {when}</span>}
+        </span>
+      </li>
+    );
+  };
+
+  return (
+    <section aria-labelledby="vs-field-h" data-testid="vs-field" className="space-y-3 rounded-xl border border-line p-3">
+      <h3 id="vs-field-h" className="eyebrow">
+        Vs the field
+      </h3>
+
+      <div role="group" aria-label="Compare with" className="segment w-full" data-testid="vs-switch">
+        {GROUP_ORDER.filter((id) => id === "league" || payload.eoGroups?.[id]).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={id === chosen}
+            data-active={id === chosen}
+            onClick={() => pick(id)}
+            className="min-w-0 flex-1"
+          >
+            {GROUP_LABEL[id]}
+            {id === "league" && <span aria-hidden> &#9662;</span>}
+          </button>
+        ))}
+      </div>
+
+      {league.picking && (
+        <div role="group" aria-label="Choose a league" data-testid="vs-league-picker" className="space-y-1">
+          {league.phase === "listing" && (
+            <p role="status" className="text-xs text-ink-faint">
+              Finding your leagues&hellip;
+            </p>
+          )}
+          {league.leagues?.length === 0 && <p className="text-xs text-ink-faint">You are not in a private classic league yet.</p>}
+          {league.leagues?.map((l) => (
+            <button
+              key={l.leagueId}
+              type="button"
+              aria-pressed={l.leagueId === league.leagueId}
+              onClick={() => {
+                remember("league");
+                league.choose(l.leagueId);
+              }}
+              className={`flex min-h-11 w-full items-center rounded-lg border px-3 text-left text-xs font-medium ${l.leagueId === league.leagueId ? "border-[var(--accent)] text-ink" : "border-line text-ink-soft"}`}
+            >
+              <span className="truncate">{l.leagueName}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {league.error && chosen === "league" && (
+        <div role="alert" data-testid="vs-league-error" className="flex items-center justify-between gap-3">
+          <p className="text-xs text-[var(--warn)]">{league.error}</p>
+          <button
+            type="button"
+            onClick={league.retry}
+            className="inline-flex h-11 shrink-0 items-center rounded-full border border-line px-3 text-xs text-ink-soft hover:border-border-strong"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+      {leagueWaiting && !league.error && (
+        <p role="status" data-testid="vs-league-loading" className="text-xs text-ink-faint">
+          {leagueName ? `Reading ${leagueName}\u2019s picks\u2026` : "Reading your league\u2019s picks\u2026"}
+        </p>
+      )}
+      {chosen === "league" && !group && league.leagueId == null && !league.picking && !league.error && (
+        <p className="text-xs text-ink-faint">Pick a league to compare with.</p>
+      )}
+
+      <p className="font-mono text-xs font-semibold text-ink" data-testid="vs-line">
+        {vsLine(me, averages)}
+      </p>
+      {group?.proxy && (
+        <p className="text-xs text-ink-faint" data-testid="vs-proxy-note">
+          {group.label}: ownership, not EO. It counts benched players and ignores captains.
+        </p>
+      )}
+
+      {group && (
+        <>
+          <div className="grid grid-cols-1 gap-3">
+            <div>
+              <h4 className="text-xs font-medium text-ink-faint">Where you are ahead</h4>
+              {edges.length > 0 ? (
+                <ul className="mt-1 space-y-0.5">{edges.slice(0, SHOWN).map(edgeLine)}</ul>
+              ) : (
+                <p className="mt-1 text-xs text-ink-faint">Nothing yet.</p>
+              )}
+            </div>
+            <div>
+              <h4 className="text-xs font-medium text-ink-faint">Where you are exposed</h4>
+              {threats.length > 0 ? (
+                <ul className="mt-1 space-y-0.5">{threats.slice(0, SHOWN).map(threatLine)}</ul>
+              ) : (
+                <p className="mt-1 text-xs text-ink-faint">Nothing yet.</p>
+              )}
+            </div>
+          </div>
+
+          {(moreEdges.length > 0 || moreThreats.length > 0) && (
+            <details className="text-xs text-ink-faint" data-testid="vs-all">
+              <summary className="flex min-h-11 cursor-pointer items-center font-medium text-ink-soft hover:text-ink">Show all <span aria-hidden className="ml-1">&#9662;</span></summary>
+              <div className="space-y-3 pb-1">
+                {moreEdges.length > 0 && <ul className="space-y-0.5">{moreEdges.map(edgeLine)}</ul>}
+                {moreThreats.length > 0 && <ul className="space-y-0.5">{moreThreats.map(threatLine)}</ul>}
+              </div>
+            </details>
+          )}
+
+          <ImpactFeed payload={payload} prev={prev} mult={mult} group={group} names={names} />
+        </>
+      )}
+    </section>
+  );
+}

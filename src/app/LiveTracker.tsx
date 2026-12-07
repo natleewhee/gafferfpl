@@ -17,6 +17,7 @@ import DuelMini from "./DuelMini";
 import LivePitch from "./LivePitch";
 import { NextUpLines } from "./LiveUpdates";
 import RollingNumber from "./RollingNumber";
+import VsFieldCard from "./VsFieldCard";
 
 /* The in-gameweek surface (KTD7): while matches are live it leads the page with
  * a projected final total, the par band and arrow, and a per-player breakdown,
@@ -200,6 +201,7 @@ export default function LiveTracker({
       lastOk={lastOk}
       now={now}
       online={online}
+      teamId={teamId}
     />
   );
 }
@@ -248,6 +250,7 @@ function TrackerPanel({
   lastOk,
   now,
   online,
+  teamId,
 }: {
   view: TrackerView;
   payload: LivePayload;
@@ -257,6 +260,7 @@ function TrackerPanel({
   lastOk: string | null;
   now: number;
   online: boolean;
+  teamId?: string | null;
 }) {
   const fresh = staleness({
     lastOkMs: lastOk ? Date.parse(lastOk) : null,
@@ -400,6 +404,8 @@ function TrackerPanel({
           )}
         </div>
       </details>
+
+      <VsFieldCard payload={payload} prev={prev} view={view} now={now} teamId={teamId} />
 
       <StillToPlayCard view={view} lines={threatLines} />
 
