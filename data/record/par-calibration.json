@@ -83,6 +83,13 @@
       "marginProvisional": false,
       "rankMovement": "dropped",
       "verdict": "red"
+    },
+    {
+      "gameweek": 14,
+      "hit": true,
+      "marginProvisional": false,
+      "rankMovement": "dropped",
+      "verdict": "red"
     }
   ],
   "gameweeksIncluded": [
@@ -97,11 +104,12 @@
     10,
     11,
     12,
-    13
+    13,
+    14
   ],
   "summary": {
-    "gameweeksScored": 12,
-    "hitRate": 0.917,
+    "gameweeksScored": 13,
+    "hitRate": 0.923,
     "hitRateByVerdict": {
       "amber": 0.667,
       "green": 1.0,

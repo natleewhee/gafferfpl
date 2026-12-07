@@ -73,6 +73,10 @@
       "delta": 15.0,
       "gameweek": 13,
       "modelPoints": 59.0
+    },
+    {
+      "gameweek": 14,
+      "status": "no_prediction"
     }
   ],
   "summary": {
