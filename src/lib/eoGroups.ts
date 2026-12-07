@@ -1,5 +1,5 @@
-import { loadEo } from "./eoSnapshot";
-import type { EoGroup, LiveEoGroups } from "./eoTypes";
+import { loadEo, loadOverallEo } from "./eoSnapshot";
+import type { EoGroup, EoSnapshotFile, LiveEoGroups } from "./eoTypes";
 
 /* The comparison groups the /api/live payload carries. Each is left out when its data is missing,
  * and nothing here throws: "vs the field" is an extra, never a reason for the Live tab to fail. */
@@ -33,10 +33,21 @@ export function overallProxyGroup(bootstrap: BootstrapOwnership, gameweek: numbe
   return { id: "overall", label: "Overall", gameweek, n: 0, asOf: null, eo, proxy: true };
 }
 
+/** Overall from the random sample file (real EO, `n` managers); null when there is no usable sample. */
+export function overallSampleGroup(gameweek: number): EoGroup | null {
+  const file = loadOverallEo(gameweek);
+  if (!file || file.n <= 0) return null;
+  return groupFromFile("overall", "Overall", gameweek, file);
+}
+
 export function top1kGroup(gameweek: number): EoGroup | null {
   const file = loadEo(gameweek);
   if (!file) return null;
-  const group: EoGroup = { id: "top1k", label: "Top 1k", gameweek, n: file.n, asOf: file.asOf, eo: file.eo };
+  return groupFromFile("top1k", "Top 1k", gameweek, file);
+}
+
+function groupFromFile(id: "top1k" | "overall", label: string, gameweek: number, file: EoSnapshotFile): EoGroup {
+  const group: EoGroup = { id, label, gameweek, n: file.n, asOf: file.asOf, eo: file.eo };
   if (file.captainPct && Object.keys(file.captainPct).length > 0) group.captainPct = file.captainPct;
   if (file.avgHit !== undefined) group.avgHit = file.avgHit;
   return group;
@@ -52,10 +63,18 @@ export function buildEoGroups(gameweek: number, bootstrap: BootstrapOwnership): 
     // leave the group out
   }
   try {
-    const overall = overallProxyGroup(bootstrap, gameweek);
+    const overall = overallSampleGroup(gameweek);
     if (overall) groups.overall = overall;
   } catch {
-    // leave the group out
+    // fall back to the proxy below
+  }
+  if (!groups.overall) {
+    try {
+      const proxy = overallProxyGroup(bootstrap, gameweek);
+      if (proxy) groups.overall = proxy;
+    } catch {
+      // leave the group out
+    }
   }
   if (!groups.top1k && !groups.overall) return undefined;
   try {

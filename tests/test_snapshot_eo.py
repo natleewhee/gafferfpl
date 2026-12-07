@@ -207,3 +207,230 @@ def test_nine_failures_in_a_row_then_success_does_not_abort(env):
     )
     assert eo.snapshot_eo(_boot(), NOW) is True
     assert _saved(tmp_path)["n"] == 991
+
+
+# ---- Overall: a random sample of ~500 managers from 10 random standings pages -------------------------
+
+TOTAL = 12_000_000  # ranked_count -> 240,000 standings pages
+
+
+def _boot_overall(**kw):
+    b = _boot(**kw)
+    b["events"][1]["ranked_count"] = TOTAL
+    return b
+
+
+class OverallStub(Stub):
+    """Standings page P holds entries P*1000+1 .. P*1000+50, unless `empty` says the page has none."""
+
+    def __init__(self, empty=lambda page: False, **kw):
+        super().__init__(**kw)
+        self.empty = empty
+        self.no_picks = lambda entry: False  # picks answered with nothing (a private or missing team)
+
+    def __call__(self, url):
+        page = int(url.rsplit("=", 1)[1]) if "/standings/" in url else 0
+        if "/picks/" in url and self.no_picks(int(url.split("/entry/")[1].split("/")[0])):
+            self.urls.append(url)
+            return {"picks": []}
+        if page <= 20:  # top-1k pages and picks: the plain Stub (records the url, applies `fail`)
+            return Stub.__call__(self, url)
+        self.urls.append(url)
+        err = self.fail(url)
+        if err is not None:
+            raise err
+        if self.empty(page):
+            return {"standings": {"results": [], "has_next": False}}
+        return {"standings": {"results": [{"entry": page * 1000 + i} for i in range(1, 51)], "has_next": True}}
+
+
+@pytest.fixture
+def ov(tmp_path, monkeypatch):
+    monkeypatch.setattr(eo, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(eo, "sleep", lambda s: None)
+    stub = OverallStub()
+    monkeypatch.setattr(eo, "fetch", stub)
+    return tmp_path, stub, monkeypatch
+
+
+def _std(stub):
+    return [int(u.rsplit("=", 1)[1]) for u in stub.urls if "/standings/" in u]
+
+
+def _overall(tmp_path, gw=12):
+    return json.loads((tmp_path / "eo" / f"overall-gw{gw}.json").read_text())
+
+
+def test_draw_pages_is_seeded_distinct_and_in_range():
+    pages = eo.draw_pages(12, TOTAL)
+    assert pages == eo.draw_pages(12, TOTAL)  # a retry draws the same pages
+    assert pages != eo.draw_pages(13, TOTAL)
+    assert len(pages) == eo.OVERALL_PAGES + eo.MAX_REPLACEMENTS == len(set(pages))
+    assert all(1 <= p <= 240_000 for p in pages)
+
+
+def test_draw_pages_handles_a_tiny_league():
+    assert sorted(eo.draw_pages(3, 120)) == [1, 2, 3]  # ceil(120/50) = 3 pages, all of them
+    assert eo.draw_pages(3, 1) == [1]
+
+
+def test_ranked_total_prefers_ranked_count_and_falls_back_to_total_players():
+    b = _boot_overall()
+    assert eo.ranked_total(b, 12) == TOTAL
+    b2 = _boot()
+    assert eo.ranked_total(b2, 12) is None
+    b2["total_players"] = 11_000_000
+    assert eo.ranked_total(b2, 12) == 11_000_000
+    b2["events"][1]["ranked_count"] = 0
+    assert eo.ranked_total(b2, 12) == 11_000_000
+
+
+def test_writes_overall_from_ten_sampled_pages(ov):
+    tmp_path, stub, _ = ov
+    assert eo.snapshot_eo(_boot_overall(), NOW, kinds=("overall",)) is True
+    snap = _overall(tmp_path)
+    assert snap["gw"] == 12 and snap["n"] == 500 and snap["asOf"] == "2026-12-05T11:00:00Z"
+    assert snap["eo"] == {"1": 100.0, "2": 250.0}
+    assert _std(stub) == eo.draw_pages(12, TOTAL)[:10]
+    assert len([u for u in stub.urls if "/picks/" in u]) == 500
+    assert len(stub.urls) == 510 <= eo.MAX_CALLS_OVERALL
+    assert not (tmp_path / "eo" / "top1k-gw12.json").exists()
+
+
+def test_an_empty_page_is_replaced_by_the_next_drawn_page(ov):
+    tmp_path, stub, _ = ov
+    drawn = eo.draw_pages(12, TOTAL)
+    stub.empty = lambda page: page in (drawn[2], drawn[5])
+    eo.snapshot_eo(_boot_overall(), NOW, kinds=("overall",))
+    assert _std(stub) == drawn[:12]
+    assert _overall(tmp_path)["n"] == 500
+
+
+def test_at_most_five_replacements(ov):
+    tmp_path, stub, _ = ov
+    drawn = eo.draw_pages(12, TOTAL)
+    stub.empty = lambda page: page in drawn[:8]  # 8 empty: only 5 replacements allowed
+    eo.snapshot_eo(_boot_overall(), NOW, kinds=("overall",))
+    assert _std(stub) == drawn  # 15 pages, never a 16th
+    assert _overall(tmp_path)["n"] == 350  # 7 usable pages
+
+
+def test_a_failing_page_counts_as_a_replacement(ov):
+    tmp_path, stub, _ = ov
+    drawn = eo.draw_pages(12, TOTAL)
+    stub.fail = lambda url: urllib.error.HTTPError(url, 404, "nf", {}, None) if url.endswith(f"={drawn[0]}") else None
+    eo.snapshot_eo(_boot_overall(), NOW, kinds=("overall",))
+    assert _overall(tmp_path)["n"] == 500
+
+
+def test_short_pages_are_used_as_they_are(ov):
+    tmp_path, stub, monkeypatch = ov
+    monkeypatch.setattr(eo, "MIN_N_OVERALL", 1)
+    monkeypatch.setattr(eo, "fetch", lambda url: (
+        {"standings": {"results": [{"entry": 7000 + int(url.rsplit("=", 1)[1])}], "has_next": False}}
+        if "/standings/" in url else _picks(1)))
+    eo.snapshot_eo(_boot_overall(), NOW, kinds=("overall",))
+    assert _overall(tmp_path)["n"] == 10
+
+
+def test_without_a_manager_count_overall_is_skipped(ov):
+    tmp_path, stub, _ = ov
+    assert eo.snapshot_eo(_boot(), NOW, kinds=("overall",)) is False
+    assert stub.urls == []
+
+
+def test_overall_call_budget_is_hard_retries_included(ov):
+    tmp_path, stub, monkeypatch = ov
+    stub.fail = lambda url: urllib.error.HTTPError(url, 503, "down", {}, None) if "/picks/" in url and int(url.split("/entry/")[1].split("/")[0]) % 7 == 0 else None
+    monkeypatch.setattr(eo, "MAX_CALLS_OVERALL", 300)
+    monkeypatch.setattr(eo, "MIN_N_OVERALL", 1)
+    eo.snapshot_eo(_boot_overall(), NOW, kinds=("overall",))
+    assert len(stub.urls) == 300
+    assert _overall(tmp_path)["n"] < 300 - 10
+
+
+def test_overall_below_min_n_is_not_written(ov):
+    tmp_path, stub, _ = ov
+    # only 4 of the 10 pages' managers answer: n = 200 < MIN_N_OVERALL
+    drawn = eo.draw_pages(12, TOTAL)[:4]
+    stub.no_picks = lambda entry: entry // 1000 not in drawn
+    assert eo.snapshot_eo(_boot_overall(), NOW, kinds=("overall",)) is False
+    assert not (tmp_path / "eo" / "overall-gw12.json").exists()
+
+
+def test_overall_at_min_n_is_written(ov):
+    tmp_path, stub, _ = ov
+    drawn = eo.draw_pages(12, TOTAL)[:5]
+    stub.no_picks = lambda entry: entry // 1000 not in drawn
+    assert eo.snapshot_eo(_boot_overall(), NOW, kinds=("overall",)) is True
+    assert _overall(tmp_path)["n"] == 250 == eo.MIN_N_OVERALL
+
+
+def test_overall_is_still_written_when_top1k_exists(ov):
+    tmp_path, stub, _ = ov
+    (tmp_path / "eo").mkdir()
+    (tmp_path / "eo" / "top1k-gw12.json").write_text("{}")
+    assert eo.snapshot_eo(_boot_overall(), NOW) is True
+    assert (tmp_path / "eo" / "top1k-gw12.json").read_text() == "{}"
+    assert _overall(tmp_path)["n"] == 500
+    assert all(p > 20 for p in _std(stub))  # top 1k pages (1..20) were never read
+
+
+def test_top1k_is_still_written_when_overall_exists(ov):
+    tmp_path, stub, _ = ov
+    (tmp_path / "eo").mkdir()
+    (tmp_path / "eo" / "overall-gw12.json").write_text("{}")
+    assert eo.snapshot_eo(_boot_overall(), NOW) is True
+    assert (tmp_path / "eo" / "overall-gw12.json").read_text() == "{}"
+    assert _saved(tmp_path)["n"] == 1000
+    assert len(stub.urls) == 20 + 1000
+
+
+def test_both_files_are_written_in_one_run_with_separate_budgets(ov):
+    tmp_path, stub, _ = ov
+    assert eo.snapshot_eo(_boot_overall(), NOW) is True
+    assert _saved(tmp_path)["n"] == 1000 and _overall(tmp_path)["n"] == 500
+    assert len(stub.urls) == 1020 + 510
+
+
+def test_a_failing_top1k_does_not_stop_overall(ov):
+    tmp_path, stub, _ = ov
+    # top 1k's standings (pages 1-20) are refused; the deep sampled pages answer
+    stub.fail = lambda url: (
+        urllib.error.HTTPError(url, 503, "down", {}, None)
+        if "/standings/" in url and int(url.rsplit("=", 1)[1]) <= 20 else None
+    )
+    assert eo.snapshot_eo(_boot_overall(), NOW) is True
+    assert not (tmp_path / "eo" / "top1k-gw12.json").exists()
+    assert _overall(tmp_path)["n"] == 500
+
+
+def test_a_failing_overall_does_not_stop_top1k(ov):
+    tmp_path, stub, _ = ov
+    stub.fail = lambda url: (
+        urllib.error.HTTPError(url, 503, "down", {}, None)
+        if "/standings/" in url and int(url.rsplit("=", 1)[1]) > 20 else None
+    )
+    assert eo.snapshot_eo(_boot_overall(), NOW) is True
+    assert _saved(tmp_path)["n"] == 1000
+    assert not (tmp_path / "eo" / "overall-gw12.json").exists()
+
+
+def test_overall_aborts_after_ten_failed_calls(ov, capsys):
+    tmp_path, stub, _ = ov
+    stub.fail = lambda url: urllib.error.HTTPError(url, 403, "no", {}, None) if "/picks/" in url else None
+    assert eo.snapshot_eo(_boot_overall(), NOW, kinds=("overall",)) is False
+    assert len([u for u in stub.urls if "/picks/" in u]) == eo.MAX_CONSECUTIVE_FAILURES
+    assert not (tmp_path / "eo" / "overall-gw12.json").exists()
+    assert "FPL keeps refusing" in capsys.readouterr().err
+
+
+def test_prune_keeps_current_and_previous_for_both_kinds(ov):
+    tmp_path, stub, _ = ov
+    (tmp_path / "eo").mkdir()
+    for kind in ("top1k", "overall"):
+        for g in (9, 10, 11):
+            (tmp_path / "eo" / f"{kind}-gw{g}.json").write_text("{}")
+    eo.snapshot_eo(_boot_overall(), NOW)
+    assert sorted(p.name for p in (tmp_path / "eo").iterdir()) == [
+        "overall-gw11.json", "overall-gw12.json", "top1k-gw11.json", "top1k-gw12.json"]
