@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { EoGroupId } from "@/lib/eoTypes";
 import {
   edgesAndThreats,
@@ -12,14 +12,10 @@ import {
 } from "@/lib/importance";
 import type { LivePayload, TrackerView } from "@/lib/liveBlend";
 import ImpactFeed from "./ImpactFeed";
-import { useLeagueEo } from "./useLeagueEo";
-import { readItem, writeItem } from "@/lib/storage";
+import type { VsFieldGroup } from "./useVsFieldGroup";
 import {
-  availableGroups,
-  chooseGroup,
   GROUP_LABEL,
   GROUP_ORDER,
-  GROUP_STORAGE_KEY,
   nameMap,
   playsText,
   signedPct,
@@ -38,19 +34,15 @@ export default function VsFieldCard({
   prev,
   view,
   now,
-  teamId,
+  vs,
 }: {
   payload: LivePayload;
   prev: LivePayload | null;
   view: TrackerView;
   now: number;
-  teamId?: string | null;
+  vs: VsFieldGroup;
 }) {
-  const [saved, setSaved] = useState<string | null>(() => readItem(GROUP_STORAGE_KEY));
-  const league = useLeagueEo({ gameweek: payload.gameweek, teamId, wanted: saved === "league" });
-  const groups = useMemo(() => availableGroups(payload.eoGroups, league.group), [payload.eoGroups, league.group]);
-  const chosen: EoGroupId | null = saved === "league" ? "league" : chooseGroup(saved, groups.map((g) => g.id));
-  const group = groups.find((g) => g.id === chosen) ?? null;
+  const { league, groups, chosen, group, remember } = vs;
 
   const mult = useMemo(() => myMultipliers(view, payload.picks.chip), [view, payload.picks.chip]);
   const names = useMemo(() => nameMap(payload, group), [payload, group]);
@@ -65,10 +57,6 @@ export default function VsFieldCard({
   const moreEdges = edges.slice(SHOWN, ALL_CAP);
   const moreThreats = threats.slice(SHOWN, ALL_CAP);
 
-  const remember = (id: EoGroupId) => {
-    setSaved(id);
-    writeItem(GROUP_STORAGE_KEY, id);
-  };
   const pick = (id: EoGroupId) => {
     remember(id);
     if (id !== "league") return league.closePicker();
