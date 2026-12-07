@@ -16,6 +16,10 @@ writeFileSync(join(dir, "top1k-gw14.json"), JSON.stringify({ gw: 14, asOf: "x", 
 writeFileSync(join(dir, "top1k-gw15.json"), JSON.stringify({ ...good, gw: 15, eo: { "1": "high" } }));
 writeFileSync(join(dir, "top1k-gw16.json"), JSON.stringify({ ...good, gw: 99 })); // gw does not match the file name
 writeFileSync(join(dir, "top1k-gw17.json"), JSON.stringify({ ...good, gw: 17, chips: { "3xc": 4 }, benchOwn: { "1": 3 } }));
+const overall = { gw: 12, asOf: "2026-12-05T11:30:00Z", n: 498, eo: { "1": 40.2, "2": 120.4 }, captainPct: { "2": 33.1 }, avgHit: 0.3 };
+writeFileSync(join(dir, "overall-gw12.json"), JSON.stringify(overall));
+writeFileSync(join(dir, "overall-gw13.json"), "{not json");
+writeFileSync(join(dir, "overall-gw16.json"), JSON.stringify({ ...overall, gw: 99 }));
 process.chdir(tmp);
 
 test("a well-formed file is returned as written", async () => {
@@ -37,4 +41,15 @@ test("unparseable or wrongly shaped files are null", async () => {
 test("a bad gameweek number is null, not a path lookup", async () => {
   const { loadEo } = await import("../../src/lib/eoSnapshot.ts");
   for (const gw of [0, -1, 1.5, NaN]) assert.equal(loadEo(gw), null);
+});
+
+test("loadOverallEo reads overall-gw{N}.json, not the top 1k file", async () => {
+  const { loadOverallEo, loadEo } = await import("../../src/lib/eoSnapshot.ts");
+  assert.deepEqual(loadOverallEo(12), overall);
+  assert.deepEqual(loadEo(12), good); // the old call still reads the top 1k file
+});
+
+test("loadOverallEo is null for missing, unparseable, mismatched files and bad gameweeks", async () => {
+  const { loadOverallEo } = await import("../../src/lib/eoSnapshot.ts");
+  for (const gw of [11, 13, 16, 17, 0, -1, 1.5, NaN]) assert.equal(loadOverallEo(gw), null, `gw${gw}`);
 });

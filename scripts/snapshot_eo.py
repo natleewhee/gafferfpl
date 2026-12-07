@@ -1,20 +1,26 @@
-"""Top 1k effective ownership (EO) for the gameweek in play, written once per gameweek.
+"""Top 1k and Overall effective ownership (EO) for the gameweek in play, written once per gameweek.
 
 Once a gameweek's deadline has passed, every manager's picks for it are public. This reads the top 1,000
 of the overall league (id 314), works out each player's effective ownership among them and writes
-data/eo/top1k-gw{N}.json (the shape is EoSnapshotFile in src/lib/eoTypes.ts). An existing file is never
-rewritten, and only the current and previous gameweek's files are kept. Stdlib only.
+data/eo/top1k-gw{N}.json (the shape is EoSnapshotFile in src/lib/eoTypes.ts). It also reads a random
+sample of ~500 managers from the whole league (10 random standings pages) and writes
+data/eo/overall-gw{N}.json in the same shape. The two files are independent: each is skipped when it
+exists, has its own call budget, and a failure in one never stops the other being written. An existing
+file is never rewritten, and only the current and previous gameweek's files are kept. Stdlib only.
 
 EO of a player = 100 x (sum of the managers' multipliers for him) / managers read. The multiplier is
 FPL's own `multiplier` on each pick: 0 benched, 1 in the XI (or on the bench under Bench Boost),
 2 captain, 3 triple-captain. Cost: 1 bootstrap call (not counted below), 20 standings pages and up to
-1,000 picks calls, ~0.2 s apart; MAX_CALLS caps those, retries included.
+1,000 picks calls, ~0.2 s apart; MAX_CALLS caps those, retries included. The Overall sample costs up to
+15 standings pages (10 plus replacements for empty ones) and ~500 picks calls, capped by MAX_CALLS_OVERALL.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import os
+import random
 import sys
 import time
 import urllib.error
@@ -29,6 +35,11 @@ STANDINGS_PAGES = 20  # 50 per page -> the top 1,000
 MAX_CALLS = 1020  # standings + picks requests, retries included
 MAX_CONSECUTIVE_FAILURES = 10  # calls failed in a row (after their own retries) before the run gives up
 MIN_N = 500  # fewer successful picks than this and the snapshot is not written (the next run tries again)
+OVERALL_PAGES = 10  # random standings pages sampled for Overall (50 managers each)
+MAX_REPLACEMENTS = 5  # extra pages drawn when a sampled page is empty or fails
+MAX_CALLS_OVERALL = 520  # Overall's own cap: pages + picks requests, retries included
+MIN_N_OVERALL = 250
+KINDS = ("top1k", "overall")
 PAUSE_S = 0.2
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 ATTEMPTS = 4
@@ -45,6 +56,7 @@ class RunAborted(RuntimeError):
 
 _calls = 0
 _streak = 0  # failed calls in a row
+_cap = MAX_CALLS  # the call cap of the run in progress (set per kind)
 
 
 def sleep(seconds: float) -> None:
@@ -77,8 +89,8 @@ def fetch_counted(url: str) -> dict:
 def _fetch_with_retries(url: str) -> dict:
     global _calls
     for attempt in range(1, ATTEMPTS + 1):
-        if _calls >= MAX_CALLS:
-            raise CallBudgetExceeded(f"{MAX_CALLS} calls used")
+        if _calls >= _cap:
+            raise CallBudgetExceeded(f"{_cap} calls used")
         _calls += 1
         try:
             return fetch(url)
@@ -92,8 +104,8 @@ def _fetch_with_retries(url: str) -> dict:
     raise AssertionError("unreachable")
 
 
-def eo_path(gw: int) -> Path:
-    return DATA_DIR / "eo" / f"top1k-gw{gw}.json"
+def eo_path(gw: int, kind: str = "top1k") -> Path:
+    return DATA_DIR / "eo" / f"{kind}-gw{gw}.json"
 
 
 def current_gameweek(bootstrap: dict, now: datetime) -> int | None:
@@ -110,6 +122,13 @@ def current_gameweek(bootstrap: dict, now: datetime) -> int | None:
             return None
         return e["id"] if when <= now else None
     return None
+
+
+def standings_page_ids(page: int) -> list[int]:
+    """Entry ids on one standings page of the overall league (empty when the page has no results)."""
+    data = fetch_counted(f"{FPL_BASE}/leagues-classic/{LEAGUE_ID}/standings/?page_standings={page}")
+    standings = data.get("standings") or {}
+    return [row["entry"] for row in standings.get("results") or [] if isinstance(row.get("entry"), int)]
 
 
 def top_entry_ids() -> list[int]:
@@ -133,6 +152,53 @@ def top_entry_ids() -> list[int]:
         sleep(PAUSE_S)
         if not standings.get("has_next", True):
             break
+    return ids
+
+
+def ranked_total(bootstrap: dict, gw: int) -> int | None:
+    """Managers ranked in the gameweek's event (`ranked_count`), else the bootstrap's `total_players`."""
+    for e in bootstrap.get("events", []):
+        if e.get("id") == gw:
+            rc = e.get("ranked_count")
+            if isinstance(rc, int) and rc > 0:
+                return rc
+    tp = bootstrap.get("total_players")
+    return tp if isinstance(tp, int) and tp > 0 else None
+
+
+def draw_pages(gw: int, total: int) -> list[int]:
+    """Standings pages to sample for Overall: OVERALL_PAGES distinct pages drawn uniformly from
+    1..ceil(total/50), then up to MAX_REPLACEMENTS more (in order) to stand in for pages that come back
+    empty. Seeded with the gameweek, so a retry draws the same pages."""
+    last = max(1, math.ceil(total / 50))
+    return random.Random(gw).sample(range(1, last + 1), min(last, OVERALL_PAGES + MAX_REPLACEMENTS))
+
+
+def sample_entry_ids(gw: int, total: int) -> list[int]:
+    """Entry ids from OVERALL_PAGES random standings pages. A page that is empty or fails is replaced by
+    the next drawn page (at most MAX_REPLACEMENTS times); short pages are used as they are."""
+    ids: list[int] = []
+    seen: set[int] = set()
+    good = 0
+    for page in draw_pages(gw, total):
+        if good >= OVERALL_PAGES:
+            break
+        try:
+            page_ids = standings_page_ids(page)
+        except (CallBudgetExceeded, RunAborted):
+            raise
+        except Exception as exc:  # noqa: BLE001 - replaced by the next drawn page
+            print(f"overall: standings page {page} failed ({exc}) -- replacing", file=sys.stderr)
+            page_ids = []
+        sleep(PAUSE_S)
+        if not page_ids:
+            print(f"overall: standings page {page} empty -- replacing", file=sys.stderr)
+            continue
+        good += 1
+        for entry in page_ids:
+            if entry not in seen:
+                seen.add(entry)
+                ids.append(entry)
     return ids
 
 
@@ -186,39 +252,60 @@ def write_atomic(path: Path, payload: dict) -> None:
 
 
 def prune(gw: int) -> None:
-    """Keep only this gameweek's file and the previous one's."""
-    for f in (DATA_DIR / "eo").glob("top1k-gw*.json"):
-        digits = f.stem.removeprefix("top1k-gw")
-        if digits.isdigit() and int(digits) not in (gw, gw - 1):
-            f.unlink()
-            print(f"eo: removed {f.name}")
+    """Keep only this gameweek's files and the previous one's, for both kinds."""
+    for kind in KINDS:
+        for f in (DATA_DIR / "eo").glob(f"{kind}-gw*.json"):
+            digits = f.stem.removeprefix(f"{kind}-gw")
+            if digits.isdigit() and int(digits) not in (gw, gw - 1):
+                f.unlink()
+                print(f"eo: removed {f.name}")
 
 
-def snapshot_eo(bootstrap: dict, now: datetime | None = None) -> bool:
-    """Write the file for the gameweek in play if its deadline has passed and we have none. True if written."""
-    global _calls, _streak
+def snapshot_eo(bootstrap: dict, now: datetime | None = None, kinds: tuple[str, ...] = KINDS) -> bool:
+    """Write the files for the gameweek in play if its deadline has passed and we have none. Each kind is
+    independent (own skip, call budget and abort); one failing never stops the other. True if any was written."""
     now = now or datetime.now(timezone.utc)
     gw = current_gameweek(bootstrap, now)
     if gw is None:
         print("eo: no gameweek past its deadline, nothing to do")
         return False
     prune(gw)
-    out = eo_path(gw)
+    wrote = False
+    for kind in kinds:
+        try:
+            wrote = _snapshot_kind(kind, bootstrap, gw, now) or wrote
+        except Exception as exc:  # noqa: BLE001 - the other kind still gets its turn
+            print(f"eo {kind}: FAILED - {exc}", file=sys.stderr)
+    return wrote
+
+
+def _snapshot_kind(kind: str, bootstrap: dict, gw: int, now: datetime) -> bool:
+    global _calls, _streak, _cap
+    out = eo_path(gw, kind)
     if out.exists():
         print(f"eo: {out.name} already exists, nothing to do")
         return False
-
     _calls = 0
     _streak = 0
+    _cap = MAX_CALLS if kind == "top1k" else MAX_CALLS_OVERALL
     try:
-        return _read_and_write(gw, out, now)
+        if kind == "top1k":
+            ids = top_entry_ids()
+        else:
+            total = ranked_total(bootstrap, gw)
+            if total is None:
+                print("eo: overall: no ranked_count or total_players in bootstrap, skipping", file=sys.stderr)
+                return False
+            ids = sample_entry_ids(gw, total)
+        return _read_and_write(gw, out, now, ids, MIN_N if kind == "top1k" else MIN_N_OVERALL)
     except RunAborted as exc:
-        print(f"eo: aborted after {_calls} calls, nothing written: FPL keeps refusing ({exc})", file=sys.stderr)
-        return False
+        print(f"eo {kind}: aborted after {_calls} calls, nothing written: FPL keeps refusing ({exc})", file=sys.stderr)
+    except CallBudgetExceeded:
+        print(f"eo {kind}: call cap reached while reading standings, nothing written", file=sys.stderr)
+    return False
 
 
-def _read_and_write(gw: int, out: Path, now: datetime) -> bool:
-    ids = top_entry_ids()
+def _read_and_write(gw: int, out: Path, now: datetime, ids: list[int], min_n: int) -> bool:
     if not ids:
         print("eo: no standings read, giving up for now", file=sys.stderr)
         return False
@@ -236,8 +323,8 @@ def _read_and_write(gw: int, out: Path, now: datetime) -> bool:
         except Exception as exc:  # noqa: BLE001 - skip this manager; n only counts the ones we read
             print(f"eo: picks for {entry} failed ({exc}) -- skipped", file=sys.stderr)
         sleep(PAUSE_S)
-    if len(reads) < MIN_N:
-        print(f"eo: only {len(reads)} of {len(ids)} picks read, not writing", file=sys.stderr)
+    if len(reads) < min_n:
+        print(f"eo: only {len(reads)} of {len(ids)} picks read, not writing {out.name}", file=sys.stderr)
         return False
     snap = build_snapshot(gw, reads, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
     write_atomic(out, snap)

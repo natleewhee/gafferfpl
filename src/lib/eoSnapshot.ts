@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import type { EoSnapshotFile } from "./eoTypes";
 
-/* Reader for data/eo/top1k-gw{N}.json, written by scripts/snapshot_eo.py. The path is resolved from the
+/* Reader for data/eo/top1k-gw{N}.json and overall-gw{N}.json, written by scripts/snapshot_eo.py. The path is resolved from the
  * working directory on each call (not at import) so tests can point it at a temp copy. */
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -23,13 +23,25 @@ export function parseEoSnapshot(raw: unknown, gw: number): EoSnapshotFile | null
   return f as unknown as EoSnapshotFile;
 }
 
-/** The Top 1k EO snapshot for a gameweek, or null if the file is missing, unparseable or malformed. */
-export function loadEo(gw: number): EoSnapshotFile | null {
+export type EoKind = "top1k" | "overall";
+
+/** The EO snapshot of a kind for a gameweek, or null if the file is missing, unparseable or malformed. */
+export function loadEoKind(gw: number, kind: EoKind): EoSnapshotFile | null {
   if (!Number.isInteger(gw) || gw < 1) return null;
-  const file = path.join(process.cwd(), "data", "eo", `top1k-gw${gw}.json`);
+  const file = path.join(process.cwd(), "data", "eo", `${kind}-gw${gw}.json`);
   try {
     return parseEoSnapshot(JSON.parse(fs.readFileSync(file, "utf8")), gw);
   } catch {
     return null;
   }
+}
+
+/** The Top 1k EO snapshot for a gameweek, or null if the file is missing, unparseable or malformed. */
+export function loadEo(gw: number): EoSnapshotFile | null {
+  return loadEoKind(gw, "top1k");
+}
+
+/** The Overall EO snapshot (a random sample of ~500 managers) for a gameweek, or null. */
+export function loadOverallEo(gw: number): EoSnapshotFile | null {
+  return loadEoKind(gw, "overall");
 }
