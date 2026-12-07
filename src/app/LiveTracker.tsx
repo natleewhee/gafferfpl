@@ -18,6 +18,7 @@ import LivePitch from "./LivePitch";
 import { NextUpLines } from "./LiveUpdates";
 import RollingNumber from "./RollingNumber";
 import VsFieldCard from "./VsFieldCard";
+import { useVsFieldGroup } from "./useVsFieldGroup";
 
 /* The in-gameweek surface (KTD7): while matches are live it leads the page with
  * a projected final total, the par band and arrow, and a per-player breakdown,
@@ -269,7 +270,9 @@ function TrackerPanel({
     error,
     online,
   });
-  const threatLines = buildRankThreats(payload, prev, view);
+  const vs = useVsFieldGroup({ payload, teamId });
+  // popular players you don't own are ranked by the group you compare with (plain ownership when none is loaded)
+  const threatLines = buildRankThreats(payload, prev, view, vs.group);
   const starters = view.rows.filter((r) => !r.isBench || r.subbedIn || view.benchBoost);
   const currentScore = starters.reduce((sum, r) => sum + r.pointsSoFar, 0);
 
@@ -405,7 +408,7 @@ function TrackerPanel({
         </div>
       </details>
 
-      <VsFieldCard payload={payload} prev={prev} view={view} now={now} teamId={teamId} />
+      <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} />
 
       <StillToPlayCard view={view} lines={threatLines} />
 

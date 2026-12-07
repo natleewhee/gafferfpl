@@ -57,6 +57,7 @@ export async function GET(req: NextRequest) {
       fpl<FplPicks>(`/entry/${teamId}/event/${gameweek}/picks/`),
     ]);
 
+    const eoGroups = buildEoGroups(gameweek, bootstrap);
     const payload = buildLivePayload({
       bootstrap,
       live,
@@ -65,8 +66,8 @@ export async function GET(req: NextRequest) {
       inputs,
       gameweek,
       now: new Date().toISOString(),
+      top1kEo: eoGroups?.top1k?.eo,
     });
-    const eoGroups = buildEoGroups(gameweek, bootstrap);
     if (eoGroups) payload.eoGroups = eoGroups;
     return NextResponse.json(payload);
   } catch (err) {

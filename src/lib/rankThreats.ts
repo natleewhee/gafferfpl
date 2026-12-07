@@ -13,6 +13,7 @@ import {
   type TrackerView,
 } from "@/lib/liveBlend";
 import { sgKickoff } from "@/lib/liveLabels";
+import { rankThreatPool, type ThreatGroup } from "@/lib/threatRank";
 
 export type RankThreatLine = {
   key: string;
@@ -48,6 +49,8 @@ export function buildRankThreats(
   payload: LivePayload,
   prev: LivePayload | null,
   view: TrackerView,
+  /** The comparison group the manager has chosen, if its EO is loaded: threats are ranked by it. */
+  group: ThreatGroup = null,
 ): RankThreatLine[] {
   const own: RankThreatLine[] = [];
 
@@ -76,9 +79,9 @@ export function buildRankThreats(
   // Popular players you don't count: not in your squad, or on your bench.
   const rowById = new Map(view.rows.map((r) => [r.id, r]));
   const missing: RankThreatLine[] = [];
-  for (const t of payload.threats ?? []) {
+  for (const t of rankThreatPool(payload.threats, group)) {
     if (missing.length >= MAX_MISSING) break;
-    if (!Number.isFinite(t.ownedPct) || t.ownedPct <= 0 || t.opponent == null) continue;
+    if (!Number.isFinite(t.shownPct) || t.shownPct <= 0 || t.opponent == null) continue;
     if (rowById.get(t.id)?.inLineup) continue; // subbed into your side: covered by the lines above
     const el = payload.liveByElement[t.id];
     const status = playerStatus(el, prev?.liveByElement[t.id], payload.generatedAt, prev?.generatedAt);
@@ -88,7 +91,7 @@ export function buildRankThreats(
       key: `miss-${t.id}`,
       kind: "missing",
       text:
-        `${Math.round(t.ownedPct)}% of managers own ${t.webName}, he ${when(status, legMins(el), t.kickoffTime)} vs ${t.opponent}, ` +
+        `${Math.round(t.shownPct)}% of ${t.shownLabel ?? "managers"} ${t.shownIsOwnership ? "own" : "count"} ${t.webName}, he ${when(status, legMins(el), t.kickoffTime)} vs ${t.opponent}, ` +
         (t.onBench ? "on your bench so his points only count if he is subbed in." : "not in your squad.") +
         (exp != null ? ` The model expects about ${pts(exp)} more pts.` : ""),
     });

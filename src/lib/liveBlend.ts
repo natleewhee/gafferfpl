@@ -273,6 +273,8 @@ export function buildLivePayload(args: {
   inputs: LiveProjectionInputs;
   gameweek: number;
   now: string;
+  /** Top-1k effective ownership (element id -> EO %), when the route has it: widens the threat pool. */
+  top1kEo?: Record<string, number>;
 }): LivePayload {
   const { bootstrap, live, fixtures, picks, inputs, gameweek, now } = args;
 
@@ -427,18 +429,26 @@ export function buildLivePayload(args: {
     parBufferProvisional: inputs.parBufferProvisional,
     nextDeadline,
     rankCalibration: inputs.rankCalibration,
-    threats: pickThreats({ bootstrap, picks, fixturesByTeam, teamName, components, provisionalXpIds: inputs.provisionalXpIds }),
+    threats: pickThreats({ bootstrap, picks, fixturesByTeam, teamName, components, provisionalXpIds: inputs.provisionalXpIds, top1kEo: args.top1kEo }),
     ...(inputs.provisionalXpIds?.length ? { provisionalXpIds: inputs.provisionalXpIds } : {}),
     ...(inputs.provisional ? { provisional: true } : {}),
   };
 }
 
-const THREAT_MIN_OWNED_PCT = 10;
-const THREAT_MAX = 5;
+export const THREAT_MIN_OWNED_PCT = 10;
+const THREAT_MIN_EO = 10;
+/** Candidates sent to the client, which ranks them by the chosen comparison group and shows five at most.
+ * The top THREAT_BY_OWNED by ownership always come (so the plain-ownership list is unchanged); the rest of
+ * the pool is the top by top-1k EO, so a player a group leans on is there to be promoted. */
+const THREAT_POOL = 15;
+const THREAT_BY_OWNED = 10;
 
-/** The most-owned players the manager does not hold whose club still has a
- * match to finish this gameweek. Needs a real ownership figure and a fixture,
- * so a missing one just drops that player. */
+/** A pool of up to 15 players the manager does not hold whose club still has a
+ * match to finish this gameweek: the 10 most owned, then the highest top-1k EO
+ * (at least 10%) until the pool is full, sent most-owned first. The client
+ * re-ranks them by the group the manager is comparing with and shows five.
+ * Needs a real ownership figure and a fixture, so a missing one just drops
+ * that player. Without a top-1k EO map the pool is simply the 15 most owned. */
 export function pickThreats(args: {
   bootstrap: FplBootstrap;
   picks: FplPicks;
@@ -448,6 +458,8 @@ export function pickThreats(args: {
   components: Record<string, Record<string, number>>;
   /** Ids whose components are next week's numbers: no xP is quoted for these. */
   provisionalXpIds?: number[];
+  /** Top-1k EO by element id; when present, high-EO players outside the most-owned join the pool. */
+  top1kEo?: Record<string, number>;
 }): LiveThreat[] {
   const { bootstrap, picks, fixturesByTeam, teamName, components } = args;
   const provisional = new Set(args.provisionalXpIds ?? []);
@@ -456,17 +468,32 @@ export function pickThreats(args: {
     picks.picks.filter((p) => p.position <= 11 || picks.active_chip === "bboost").map((p) => p.element),
   );
   const benched = new Set(picks.picks.filter((p) => !mine.has(p.element)).map((p) => p.element));
-  const out: LiveThreat[] = [];
-  const ranked = bootstrap.elements
+  const eoOf = (id: number) => args.top1kEo?.[String(id)] ?? 0;
+  const eligible = bootstrap.elements
     .map((el) => ({ el, pct: Number(el.selected_by_percent) }))
-    .filter(({ el, pct }) => !mine.has(el.id) && Number.isFinite(pct) && pct >= THREAT_MIN_OWNED_PCT)
+    .filter(({ el, pct }) => !mine.has(el.id) && Number.isFinite(pct) && (pct >= THREAT_MIN_OWNED_PCT || eoOf(el.id) >= THREAT_MIN_EO))
     // ruled out (injured, suspended, unavailable, not in squad) or 0% chance: not a threat
     .filter(({ el }) => !["i", "s", "u", "n"].includes(el.status ?? "") && el.chance_of_playing_next_round !== 0)
-    .sort((a, b) => b.pct - a.pct);
-  for (const { el, pct } of ranked) {
-    const list = fixturesByTeam.get(el.team) ?? [];
-    const f = list.find((x) => !isFixtureOver(x));
-    if (!f) continue; // blank, or every match already over
+    .map((c) => ({ ...c, fixture: (fixturesByTeam.get(c.el.team) ?? []).find((x) => !isFixtureOver(x)) }))
+    .filter((c) => c.fixture != null); // blank, or every match already over
+  const byOwned = eligible.filter((c) => c.pct >= THREAT_MIN_OWNED_PCT).sort((a, b) => b.pct - a.pct || a.el.id - b.el.id);
+  const chosen = new Set(byOwned.slice(0, args.top1kEo ? THREAT_BY_OWNED : THREAT_POOL).map((c) => c.el.id));
+  if (args.top1kEo) {
+    const byEo = eligible.filter((c) => eoOf(c.el.id) >= THREAT_MIN_EO).sort((a, b) => eoOf(b.el.id) - eoOf(a.el.id) || a.el.id - b.el.id);
+    for (const c of byEo) {
+      if (chosen.size >= THREAT_POOL) break;
+      chosen.add(c.el.id);
+    }
+    // still room (few high-EO players): top up with the next most owned
+    for (const c of byOwned) {
+      if (chosen.size >= THREAT_POOL) break;
+      chosen.add(c.el.id);
+    }
+  }
+  const out: LiveThreat[] = [];
+  const ranked = eligible.filter((c) => chosen.has(c.el.id)).sort((a, b) => b.pct - a.pct || a.el.id - b.el.id);
+  for (const { el, pct, fixture: f } of ranked) {
+    if (!f) continue;
     const home = f.team_h === el.team;
     const opp = teamName.get(home ? f.team_a : f.team_h);
     out.push({
@@ -479,7 +506,6 @@ export function pickThreats(args: {
       ...(benched.has(el.id) ? { onBench: true } : {}),
       components: provisional.has(el.id) ? undefined : components[String(el.id)],
     });
-    if (out.length >= THREAT_MAX) break;
   }
   return out;
 }
