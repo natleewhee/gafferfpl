@@ -5,6 +5,7 @@
  * scores par. Kept free of Next / React so a later pass can unit-test it. */
 
 import type { Forecast, RankCalibration } from "@/lib/snapshots";
+import type { LiveEoGroups } from "@/lib/eoTypes";
 
 /* ---------- /api/live payload ---------- */
 
@@ -88,6 +89,8 @@ export type LivePayload = {
   provisional?: boolean;
   /** Highly-owned players the manager does not hold who still have a match to play (see `pickThreats`). */
   threats?: LiveThreat[];
+  /** Effective ownership of comparison groups for "vs the field"; each group is absent when its data is missing. */
+  eoGroups?: LiveEoGroups;
 };
 
 /** A popular player outside the manager's fifteen: the upside (or the rank

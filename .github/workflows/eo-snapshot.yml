@@ -1,0 +1,62 @@
+name: Snapshot Top 1k effective ownership
+
+on:
+  schedule:
+    # Hourly from 10:17 to 20:17 UTC. Most of the time the script exits at once (no deadline has passed,
+    # or this gameweek's file exists); the first run after a deadline reads ~1,000 managers' picks.
+    - cron: "17 10-20 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# One run at a time, so two runs never read the same ~1,000 picks or race for the push.
+concurrency:
+  group: eo-snapshot
+  cancel-in-progress: false
+
+jobs:
+  eo-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Start from the branch as it is now, not the commit that was current when this run was requested.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Snapshot Top 1k EO
+        # Standard library only, so no pip install. No-op until a deadline has passed, and once the file exists.
+        run: python scripts/snapshot_eo.py
+
+      - name: Commit EO snapshot
+        run: |
+          git config user.name "fpl-snapshotter"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/eo/
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Snapshot EO data $(date -u +%Y-%m-%d)"
+          # Something else (a merged PR, the daily snapshot) can land on this branch while the job runs,
+          # which makes a plain push a non-fast-forward rejection. Only data/eo/ changes here, so replaying
+          # the commit on top of the newer branch is safe; a real conflict aborts and fails the job.
+          for attempt in 1 2 3 4; do
+            if git push; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt); rebasing onto the latest ${GITHUB_REF_NAME}"
+            if ! git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"; then
+              git rebase --abort || true
+              echo "Rebase conflict; giving up"
+              exit 1
+            fi
+            sleep $((attempt * 3))
+          done
+          echo "Could not push after 4 attempts"
+          exit 1
