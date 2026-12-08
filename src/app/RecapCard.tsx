@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { RecapResponse } from "./api/recap/route";
 import { rankMove, regretCopy, tier, verdict, type Recap } from "@/lib/recap";
+import type { RecapVsField } from "@/lib/recapVsField";
+import RecapVsFieldSection from "./RecapVsFieldSection";
 import { pickCaption } from "@/lib/shareCaption";
 import { recordError } from "@/lib/errorLog";
 import { LiveLoadError, codeFromResponse, loadErrorLogText, plainLiveError, responseDetail } from "@/lib/liveErrors";
@@ -35,6 +37,7 @@ export default function RecapCard({
   collapsed?: boolean;
 }) {
   const [recap, setRecap] = useState<Recap | null>(null);
+  const [vsField, setVsField] = useState<RecapVsField | null>(null);
   const [gameweeks, setGameweeks] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null); // null = latest
   const [loading, setLoading] = useState(true);
@@ -43,7 +46,7 @@ export default function RecapCard({
   const [showRegrets, setShowRegrets] = useState(false);
   const [userOpen, setUserOpen] = useState<boolean | null>(null);
   const [preview, setPreview] = useState<{ url: string; blob: Blob; gw: number } | null>(null);
-  const cache = useRef(new Map<number | "latest", Recap>());
+  const cache = useRef(new Map<number | "latest", { recap: Recap; vsField: RecapVsField | null }>());
   const chips = useRef<HTMLDivElement>(null);
   const open = userOpen ?? !collapsed;
 
@@ -51,7 +54,8 @@ export default function RecapCard({
     const key = selected ?? "latest";
     const hit = cache.current.get(key);
     if (hit) {
-      setRecap(hit);
+      setRecap(hit.recap);
+      setVsField(hit.vsField);
       setNote(null);
       return;
     }
@@ -68,9 +72,10 @@ export default function RecapCard({
         if (!res.ok || !json) throw new LiveLoadError(codeFromResponse(res.status, json) ?? "unknown", responseDetail(res.status, json));
         if (cancelled) return;
         const body = json as RecapResponse;
-        if (body.recap) cache.current.set(key, body.recap);
+        if (body.recap) cache.current.set(key, { recap: body.recap, vsField: body.vsField ?? null });
         setGameweeks(body.gameweeks ?? []);
         setRecap(body.recap);
+        setVsField(body.vsField ?? null);
         setNote(null);
         setError(null);
       } catch (err) {
@@ -222,6 +227,8 @@ export default function RecapCard({
           {(note || error) && (
             <p className="text-xs text-ink-faint">{note ?? plainLiveError(error)}</p>
           )}
+
+          {vsField && <RecapVsFieldSection v={vsField} />}
 
           {recap.achievements.length > 0 && (
             <ul className="space-y-1.5 text-xs" data-testid="achievements">
