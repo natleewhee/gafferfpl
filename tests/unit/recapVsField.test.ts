@@ -66,3 +66,31 @@ test("headline", () => {
   assert.deepEqual(recapVsHeadline({ me: 50, average: 29.8, label: "Top 1k" }), { value: "+20.2", text: "pts ahead of the Top 1k average", sign: 1 });
   assert.deepEqual(recapVsHeadline({ me: 30, average: 30.04, label: "Top 1k" }), { value: "0.0", text: "level with the Top 1k average", sign: 0 });
 });
+
+test("multipliers FPL has already finalised are left alone, Triple Captain included", () => {
+  // FPL's finished-week picks with the armband already on the vice
+  const done = base();
+  done.picks.picks[0].multiplier = 0;
+  done.picks.picks[1].multiplier = 2;
+  assert.deepEqual(finalMultipliers(done.picks, done.minutes), { 1: 0, 2: 2, 3: 1, 4: 0, 5: 1 });
+  // Triple Captain, already moved: the vice keeps 3
+  const tcDone = base();
+  tcDone.picks.active_chip = "3xc";
+  tcDone.picks.picks[0].multiplier = 0;
+  tcDone.picks.picks[1].multiplier = 3;
+  assert.equal(finalMultipliers(tcDone.picks, tcDone.minutes)[2], 3);
+  // Triple Captain, not yet moved: the vice gets 3, not 2
+  const tc = base();
+  tc.picks.active_chip = "3xc";
+  tc.picks.picks[0].multiplier = 3;
+  assert.equal(finalMultipliers(tc.picks, tc.minutes)[2], 3);
+  // auto-subs already applied by FPL (sub on 1, starter on 0): unchanged
+  const subbed = base();
+  subbed.picks.picks[3].multiplier = 0;
+  subbed.picks.picks[4].multiplier = 1;
+  assert.deepEqual(finalMultipliers(subbed.picks, subbed.minutes), { 1: 0, 2: 2, 3: 1, 4: 0, 5: 1 });
+});
+
+test("the hit travels with the numbers", () => {
+  assert.equal(buildRecapVsField(base()).hit, 4);
+});

@@ -34,7 +34,8 @@ export default function RecapVsFieldSection({ v }: { v: RecapVsField }) {
         <span className="text-ink-soft">{head.text}</span>
       </p>
       <p className="font-mono font-semibold text-ink-soft" data-testid="recap-vs-line">
-        You {v.me} · {v.label} {v.average.toFixed(1)}
+        You {v.me}
+        {v.hit > 0 && <span className="font-normal text-ink-faint"> (after a {v.hit}-pt hit)</span>} · {v.label} {v.average.toFixed(1)}
       </p>
       {captain && (
         <p className="text-ink-soft" data-testid="recap-vs-captain">
@@ -55,7 +56,7 @@ export default function RecapVsFieldSection({ v }: { v: RecapVsField }) {
       )}
       <p className="leading-snug text-ink-faint">
         Points each player won or lost you against the {v.label} ({v.n.toLocaleString()} managers): his points × (your
-        multiplier − their effective ownership).
+        multiplier − their effective ownership). Their ownership is from the deadline, so their own auto-subs are not counted.
       </p>
     </section>
   );

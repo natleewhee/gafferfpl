@@ -31,6 +31,8 @@ export type RecapVsField = {
   n: number;
   /** your points after hits */
   me: number;
+  /** the hit taken off `me` (0 for none) */
+  hit: number;
   /** the group's average after its average hit */
   average: number;
   gained: RecapVsLine[];
@@ -48,11 +50,13 @@ export function finalMultipliers(picks: RecapVsInputs["picks"], minutes: Record<
     mult[s.element_out] = 0;
     mult[s.element_in] = Math.max(1, mult[s.element_in] ?? 0);
   }
-  // FPL moves the armband to the vice when the captain plays no minutes
+  // FPL moves the armband to the vice when the captain plays no minutes. Its picks for a finished week may
+  // already show that (vice on 2, or 3 under Triple Captain, captain on 0): then there is nothing to move.
   const cap = picks.picks.find((p) => p.is_captain);
   const vice = picks.picks.find((p) => p.is_vice_captain);
-  if (cap && vice && (minutes[cap.element] ?? 0) === 0 && (minutes[vice.element] ?? 0) > 0 && (mult[vice.element] ?? 0) > 0) {
-    mult[vice.element] = Math.max(cap.multiplier, 2);
+  const alreadyMoved = vice != null && (mult[vice.element] ?? 0) >= 2;
+  if (cap && vice && !alreadyMoved && cap.multiplier >= 2 && (minutes[cap.element] ?? 0) === 0 && (minutes[vice.element] ?? 0) > 0 && (mult[vice.element] ?? 0) > 0) {
+    mult[vice.element] = cap.multiplier;
     mult[cap.element] = 0;
   }
   return mult;
@@ -97,6 +101,7 @@ export function buildRecapVsField(i: RecapVsInputs, shown = RECAP_VS_SHOWN): Rec
     label: i.group.label,
     n: i.group.n,
     me: mine - i.hit,
+    hit: i.hit,
     average: round1(theirs - (i.group.avgHit ?? 0)),
     gained: gained.map(strip),
     lost: lost.map(strip),

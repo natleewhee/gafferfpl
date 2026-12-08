@@ -12,7 +12,7 @@ const recap = {
   worst: { name: "N.Jackson", points: 1 }, benchPoints: 7, chip: null, achievements: [], regrets: [],
 };
 const vsField = {
-  label: "Top 1k", n: 1000, me: 41, average: 53.4,
+  label: "Top 1k", n: 1000, me: 41, hit: 0, average: 53.4,
   gained: [{ name: "Verbruggen", points: 9, effect: 8.1 }, { name: "Mbeumo", points: 6, effect: 3.6 }],
   lost: [
     { name: "Haaland", points: 13, effect: -15.6 },
@@ -71,4 +71,12 @@ test("an older week with no snapshot shows the recap without the section", async
   await openRecap(page);
   await expect(page.getByTestId("recap")).toContainText("GW14 recap");
   await expect(page.getByTestId("recap-vs")).toHaveCount(0);
+});
+
+test("a hit is named next to your score, so it squares with the recap's own points", async ({ page }) => {
+  await page.route("**/api/recap*", (r) =>
+    r.fulfill({ contentType: "application/json", body: JSON.stringify({ recap: { ...recap, hit: 4 }, gameweeks: [13, 14], vsField: { ...vsField, me: 37, hit: 4 } }) }),
+  );
+  await openRecap(page);
+  await expect(page.getByTestId("recap-vs-line")).toHaveText("You 37 (after a 4-pt hit) · Top 1k 53.4");
 });
