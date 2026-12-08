@@ -51,3 +51,15 @@ test("compactRank", () => {
   assert.equal(compactRank(812), "812");
   assert.equal(compactRank(null), "—");
 });
+
+test("the recent change counts gameweeks, not entries", () => {
+  // GW12 has no rank: "3 GWs" back from GW14 is GW11, not GW10
+  const gap = [
+    { gameweek: 10, overallRank: 105_000 }, { gameweek: 11, overallRank: 56_000 }, { gameweek: 12, overallRank: null },
+    { gameweek: 13, overallRank: 151_000 }, { gameweek: 14, overallRank: 242_000 },
+  ];
+  assert.deepEqual(rankSummary(gap)!.recent, { gained: -186_000, weeks: 3 });
+  // a whole week missing from the history: the nearest week at least 3 back, and the label says how many
+  const missing = [{ gameweek: 9, overallRank: 102_000 }, { gameweek: 10, overallRank: 105_000 }, { gameweek: 13, overallRank: 151_000 }, { gameweek: 14, overallRank: 242_000 }];
+  assert.deepEqual(rankSummary(missing)!.recent, { gained: -137_000, weeks: 4 });
+});

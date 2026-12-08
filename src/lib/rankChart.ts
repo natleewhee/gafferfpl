@@ -39,12 +39,14 @@ export function rankSummary(weeks: RankWeek[], recentWeeks = RECENT_WEEKS): Rank
   const last = ranked[ranked.length - 1];
   let best = ranked[0];
   for (const w of ranked) if (w.overallRank < best.overallRank) best = w;
-  const back = ranked.length > recentWeeks ? ranked[ranked.length - 1 - recentWeeks] : null;
+  // "in 3 GWs" means gameweeks, not entries: a missing week or a null rank must not stretch it
+  let back: (typeof ranked)[number] | null = null;
+  for (const w of ranked) if (w.gameweek <= last.gameweek - recentWeeks) back = w;
   const first = ranked[0];
   return {
     current: last.overallRank,
     best: best.overallRank < last.overallRank ? { rank: best.overallRank, gameweek: best.gameweek } : null,
-    recent: back && back.overallRank !== last.overallRank ? { gained: back.overallRank - last.overallRank, weeks: recentWeeks } : null,
+    recent: back && back.overallRank !== last.overallRank ? { gained: back.overallRank - last.overallRank, weeks: last.gameweek - back.gameweek } : null,
     season: ranked.length > 1 && first.overallRank !== last.overallRank ? { gained: first.overallRank - last.overallRank, from: first.overallRank } : null,
   };
 }

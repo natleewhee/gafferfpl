@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { SeasonHistory } from "@/lib/snapshots";
 import { compactRank, rankSummary, rankY as rankYOf } from "@/lib/rankChart";
 
@@ -36,7 +36,8 @@ export default function History({ history }: { history: SeasonHistory }) {
   const xCenter = (i: number) => i * COL_STEP + COL_W / 2;
   const rankY = (r: number) => rankYOf(r, rMin, rMax, LINE_TOP, LINE_BOTTOM);
 
-  useEffect(() => {
+  // before paint, so the chart never shows GW1 for a frame and then jumps
+  useLayoutEffect(() => {
     const el = scroller.current;
     if (el) el.scrollLeft = el.scrollWidth;
   }, [gws.length]);
