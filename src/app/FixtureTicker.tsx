@@ -102,7 +102,7 @@ export default function FixtureTicker({
         {rows.map((r, i) => (
           <div key={r.id}>
             {(i === 0 || rows[i - 1].group !== r.group) && (
-              <div className="eyebrow mb-0.5 mt-1.5 text-[9px]">{r.group === "starter" ? "Starters" : "Subs"}</div>
+              <div className="eyebrow mb-0.5 mt-1.5">{r.group === "starter" ? "Starters" : "Subs"}</div>
             )}
             <div
               className={`grid ${COLS} items-center gap-x-1 border-t border-line py-0.5`}

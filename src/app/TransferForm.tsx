@@ -110,7 +110,7 @@ export default function TransferForm({ squad, allPlayers, basedOnGw, cutoff = nu
           onClick={() => setOpen((v) => !v)}
           className="flex min-h-11 w-full items-center justify-between gap-2 text-left"
         >
-          <span className="font-mono text-[13px] font-bold tracking-[0.12em] text-ink">
+          <span className="eyebrow !text-ink-soft">
             Log a transfer{pending.length > 0 ? ` (${pending.length} pending)` : ""}
           </span>
           <span aria-hidden className="text-ink-faint">{open ? "▾" : "▸"}</span>
