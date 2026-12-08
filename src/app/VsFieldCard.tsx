@@ -18,6 +18,7 @@ import {
   GROUP_ORDER,
   nameMap,
   playsText,
+  groupNoun,
   signedPct,
   vsDelta,
   vsLine,
@@ -55,8 +56,9 @@ export default function VsFieldCard({
   const me = myLivePoints(mult, payload.liveByElement) - view.hit;
   const averages = groups.map((g) => ({ label: g.label, average: groupLiveAverage(g.eo, payload.liveByElement, g.avgHit ?? 0) }));
   const { edges, threats } = edgesAndThreats(playerImportances(mult, group?.eo ?? {}).filter((p) => names[p.id] != null));
-  const chosenAverage = group ? averages.find((a) => a.label === group.label)?.average ?? groupLiveAverage(group.eo, payload.liveByElement, group.avgHit ?? 0) : null;
-  const delta = group && chosenAverage != null ? vsDelta(me, chosenAverage, group.label) : null;
+  // the chosen group's own average, by position: matching by label would pick Top 1k for a league named "Top 1k"
+  const chosenAverage = group ? averages[groups.indexOf(group)]?.average ?? null : null;
+  const delta = group && chosenAverage != null ? vsDelta(me, chosenAverage, group.id, group.label) : null;
   const moreEdges = edges.slice(SHOWN, ALL_CAP);
   const moreThreats = threats.slice(SHOWN, ALL_CAP);
 
@@ -72,9 +74,15 @@ export default function VsFieldCard({
   const edgeLine = (p: PlayerImportance) => (
     <li key={p.id} className="flex min-h-6 items-baseline gap-1.5 text-xs text-ink-soft" data-testid="vs-edge">
       <span className="w-12 shrink-0 font-mono font-semibold text-[var(--accent)]">{signedPct(p.importance)}</span>
-      <span className="min-w-0 truncate text-ink">
-        {names[p.id]}
-        {p.mult >= 2 && <span aria-label=", captain"> ©</span>}
+      <span className="flex min-w-0 text-ink">
+        <span className="truncate">{names[p.id]}</span>
+        {/* outside the truncated name, so a long name never clips the armband */}
+        {p.mult >= 2 && (
+          <span className="shrink-0">
+            <span aria-hidden>&nbsp;©</span>
+            <span className="sr-only">, captain</span>
+          </span>
+        )}
       </span>
     </li>
   );
@@ -213,7 +221,7 @@ export default function VsFieldCard({
                 {moreEdges.length > 0 && <ul className="space-y-0.5">{moreEdges.map(edgeLine)}</ul>}
                 {moreThreats.length > 0 && <ul className="space-y-0.5">{moreThreats.map(threatLine)}</ul>}
                 <p data-testid="vs-legend" className="leading-snug">
-                  The % is how much a player&rsquo;s points count for you, minus how much they count for the {group.label}{" "}
+                  The % is how much a player&rsquo;s points count for you, minus how much they count for {groupNoun(group.id, group.label)}{" "}
                   (their effective ownership). Above zero you gain on them when he scores; below zero you lose ground.
                 </p>
               </div>

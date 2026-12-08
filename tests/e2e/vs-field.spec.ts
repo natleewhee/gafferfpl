@@ -53,7 +53,7 @@ test("the card shows the switch, the comparison line, edges and threats", async 
   await expect(card.getByTestId("vs-delta")).toHaveText(/\+20\.2\s*pts ahead of the Top 1k average/);
   await expect(card.getByTestId("vs-proxy-note")).toHaveCount(0);
   // three edges and three threats, biggest first; the armband gets a (c)
-  await expect(card.locator("[data-testid=vs-edge]:visible")).toHaveText([/\+160%\s*Saka ©/, /\+90%\s*Raya/, /\+80%\s*Van Dijk/]);
+  await expect(card.locator("[data-testid=vs-edge]:visible")).toHaveText([/\+160%\s*Saka\s©/, /\+90%\s*Raya/, /\+80%\s*Van Dijk/]);
   await expect(card.locator("[data-testid=vs-threat]:visible")).toHaveText([/−95%\s*Salah · plays 23:30/, /−60%\s*Isak · full time/, /−45%\s*Foden · plays 23:30/]);
   // the card sits after the headline numbers and before the still-to-play card
   const order = await page.evaluate(() => {
@@ -215,13 +215,13 @@ test.describe("League option", () => {
   const leagueGroup = { id: "league", label: "Mates", gameweek: 6, n: 8, asOf: "2026-10-10T17:30:00Z", avgHit: 0, eo: { "6": 100, "11": 50, "101": 25 } };
   const leaguesBody = JSON.stringify({ gameweek: 6, generatedAt: "x", leagues: [{ leagueId: 1, leagueName: "Mates" }, { leagueId: 2, leagueName: "Work" }], league: null });
 
-  async function mockLeague(page: Page, eo: { calls: string[]; fail?: boolean }) {
+  async function mockLeague(page: Page, eo: { calls: string[]; fail?: boolean; label?: string }) {
     await mock(page);
     await page.route(/\/api\/league(\?|$)/, (r) => r.fulfill({ contentType: "application/json", body: leaguesBody }));
     await page.route(/\/api\/league\/eo/, (r) => {
       eo.calls.push(r.request().url());
       if (eo.fail) return r.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ error: "FPL /x -> 500", code: "fpl_down" }) });
-      return r.fulfill({ contentType: "application/json", body: JSON.stringify({ leagueId: 1, group: leagueGroup }) });
+      return r.fulfill({ contentType: "application/json", body: JSON.stringify({ leagueId: 1, group: { ...leagueGroup, label: eo.label ?? leagueGroup.label } }) });
     });
   }
 
@@ -245,6 +245,23 @@ test.describe("League option", () => {
     await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
     await expect(page.getByTestId("vs-line")).toContainText("Mates");
     expect(eo.calls).toHaveLength(1);
+  });
+
+  test("the headline uses the league's own average, even when the league is called Top 1k", async ({ page }) => {
+    const eo = { calls: [] as string[], label: "Top 1k" };
+    await mockLeague(page, eo);
+    await open(page);
+    const card = page.getByTestId("vs-field");
+    const top1k = await card.getByTestId("vs-delta").textContent();
+    await card.getByRole("button", { name: /^League/ }).click();
+    await card.getByTestId("vs-league-picker").getByRole("button", { name: "Mates" }).click();
+    await expect(card.getByTestId("vs-delta")).toContainText("the average in Top 1k");
+    // the league's own numbers: You 50 against its average, not the real Top 1k's 29.8
+    const line = (await card.getByTestId("vs-line").textContent())!;
+    const leagueAvg = Number(line.split(" · ").at(-1)!.replace("Top 1k ", ""));
+    const shown = (await card.getByTestId("vs-delta").textContent())!.replace("\u2212", "-");
+    expect(Number(shown.match(/^[+-]?[\d.]+/)![0])).toBeCloseTo(50 - leagueAvg, 1);
+    expect(shown).not.toBe(top1k);
   });
 
   test("a failure says so in plain words and Retry works", async ({ page }) => {
@@ -288,7 +305,7 @@ test("the headline follows the switch, and edges and threats sit side by side at
   await open(page);
   const card = page.getByTestId("vs-field");
   await card.getByTestId("vs-switch").getByRole("button", { name: "Overall" }).click();
-  await expect(card.getByTestId("vs-delta")).toHaveText(/\+33\.0\s*pts ahead of the Overall average/);
+  await expect(card.getByTestId("vs-delta")).toHaveText(/\+33\.0\s*pts ahead of the overall average/);
   await card.getByTestId("vs-switch").getByRole("button", { name: "Top 1k" }).click();
   const edge = await card.locator("[data-testid=vs-edge]:visible").first().boundingBox();
   const threat = await card.locator("[data-testid=vs-threat]:visible").first().boundingBox();
