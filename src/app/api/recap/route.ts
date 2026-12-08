@@ -3,6 +3,8 @@ import { buildRecap, type Recap, type RecapInputs } from "@/lib/recap";
 import { fpl as fplFetch, upstreamFailure } from "@/lib/fplApi";
 import { liveFailureBody } from "@/lib/liveErrors";
 import { resolveTeamIdFromRequest } from "@/lib/teamId";
+import { top1kGroup } from "@/lib/eoGroups";
+import { buildRecapVsField, type RecapVsField, type RecapVsInputs } from "@/lib/recapVsField";
 
 const REVALIDATE = 300; // a finished gameweek barely changes
 const fpl = <T,>(path: string) => fplFetch<T>(path, REVALIDATE);
@@ -18,6 +20,9 @@ export type RecapResponse = {
   recap: Recap | null;
   /** Every finished gameweek, ascending, for the week picker. */
   gameweeks: number[];
+  /** The gameweek against the Top 1k, from its frozen EO snapshot. Absent when there is no snapshot
+   * (only the latest two gameweeks are kept) or it could not be worked out. */
+  vsField?: RecapVsField;
 };
 
 /** Recap of a *finished* gameweek for the current team: the latest by
@@ -40,7 +45,7 @@ export async function GET(request: NextRequest) {
     }
 
     const [picks, live, history, transfers] = await Promise.all([
-      fpl<RecapInputs["picks"]>(`/entry/${teamId}/event/${gameweek}/picks/`),
+      fpl<RecapInputs["picks"] & RecapVsInputs["picks"]>(`/entry/${teamId}/event/${gameweek}/picks/`),
       fpl<Live>(`/event/${gameweek}/live/`),
       fpl<{ current: RecapInputs["history"] }>(`/entry/${teamId}/history/`),
       fpl<RecapInputs["transfers"]>(`/entry/${teamId}/transfers/`),
@@ -73,7 +78,19 @@ export async function GET(request: NextRequest) {
       transfers,
       averageScore: bootstrap.events.find((e) => e.id === gameweek)?.average_entry_score ?? null,
     });
-    return NextResponse.json({ recap, gameweeks: finished } satisfies RecapResponse);
+    const body: RecapResponse = { recap, gameweeks: finished };
+    // the Top 1k comparison is extra: a bad or missing snapshot never takes the recap down with it
+    try {
+      const group = top1kGroup(gameweek);
+      if (group && group.n > 0) {
+        const names: Record<number, string> = {};
+        for (const [id, p] of Object.entries(players)) names[Number(id)] = p.name;
+        body.vsField = buildRecapVsField({ picks, rawPoints, minutes, names, hit: recap.hit, group });
+      }
+    } catch (err) {
+      console.error("recap vsField", err);
+    }
+    return NextResponse.json(body);
   } catch (err) {
     const { status, body } = liveFailureBody(err, upstreamFailure(err));
     return NextResponse.json(body, { status });
