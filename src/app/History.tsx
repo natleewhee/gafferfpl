@@ -1,14 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SeasonHistory } from "@/lib/snapshots";
-
-function compactRank(n: number | null): string {
-  if (n == null) return "—";
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${Math.round(n / 1_000)}k`;
-  return `${n}`;
-}
+import { compactRank, rankSummary, rankY as rankYOf } from "@/lib/rankChart";
 
 // Combo chart geometry: one column per gameweek, points as bars, overall
 // rank as an overlaid line sharing the same horizontal scroll so the two
@@ -17,31 +11,35 @@ const COL_W = 32; // bar width, px
 const COL_GAP = 6; // px between columns
 const COL_STEP = COL_W + COL_GAP;
 const CHART_H = 112; // px, matches the old h-28 bar area
-const LINE_TOP = 10; // px inset so the rank line doesn't clip the top edge
-const LINE_BOTTOM = 100; // px inset so the rank line doesn't clip the GW labels
+// the rank line stays between the points labels (top ~18 px) and the GW labels (bottom ~20 px), so a
+// best or worst week never draws over a number
+const LINE_TOP = 22;
+const LINE_BOTTOM = 88;
 
 const RECENT_ROWS = 3;
 
 export default function History({ history }: { history: SeasonHistory }) {
   const [showAll, setShowAll] = useState(false);
+  // open the chart on the latest gameweeks: the recent run is what matters, GW1 is a scroll away
+  const scroller = useRef<HTMLDivElement>(null);
   const gws = history.gameweeks.filter((g) => g.gameweek != null && g.points != null);
   const seasonTotal = gws.length ? gws[gws.length - 1].totalPoints : null;
   const maxPts = Math.max(1, ...gws.map((g) => g.points ?? 0));
 
   const ranks = gws.map((g) => g.overallRank).filter((r): r is number => r != null);
-  const firstRank = ranks[0];
-  const lastRank = ranks[ranks.length - 1];
-  const rankImproved = firstRank != null && lastRank != null && lastRank < firstRank;
+  const summary = rankSummary(gws.map((g) => ({ gameweek: g.gameweek!, overallRank: g.overallRank ?? null })));
 
-  // Rank line: only meaningful with a few points; lower rank -> higher (smaller y).
+  // Rank line, log scale: best rank at the top. A fall from 56k to 242k is as big as 1M to 4M.
   const rMin = ranks.length ? Math.min(...ranks) : 0;
   const rMax = ranks.length ? Math.max(...ranks) : 1;
   const chartWidth = Math.max(1, gws.length) * COL_STEP - COL_GAP;
   const xCenter = (i: number) => i * COL_STEP + COL_W / 2;
-  const rankY = (r: number) =>
-    rMax === rMin
-      ? (LINE_TOP + LINE_BOTTOM) / 2
-      : LINE_TOP + ((r - rMin) / (rMax - rMin)) * (LINE_BOTTOM - LINE_TOP);
+  const rankY = (r: number) => rankYOf(r, rMin, rMax, LINE_TOP, LINE_BOTTOM);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [gws.length]);
 
   const rankPoints = gws
     .map((g, i) => (g.overallRank != null ? { x: xCenter(i), y: rankY(g.overallRank), g } : null))
@@ -59,13 +57,32 @@ export default function History({ history }: { history: SeasonHistory }) {
         )}
       </div>
 
+      {summary && (
+        <p data-testid="rank-summary" className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-ink-soft">
+          <span>
+            <span className="stat text-ink">{compactRank(summary.current)}</span> overall
+          </span>
+          {summary.recent && (
+            <span data-testid="rank-recent" className={summary.recent.gained > 0 ? "text-[var(--accent)]" : "text-[var(--danger)]"}>
+              {summary.recent.gained > 0 ? "\u25b2" : "\u25bc"} {compactRank(Math.abs(summary.recent.gained))} in {summary.recent.weeks} GWs
+            </span>
+          )}
+          {summary.best && (
+            <span data-testid="rank-best">
+              best {compactRank(summary.best.rank)} (GW{summary.best.gameweek})
+            </span>
+          )}
+          {summary.season && <span className="text-ink-faint">from {compactRank(summary.season.from)}</span>}
+        </p>
+      )}
+
       {gws.length > 0 ? (
         <>
           <div className="mt-3 rounded-xl border border-line bg-white/[0.02] p-3">
             {/* points per gameweek (bars) with overall rank overlaid as a line —
                both series share one horizontally-scrolling coordinate space so
                a gameweek's bar and its rank point never drift out of alignment. */}
-            <div className="overflow-x-auto">
+            <div ref={scroller} data-testid="history-scroller" className="overflow-x-auto">
               <div className="relative" style={{ width: chartWidth, height: CHART_H }}>
                 <div className="flex h-full gap-1.5">
                   {gws.map((g) => (
@@ -120,14 +137,7 @@ export default function History({ history }: { history: SeasonHistory }) {
                   overall rank
                 </span>
               </span>
-              <span className="flex items-center gap-1.5 text-ink-soft">
-                <span className="stat text-ink">{compactRank(lastRank ?? null)}</span>
-                {firstRank != null && lastRank != null && firstRank !== lastRank && (
-                  <span className={rankImproved ? "text-[var(--accent)]" : "text-[var(--danger)]"}>
-                    {rankImproved ? "▲" : "▼"} from {compactRank(firstRank)}
-                  </span>
-                )}
-              </span>
+              <span className="text-ink-faint">rank: log scale</span>
             </div>
           </div>
 
