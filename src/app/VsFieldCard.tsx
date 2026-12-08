@@ -19,6 +19,7 @@ import {
   nameMap,
   playsText,
   signedPct,
+  vsDelta,
   vsLine,
 } from "@/lib/vsField";
 
@@ -54,6 +55,8 @@ export default function VsFieldCard({
   const me = myLivePoints(mult, payload.liveByElement) - view.hit;
   const averages = groups.map((g) => ({ label: g.label, average: groupLiveAverage(g.eo, payload.liveByElement, g.avgHit ?? 0) }));
   const { edges, threats } = edgesAndThreats(playerImportances(mult, group?.eo ?? {}).filter((p) => names[p.id] != null));
+  const chosenAverage = group ? averages.find((a) => a.label === group.label)?.average ?? groupLiveAverage(group.eo, payload.liveByElement, group.avgHit ?? 0) : null;
+  const delta = group && chosenAverage != null ? vsDelta(me, chosenAverage, group.label) : null;
   const moreEdges = edges.slice(SHOWN, ALL_CAP);
   const moreThreats = threats.slice(SHOWN, ALL_CAP);
 
@@ -67,8 +70,8 @@ export default function VsFieldCard({
   const leagueWaiting = chosen === "league" && !group && !league.picking;
 
   const edgeLine = (p: PlayerImportance) => (
-    <li key={p.id} className="flex min-h-6 items-baseline gap-2 text-xs text-ink-soft" data-testid="vs-edge">
-      <span className="w-14 shrink-0 font-mono font-semibold text-[var(--accent)]">{signedPct(p.importance)}</span>
+    <li key={p.id} className="flex min-h-6 items-baseline gap-1.5 text-xs text-ink-soft" data-testid="vs-edge">
+      <span className="w-12 shrink-0 font-mono font-semibold text-[var(--accent)]">{signedPct(p.importance)}</span>
       <span className="min-w-0 truncate text-ink">
         {names[p.id]}
         {p.mult >= 2 && <span aria-label=", captain"> ©</span>}
@@ -78,11 +81,17 @@ export default function VsFieldCard({
   const threatLine = (p: PlayerImportance) => {
     const when = playsText(payload, p.id, now);
     return (
-      <li key={p.id} className="flex min-h-6 items-baseline gap-2 text-xs text-ink-soft" data-testid="vs-threat">
-        <span className="w-14 shrink-0 font-mono font-semibold text-[var(--warn)]">{signedPct(p.importance)}</span>
-        <span className="min-w-0 truncate">
-          <span className="text-ink">{names[p.id]}</span>
-          {when && <span> · {when}</span>}
+      <li key={p.id} className="flex min-h-6 items-baseline gap-1.5 text-xs text-ink-soft" data-testid="vs-threat">
+        <span className="w-12 shrink-0 font-mono font-semibold text-[var(--warn)]">{signedPct(p.importance)}</span>
+        <span className="min-w-0">
+          <span className="block truncate text-ink">{names[p.id]}</span>
+          {/* the kickoff sits under the name so two columns fit at 360 px; the dot stays for screen readers */}
+          {when && (
+            <span className="block truncate text-ink-faint">
+              <span className="sr-only"> · </span>
+              {when}
+            </span>
+          )}
         </span>
       </li>
     );
@@ -156,7 +165,17 @@ export default function VsFieldCard({
         <p className="text-xs text-ink-faint">Pick a league to compare with.</p>
       )}
 
-      <p className="font-mono text-xs font-semibold text-ink" data-testid="vs-line">
+      {delta && (
+        <p className="flex items-baseline gap-2" data-testid="vs-delta">
+          <span
+            className={`font-display text-3xl font-bold leading-none tabular-nums ${delta.sign > 0 ? "text-[var(--accent)]" : delta.sign < 0 ? "text-[var(--warn)]" : "text-ink"}`}
+          >
+            {delta.value}
+          </span>
+          <span className="text-xs text-ink-soft">{delta.text}</span>
+        </p>
+      )}
+      <p className="font-mono text-xs font-semibold text-ink-soft" data-testid="vs-line">
         {vsLine(me, averages)}
       </p>
       {group?.proxy && (
@@ -167,9 +186,9 @@ export default function VsFieldCard({
 
       {group && (
         <>
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <h4 className="text-xs font-medium text-ink-faint">Where you are ahead</h4>
+              <h4 className="text-xs font-medium text-ink-faint">Ahead on</h4>
               {edges.length > 0 ? (
                 <ul className="mt-1 space-y-0.5">{edges.slice(0, SHOWN).map(edgeLine)}</ul>
               ) : (
@@ -177,7 +196,7 @@ export default function VsFieldCard({
               )}
             </div>
             <div>
-              <h4 className="text-xs font-medium text-ink-faint">Where you are exposed</h4>
+              <h4 className="text-xs font-medium text-ink-faint">Exposed to</h4>
               {threats.length > 0 ? (
                 <ul className="mt-1 space-y-0.5">{threats.slice(0, SHOWN).map(threatLine)}</ul>
               ) : (
@@ -186,17 +205,23 @@ export default function VsFieldCard({
             </div>
           </div>
 
+          <div className="-mb-1">
           {(moreEdges.length > 0 || moreThreats.length > 0) && (
-            <details className="text-xs text-ink-faint" data-testid="vs-all">
+            <details className="border-t border-line text-xs text-ink-faint" data-testid="vs-all">
               <summary className="flex min-h-11 cursor-pointer items-center font-medium text-ink-soft hover:text-ink">Show all <span aria-hidden className="ml-1">&#9662;</span></summary>
               <div className="space-y-3 pb-1">
                 {moreEdges.length > 0 && <ul className="space-y-0.5">{moreEdges.map(edgeLine)}</ul>}
                 {moreThreats.length > 0 && <ul className="space-y-0.5">{moreThreats.map(threatLine)}</ul>}
+                <p data-testid="vs-legend" className="leading-snug">
+                  The % is how much a player&rsquo;s points count for you, minus how much they count for the {group.label}{" "}
+                  (their effective ownership). Above zero you gain on them when he scores; below zero you lose ground.
+                </p>
               </div>
             </details>
           )}
 
           <ImpactFeed payload={payload} prev={prev} mult={mult} group={group} names={names} />
+          </div>
         </>
       )}
     </section>

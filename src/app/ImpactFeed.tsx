@@ -49,7 +49,7 @@ export default function ImpactFeed({
     : [];
 
   return (
-    <details className="text-xs text-ink-faint" data-testid="vs-swings">
+    <details className="border-t border-line text-xs text-ink-faint" data-testid="vs-swings">
       <summary className="flex min-h-11 cursor-pointer items-center font-medium text-ink-soft hover:text-ink">
         Swings <span aria-hidden className="ml-1">&#9662;</span>
       </summary>

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { LivePayload } from "../../src/lib/liveBlend.ts";
-import { availableGroups, chooseGroup, nameMap, playsText, signedPct, signedPts, vsLine } from "../../src/lib/vsField.ts";
+import { availableGroups, chooseGroup, nameMap, playsText, signedPct, signedPts, vsDelta, vsLine } from "../../src/lib/vsField.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const eoPayload = (): LivePayload => JSON.parse(readFileSync(join(here, "..", "e2e", "fixtures", "live-eo.json"), "utf8"));
@@ -70,4 +70,11 @@ test("a player's timing: full time, playing now, or his kickoff", () => {
   assert.equal(playsText(p, 101, Date.parse("2026-10-10T13:48:00Z")), "plays Tmr 23:30");
   assert.equal(playsText(p, 5, now), "playing now"); // Van Dijk, mid-match in the fixture
   assert.equal(playsText(p, 12345, now), null); // nothing known
+});
+
+test("the headline says how far ahead or behind the chosen group's average you are", () => {
+  assert.deepEqual(vsDelta(50, 29.8, "Top 1k"), { value: "+20.2", text: "pts ahead of the Top 1k average", sign: 1 });
+  assert.deepEqual(vsDelta(12, 17, "Overall"), { value: "−5.0", text: "pts behind the Overall average", sign: -1 });
+  // within half a tenth reads level, never a signed zero
+  assert.deepEqual(vsDelta(30.04, 30, "Top 1k"), { value: "0.0", text: "level with the Top 1k average", sign: 0 });
 });

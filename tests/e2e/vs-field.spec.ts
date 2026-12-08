@@ -49,6 +49,8 @@ test("the card shows the switch, the comparison line, edges and threats", async 
   await expect(sw.getByRole("button", { name: "Top 1k" })).toHaveAttribute("aria-pressed", "true");
   expect((await sw.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
   await expect(card.getByTestId("vs-line")).toHaveText("You 50 · Top 1k 29.8 · Overall 17.0");
+  // the headline answers "am I beating them?" for the chosen group, above the line it comes from
+  await expect(card.getByTestId("vs-delta")).toHaveText(/\+20\.2\s*pts ahead of the Top 1k average/);
   await expect(card.getByTestId("vs-proxy-note")).toHaveCount(0);
   // three edges and three threats, biggest first; the armband gets a (c)
   await expect(card.locator("[data-testid=vs-edge]:visible")).toHaveText([/\+160%\s*Saka ©/, /\+90%\s*Raya/, /\+80%\s*Van Dijk/]);
@@ -278,4 +280,25 @@ test.describe("League option", () => {
     expect(w[0]).toBeLessThanOrEqual(w[1]);
     await expect(card.getByTestId("vs-line")).toContainText("Work");
   });
+});
+
+test("the headline follows the switch, and edges and threats sit side by side at 360 px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await mock(page);
+  await open(page);
+  const card = page.getByTestId("vs-field");
+  await card.getByTestId("vs-switch").getByRole("button", { name: "Overall" }).click();
+  await expect(card.getByTestId("vs-delta")).toHaveText(/\+33\.0\s*pts ahead of the Overall average/);
+  await card.getByTestId("vs-switch").getByRole("button", { name: "Top 1k" }).click();
+  const edge = await card.locator("[data-testid=vs-edge]:visible").first().boundingBox();
+  const threat = await card.locator("[data-testid=vs-threat]:visible").first().boundingBox();
+  expect(Math.abs(edge!.y - threat!.y)).toBeLessThan(4); // same row
+  expect(threat!.x).toBeGreaterThan(edge!.x + edge!.width - 1);
+  // nothing in the card runs past its edge
+  const box = (await card.boundingBox())!;
+  const widest = await card.evaluate((el) => Math.max(...[...el.querySelectorAll("*")].map((c) => c.getBoundingClientRect().right)));
+  expect(widest).toBeLessThanOrEqual(box.x + box.width + 0.5);
+  // the legend is one tap away, inside Show all
+  await card.getByText("Show all").click();
+  await expect(card.getByTestId("vs-legend")).toContainText("effective ownership");
 });
