@@ -529,7 +529,7 @@ function ForceLockPanel({
   };
 
   return (
-    <div className="panel space-y-3 p-3">
+    <div className="panel px-3">
       <h3>
         <button
           type="button"
@@ -544,7 +544,7 @@ function ForceLockPanel({
           </span>
         </button>
       </h3>
-      <div id="force-lock-body" hidden={!open} className="space-y-3">
+      <div id="force-lock-body" hidden={!open} className="space-y-3 pb-3">
       <p className="text-xs text-ink-faint">Tap a player: keep -&gt; remove -&gt; clear</p>
       <div className="flex flex-wrap gap-1.5">
         {squad.map((p) => {
