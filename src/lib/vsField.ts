@@ -47,6 +47,24 @@ export function vsLine(me: number, groups: { label: string; average: number }[])
   return [`You ${Math.round(me)}`, ...groups.map((g) => `${g.label} ${g.average.toFixed(1)}`)].join(" · ");
 }
 
+/** How a group reads inside a sentence: "the Top 1k", "everyone", or a league by its own name (a league
+ * called "The Office" must not become "the The Office"). */
+export function groupNoun(id: EoGroupId, label: string): string {
+  if (id === "top1k") return "the Top 1k";
+  if (id === "overall") return "everyone";
+  return label;
+}
+
+/** The card's headline: my live points against the chosen group's average, as a signed figure and a
+ * plain sentence. "+20.2" / "pts ahead of the Top 1k average"; level within half a tenth reads "level with". */
+export function vsDelta(me: number, average: number, id: EoGroupId, label: string): { value: string; text: string; sign: 1 | 0 | -1 } {
+  const d = me - average;
+  const value = signedPts(d);
+  const avg = id === "league" ? `the average in ${label}` : id === "overall" ? "the overall average" : `the ${label} average`;
+  if (Number(value) === 0) return { value: "0.0", text: `level with ${avg}`, sign: 0 };
+  return d > 0 ? { value, text: `pts ahead of ${avg}`, sign: 1 } : { value, text: `pts behind ${avg}`, sign: -1 };
+}
+
 /** Names of the players the card can list: the names sent with the comparison groups (every player with
  * EO of at least 1% in a group), a group's own `names` if it has them, the payload's threats and my squad. */
 export function nameMap(payload: LivePayload, group?: (EoGroup & { names?: Record<string, string> }) | null): Record<number, string> {
