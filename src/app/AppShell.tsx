@@ -1057,7 +1057,8 @@ export default function AppShell({
           </p>
         </Panel>
       ) : (
-        <Panel>
+        // collapsed, the panel is just the 44 px row: the padding lives in the body, which is hidden until opened
+        <Panel className="!py-0">
           <TransferForm
             squad={forecast.squad.players}
             allPlayers={bootstrap.players}

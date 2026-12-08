@@ -116,7 +116,7 @@ export default function TransferForm({ squad, allPlayers, basedOnGw, cutoff = nu
           <span aria-hidden className="text-ink-faint">{open ? "▾" : "▸"}</span>
         </button>
       </h2>
-      <div id="transfer-form-body" hidden={!open}>
+      <div id="transfer-form-body" hidden={!open} className="pb-4">
       <p className="mt-1 text-xs text-ink-soft">
         Saved transfers apply when the forecast next rebuilds. Bank{" "}
         <span className="font-semibold text-ink tabular-nums">£{bank.toFixed(1)}m</span> · sell prices
