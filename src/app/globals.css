@@ -167,9 +167,14 @@ h3 {
 
 /* uppercase micro-label for HUD stat modules */
 .eyebrow {
-  font-size: 12px;
+  /* one voice for every section title, whatever element carries it: the condensed broadcast face
+     (h2/h3 got it from the heading rule, spans and paragraphs fell back to the UI face).
+     This rule is unlayered, so it beats Tailwind's size utilities: a text-* class next to
+     "eyebrow" does nothing; use "!" if a title really must differ. */
+  font-family: var(--font-display-face), "Arial Narrow", sans-serif;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-faint);
 }

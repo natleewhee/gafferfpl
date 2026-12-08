@@ -8,7 +8,7 @@ import Sparkline from "./Sparkline";
 function Tile({ label, value, note, testId }: { label: string; value: string; note?: string; testId: string }) {
   return (
     <div className="rounded-xl border border-line bg-white/[0.02] p-2.5" data-testid={testId}>
-      <div className="eyebrow text-xs">{label}</div>
+      <div className="eyebrow">{label}</div>
       <div className="stat mt-0.5 text-xl leading-tight text-ink">{value}</div>
       {note && <div className="mt-0.5 text-xs leading-snug text-ink-faint">{note}</div>}
     </div>

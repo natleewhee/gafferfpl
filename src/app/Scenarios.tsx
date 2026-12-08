@@ -417,7 +417,7 @@ function ChipCard({
   return (
     <div className="panel rise space-y-3 p-3" data-testid="chip-card">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-mono text-[12px] font-bold tracking-wide text-ink">{title}</h3>
+        <h3 className="eyebrow">{title}</h3>
         <div className="text-right">
           <div className="stat text-lg leading-none">{scenario.netPoints.toFixed(1)}</div>
           <div className="text-xs text-ink-faint">
@@ -766,7 +766,7 @@ function ChipToggle({
         </div>
       )}
       {active === "freeHit" && freeHit && (
-        <ChipCard title="FREE HIT" scenario={freeHit} baselineNetPoints={baselineFor1Gw} poolById={poolById} showXi={showXi} onToggleXi={() => setShowXi((v) => !v)} />
+        <ChipCard title="Free Hit" scenario={freeHit} baselineNetPoints={baselineFor1Gw} poolById={poolById} showXi={showXi} onToggleXi={() => setShowXi((v) => !v)} />
       )}
       {active === "wildcard" && wildcardByHorizon && (
         <div className="space-y-2">
