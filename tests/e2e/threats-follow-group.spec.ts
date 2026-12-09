@@ -2,9 +2,10 @@ import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/* The "Still to play" card's popular players you don't own follow the group chosen in "Vs the field"
- * (fixtures/live-eo-threats.json: live-eo plus a fifth candidate and top-1k EO that orders them
- * differently from plain ownership). */
+/* Popular players you don't own are listed once. While "Vs the field" is up they live there (its
+ * "Exposed to" list follows the chosen group), and "Still to play" keeps only your own lines; with no
+ * comparison groups, "Still to play" lists them by plain ownership as before.
+ * (fixtures/live-eo-threats.json: live-eo plus a fifth candidate and top-1k EO.) */
 
 const OWNER = "1168513";
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
@@ -35,29 +36,19 @@ async function open(page: Page) {
 
 const missing = (page: Page) => page.locator("[data-testid=rank-threats] li[data-kind=missing]");
 
-test("switching the group re-orders the not-owned players and shows that group's figure", async ({ page }) => {
+test("with the Vs the field card up, Still to play keeps your own lines and drops the duplicates, for every group", async ({ page }) => {
   await open(page);
   const card = page.getByTestId("vs-field");
-  // Top 1k is the default: ranked by top-1k EO (Palmer 150, Foden 120, Rice 100; Isak's match is over)
-  await expect(missing(page)).toHaveText([
-    /150% of Top 1k count Palmer,/,
-    /120% of Top 1k count Foden,/,
-    /100% of Top 1k count Rice,/,
-  ]);
-  // Overall is ownership: Salah 70, Foden 30, Rice 20 (Palmer is not in the group, so his 9% ownership)
+  const stp = page.getByTestId("rank-threats");
+  await expect(card.locator("[data-testid=vs-threat]:visible").first()).toBeVisible();
+  await expect(missing(page)).toHaveCount(0);
+  await expect(stp.locator("li[data-kind=yours]").first()).toBeVisible();
   await card.getByRole("button", { name: "Overall" }).click();
-  await expect(missing(page)).toHaveText([
-    /70% of Overall own Salah,/,
-    /30% of Overall own Foden,/,
-    /20% of Overall own Rice,/,
-  ]);
-  // and back, remembered across a reload
-  await card.getByRole("button", { name: "Top 1k" }).click();
-  await expect(missing(page).first()).toContainText("Palmer");
-  await card.getByRole("button", { name: "Overall" }).click();
-  await page.reload();
-  await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
-  await expect(missing(page).first()).toContainText("Salah");
+  await expect(missing(page)).toHaveCount(0);
+  // the card sits above the safety-score method note, right under the score
+  const vsTop = (await card.boundingBox())!.y;
+  const noteTop = (await page.getByText(/How (are the safety score and rank|is the safety score) worked out\?/).boundingBox())!.y;
+  expect(vsTop).toBeLessThan(noteTop);
 });
 
 test("with no comparison groups the list is plain ownership, as before", async ({ page }) => {
@@ -76,8 +67,9 @@ test("with no comparison groups the list is plain ownership, as before", async (
 test("390px: no sideways scroll after switching group", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
-  await page.getByTestId("vs-field").getByRole("button", { name: "Overall" }).click();
-  await expect(missing(page).first()).toContainText("Salah");
+  const card = page.getByTestId("vs-field");
+  await card.getByRole("button", { name: "Overall" }).click();
+  await expect(card.getByRole("button", { name: "Overall" })).toHaveAttribute("aria-pressed", "true");
   const s = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
   expect(s.w).toBeLessThanOrEqual(s.c);
 });

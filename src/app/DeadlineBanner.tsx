@@ -50,7 +50,7 @@ export default function DeadlineBanner({
       role="status"
       data-testid="deadline-banner"
       data-tone={tone.key}
-      className="mx-1 mt-1 flex items-center gap-x-2 overflow-hidden whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs"
+      className="mx-1 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs"
       style={{
         borderColor: `color-mix(in srgb, ${tone.color} 40%, transparent)`,
         background: `color-mix(in srgb, ${tone.color} 8%, transparent)`,
@@ -63,7 +63,8 @@ export default function DeadlineBanner({
         )}
       </span>
       <span className="shrink-0 font-mono font-semibold tabular-nums text-ink">{countdown(deadline, nowMs)}</span>
-      <span className="min-w-0 truncate text-ink-faint">{sgDeadline(deadline)}</span>
+      {/* never cut: when the row is too narrow, the forecast chip wraps under it instead */}
+      <span className="shrink-0 text-ink-faint">{sgDeadline(deadline)}</span>
       {transfersIn > 0 && (
         <span className="chip ml-auto shrink-0" data-testid="transfers-in-forecast" style={{ color: "var(--accent)" }}>
           <span aria-hidden>{transfersIn} in forecast {"\u2713"}</span>

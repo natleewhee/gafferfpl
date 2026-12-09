@@ -1,25 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#06090f",
+  themeColor: "#0a1120",
 };
 
-/* Three voices: an editorial grotesk for reading, a condensed broadcast face
- * for scores and headings, and a mono for tabular data. */
-const ui = Schibsted_Grotesk({
+/* "Data desk" (Dec 2026): Space Grotesk for reading, headings and scores, and a mono for numbers,
+ * labels and tabular data. Both CSS variables the components use stay: --font-ui and
+ * --font-display-face are the same family now. */
+const ui = Space_Grotesk({
   variable: "--font-ui",
   subsets: ["latin"],
 });
 
-const display = Barlow_Condensed({
+const display = Space_Grotesk({
   variable: "--font-display-face",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  style: ["normal", "italic"],
+  weight: ["500", "600", "700"],
 });
 
 const data = JetBrains_Mono({

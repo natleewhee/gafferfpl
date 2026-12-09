@@ -11,11 +11,11 @@ import { Shirt, ShirtBadges, shirtKit, type LabelTone } from "./Shirt";
  * code or no photo URL loads. */
 
 const TONE: Record<LabelTone, string> = {
-  ink: "#eef2f8",
-  faint: "#7482a0",
+  ink: "#e5f0ff",
+  faint: "#8193b2",
   danger: "#fb7185",
-  accent: "#35e0a1",
-  warn: "#fbbf24",
+  accent: "#38d3ff",
+  warn: "#ffb547",
 };
 
 type Badge = { key: string; node: ReactNode; title: string };
@@ -93,7 +93,7 @@ export function PlayerFace({
     >
       <div
         className="absolute inset-[8%] overflow-hidden rounded-full"
-        style={{ background: `radial-gradient(circle at 50% 35%, ${kit.primary}, color-mix(in srgb, ${kit.primary} 55%, #06090f))` }}
+        style={{ background: `radial-gradient(circle at 50% 35%, ${kit.primary}, color-mix(in srgb, ${kit.primary} 55%, #0a1120))` }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
