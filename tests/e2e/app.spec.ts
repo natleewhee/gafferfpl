@@ -1068,6 +1068,42 @@ test.describe("Team bar overflow menu", () => {
     expect(header.width).toBeLessThanOrEqual(360);
   });
 
+  test("after switching team, the recap is the new team's, not a cached copy of the old one", async ({ page, context }) => {
+    await context.clearCookies();
+    await page.route("**/api/forecast*", (route) =>
+      route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...guestForecast(), teamName: new URL(route.request().url()).searchParams.get("teamId") === "535353" ? "Second FC" : "Guest FC" }) }),
+    );
+    await page.unroute("**/api/recap*");
+    await page.route("**/api/recap*", async (route) => {
+      const cookie = (await route.request().allHeaders())["cookie"] ?? "";
+      const points = cookie.includes("fpl_team_id=535353") ? 77 : 11;
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({
+          recap: {
+            gameweek: 6, points, hit: 0, averageScore: 58, rank: 90000, rankBefore: 120000,
+            captain: { name: "Saka", raw: 2, multiplier: 2 }, best: { name: "Verbruggen", points: 9, code: null, team: "BHA" },
+            worst: { name: "Hall", points: 0 }, benchPoints: 3, chip: null, achievements: [], regrets: [],
+          },
+          gameweeks: [5, 6],
+        }),
+      });
+    });
+    await page.goto("/");
+    await page.getByRole("textbox", { name: "FPL team ID" }).fill("424242");
+    await page.getByRole("button", { name: "View squad" }).click();
+    await expect(page.getByTestId("team-bar")).toContainText("Guest FC");
+    await page.goto("/?tab=live");
+    await expect(page.getByTestId("recap")).toContainText("11");
+    await openTeamMenu(page, "Change team");
+    const bar = page.getByTestId("team-bar");
+    await bar.getByRole("textbox", { name: "Team ID" }).fill("535353");
+    await bar.getByRole("button", { name: "View", exact: true }).click();
+    await expect(bar).toContainText("Second FC");
+    await openTab(page, "Live");
+    await expect(page.getByTestId("recap")).toContainText("77");
+  });
+
   test("a guest can still switch team from the menu", async ({ page, context }) => {
     await context.clearCookies();
     await page.route("**/api/forecast*", (route) =>
