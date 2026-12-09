@@ -1122,7 +1122,8 @@ test.describe("Team bar overflow menu", () => {
 });
 
 test.describe("Chrome height", () => {
-  for (const width of [360, 390]) {
+  // 412 too: just above the 380px cut, where "deadline" shows again
+  for (const width of [360, 390, 412]) {
     test(`the deadline banner is one line at ${width}px, even with a pending transfer`, async ({ page }) => {
       await page.clock.install({ time: Date.parse(latestDeadline()) - 30 * 3_600_000 });
       await page.setViewportSize({ width, height: 844 });
