@@ -1008,7 +1008,9 @@ export default function AppShell({
         onActive={setLiveActive}
         onWeek={setLiveWeek}
       />
-      <RecapCard teamId={isViewingSharedLink ? teamId : null} collapsed={liveActive} />
+      {/* keyed by team: its cache and fetch don't see a cookie-only team change ("Change team"
+          keeps the teamId prop null), so a new team gets a fresh card, not the old team's recap */}
+      <RecapCard key={teamId ?? "none"} teamId={isViewingSharedLink ? teamId : null} collapsed={liveActive} />
     </>
   );
   const leaguesTab = <LeaguesPage teamId={isViewingSharedLink ? teamId : null} />;
