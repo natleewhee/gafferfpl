@@ -18,12 +18,19 @@ function LiveCell({ entry }: { entry: LeagueEntryRow }) {
   if (entry.playersPlayed == null || entry.playersLive == null || entry.playersToPlay == null) {
     return null;
   }
+  // three unbreakable parts, so a narrow row breaks between them, never inside "4 to play"
   return (
-    <span className="whitespace-nowrap">
-      <span className="text-ink-soft">{entry.playersPlayed}</span> played ·{" "}
-      <span className="text-[var(--accent)]">{entry.playersLive}</span> live ·{" "}
-      <span className="text-ink-faint">{entry.playersToPlay}</span> to play
-    </span>
+    <>
+      <span className="whitespace-nowrap" data-part="played">
+        <span className="text-ink-soft">{entry.playersPlayed}</span> played ·
+      </span>
+      <span className="whitespace-nowrap" data-part="live">
+        <span className="text-[var(--accent)]">{entry.playersLive}</span> live ·
+      </span>
+      <span className="whitespace-nowrap" data-part="to-play">
+        <span className="text-ink-faint">{entry.playersToPlay}</span> to play
+      </span>
+    </>
   );
 }
 
@@ -156,9 +163,15 @@ function LeagueTable({
                       </span>
                       <span className="block truncate text-xs text-ink-faint">{e.playerName}</span>
                       {(e.captainName || e.playersLive != null) && (
-                        <span className="block truncate text-xs text-ink-faint">
-                          {e.captainName && <>C: {e.captainName}</>}
-                          {e.captainName && e.playersLive != null && " · "}
+                        // wraps rather than truncates: "6 played · 1 live · 4 to play" was cut to "1 li…"
+                        // at 390px whenever a captain shared the line
+                        <span className="flex flex-wrap items-baseline gap-x-1 text-xs text-ink-faint" data-testid="league-row-status">
+                          {e.captainName && (
+                            <span className="min-w-0 max-w-full truncate">
+                              C: {e.captainName}
+                              {e.playersLive != null && " ·"}
+                            </span>
+                          )}
                           <LiveCell entry={e} />
                         </span>
                       )}
