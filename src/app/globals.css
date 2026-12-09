@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 /*
+  Dark "data desk" theme (Dec 2026, Nat's pick): navy surfaces, a cyan accent,
+  Space Grotesk for reading and headings, JetBrains Mono for numbers and labels.
+  Was the green "match-centre HUD" with a condensed broadcast face.
+
   Dark "match-centre HUD" theme. One committed theme, not light+dark: every
   form control and surface gets explicit colors so nothing depends on the
   browser's own light/dark guess (the bug the old file called out).
@@ -13,28 +17,29 @@
   color-scheme: dark;
 
   /* raw palette */
-  --bg-0: #06090f;
-  --bg-1: #0b1018;
-  --bg-2: #10161f;
+  --bg-0: #0a1120;
+  --bg-1: #0e1628;
+  --bg-2: #131d33;
   --surface: rgba(255, 255, 255, 0.035);
   --surface-strong: rgba(255, 255, 255, 0.06);
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.17);
 
-  --text: #eef2f8;
-  --text-soft: #94a1b6;
+  --text: #e5f0ff;
+  --text-soft: #9db0cc;
   /* Lifted from the original #5b6576 (~3.4:1 on --bg-0) -- this app uses
      "faint" for real small-print body text (timestamps, captions, GW
      labels) at 9-11px throughout, not large text or a decorative label,
      so WCAG AA's 4.5:1 minimum applies. #7482a0 clears 4.5:1 against
      every surface in the app, including the lightest (--bg-2, ~4.7:1). */
-  --text-faint: #7482a0;
+  /* data desk: #8193b2 keeps 4.5:1 on the lightest surface (a panel on --bg-2, ~4.7:1) */
+  --text-faint: #8193b2;
 
-  --accent: #35e0a1; /* spring green — model / positive */
-  --accent-2: #38bdf8; /* cyan — secondary highlight */
-  --accent-glow: rgba(53, 224, 161, 0.28);
+  --accent: #38d3ff; /* cyan — model / positive */
+  --accent-2: #35e0a1; /* spring green — secondary highlight (hauls, swaps, the rank line); was cyan, now the accent */
+  --accent-glow: rgba(56, 211, 255, 0.28);
   --danger: #fb7185;
-  --warn: #fbbf24;
+  --warn: #ffb547;
 
   --pitch-turf: #0f4a2c;
   --pitch-turf-2: #135c37;
@@ -52,7 +57,7 @@
   /* ---- legacy names the components still reference ---- */
   --pitch-dark: var(--accent);
   --pitch: #13a869;
-  --pitch-light: #35e0a1;
+  --pitch-light: var(--accent);
   --chalk: var(--bg-0);
   --ink: var(--text);
   --ink-soft: var(--text-soft);
@@ -117,8 +122,8 @@ body::before {
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(60rem 40rem at 12% -8%, rgba(53, 224, 161, 0.1), transparent 60%),
-    radial-gradient(52rem 38rem at 92% 0%, rgba(56, 189, 248, 0.09), transparent 55%),
+    radial-gradient(60rem 40rem at 12% -8%, rgba(56, 211, 255, 0.1), transparent 60%),
+    radial-gradient(52rem 38rem at 92% 0%, rgba(53, 224, 161, 0.06), transparent 55%),
     var(--bg-0);
 }
 
@@ -167,14 +172,14 @@ h3 {
 
 /* uppercase micro-label for HUD stat modules */
 .eyebrow {
-  /* one voice for every section title, whatever element carries it: the condensed broadcast face
+  /* one voice for every section title, whatever element carries it: the mono data face
      (h2/h3 got it from the heading rule, spans and paragraphs fell back to the UI face).
      This rule is unlayered, so it beats Tailwind's size utilities: a text-* class next to
      "eyebrow" does nothing; use "!" if a title really must differ. */
-  font-family: var(--font-display-face), "Arial Narrow", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-family: var(--font-data), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
@@ -492,9 +497,9 @@ h3 {
 }
 /* A player just transferred in (2D scenario pitch): he drops in with a short green glow. */
 @keyframes token-arrive {
-  0% { transform: translateY(-10px) scale(0.85); opacity: 0; filter: drop-shadow(0 0 0 rgba(53, 224, 163, 0)); }
-  55% { transform: none; opacity: 1; filter: drop-shadow(0 0 10px rgba(53, 224, 163, 0.75)); }
-  100% { filter: drop-shadow(0 0 0 rgba(53, 224, 163, 0)); }
+  0% { transform: translateY(-10px) scale(0.85); opacity: 0; filter: drop-shadow(0 0 0 rgba(56, 211, 255, 0)); }
+  55% { transform: none; opacity: 1; filter: drop-shadow(0 0 10px rgba(56, 211, 255, 0.75)); }
+  100% { filter: drop-shadow(0 0 0 rgba(56, 211, 255, 0)); }
 }
 .token-arrive { animation: token-arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
 @media (prefers-reduced-motion: reduce) {

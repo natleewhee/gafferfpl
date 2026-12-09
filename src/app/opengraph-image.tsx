@@ -20,7 +20,7 @@ export default function OpengraphImage() {
           height: "100%",
           display: "flex",
           position: "relative",
-          background: "linear-gradient(160deg, #0b2a1d 0%, #06120d 55%, #06090f 100%)",
+          background: "linear-gradient(160deg, #0b2a3d 0%, #0b1424 55%, #0a1120 100%)",
           color: "#f2f5f8",
           fontFamily: "sans-serif",
         }}
@@ -39,7 +39,7 @@ export default function OpengraphImage() {
             width: 780,
           }}
         >
-          <div style={{ fontSize: 34, letterSpacing: 6, color: "#35e0a1" }}>FOR FPL MANAGERS</div>
+          <div style={{ fontSize: 34, letterSpacing: 6, color: "#38d3ff" }}>FOR FPL MANAGERS</div>
           <div style={{ fontSize: 128, lineHeight: 1.05, marginTop: 10 }}>GafferFPL</div>
           <div style={{ fontSize: 40, lineHeight: 1.3, marginTop: 24, color: "#c9d1db" }}>
             Your captain pick, transfer plans and live rank, on your phone. Type your team ID and go.
@@ -57,7 +57,7 @@ export default function OpengraphImage() {
             height: 120,
             borderRadius: 60,
             background: "#f2c94c",
-            color: "#06090f",
+            color: "#0a1120",
             fontSize: 72,
           }}
         >
