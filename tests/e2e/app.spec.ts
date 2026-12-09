@@ -1086,7 +1086,8 @@ test.describe("Team bar overflow menu", () => {
 });
 
 test.describe("Chrome height", () => {
-  for (const width of [360, 390]) {
+  // 412 too: just above the 380px cut, where "deadline" shows again
+  for (const width of [360, 390, 412]) {
     test(`the deadline banner is one line at ${width}px, even with a pending transfer`, async ({ page }) => {
       await page.clock.install({ time: Date.parse(latestDeadline()) - 30 * 3_600_000 });
       await page.setViewportSize({ width, height: 844 });
@@ -1094,6 +1095,9 @@ test.describe("Chrome height", () => {
       await page.goto("/?tab=live");
       const banner = page.getByTestId("deadline-banner");
       await expect(banner).toContainText("SGT");
+      // the time is shown whole, not cut to "Sat 21:3…"
+      const time = banner.getByText(/SGT$/);
+      expect(await time.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
       const box = (await banner.boundingBox())!;
       expect(box.height).toBeLessThan(40); // one text line plus padding, never wrapped
       expect((await page.getByRole("banner").boundingBox())!.height).toBeLessThan(66); // the menu button does not grow the header

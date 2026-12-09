@@ -50,24 +50,26 @@ export default function DeadlineBanner({
       role="status"
       data-testid="deadline-banner"
       data-tone={tone.key}
-      className="mx-1 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs"
+      className="mx-1 mt-1 flex items-center gap-x-2 overflow-hidden whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs"
       style={{
         borderColor: `color-mix(in srgb, ${tone.color} 40%, transparent)`,
         background: `color-mix(in srgb, ${tone.color} 8%, transparent)`,
       }}
     >
       <span className="shrink-0 font-semibold" style={{ color: tone.color }}>
-        GW{gameweek} deadline
+        GW{gameweek}{" "}
+        {/* below 380 px the word goes, so the time is never cut; screen readers still hear it */}
+        <span className="max-[380px]:sr-only">deadline</span>
         {tone.key !== "next" && (
           <span className="ml-1 text-xs font-bold uppercase tracking-wide">{tone.key === "soon" ? "soon" : "today"}</span>
         )}
       </span>
       <span className="shrink-0 font-mono font-semibold tabular-nums text-ink">{countdown(deadline, nowMs)}</span>
-      {/* never cut: when the row is too narrow, the forecast chip wraps under it instead */}
-      <span className="shrink-0 text-ink-faint">{sgDeadline(deadline)}</span>
+      <span className="min-w-0 truncate text-ink-faint">{sgDeadline(deadline)}</span>
       {transfersIn > 0 && (
         <span className="chip ml-auto shrink-0" data-testid="transfers-in-forecast" style={{ color: "var(--accent)" }}>
-          <span aria-hidden>{transfersIn} in forecast {"\u2713"}</span>
+          {/* short enough that the one-line banner keeps the full time at 360 px with the wider Space Grotesk */}
+          <span aria-hidden>{transfersIn} saved {"\u2713"}</span>
           <span className="sr-only">
             {transfersIn} saved transfer{transfersIn > 1 ? "s" : ""}, in the forecast
           </span>
