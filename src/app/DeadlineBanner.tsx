@@ -57,9 +57,9 @@ export default function DeadlineBanner({
       }}
     >
       <span className="shrink-0 font-semibold" style={{ color: tone.color }}>
-        GW{gameweek}
+        GW{gameweek}{" "}
         {/* below 380 px the word goes, so the time is never cut; screen readers still hear it */}
-        <span className="max-[379px]:sr-only"> deadline</span>
+        <span className="max-[380px]:sr-only">deadline</span>
         {tone.key !== "next" && (
           <span className="ml-1 text-xs font-bold uppercase tracking-wide">{tone.key === "soon" ? "soon" : "today"}</span>
         )}
