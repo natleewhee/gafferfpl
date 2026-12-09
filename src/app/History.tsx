@@ -130,7 +130,7 @@ export default function History({ history }: { history: SeasonHistory }) {
             <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-xs">
               <span className="flex items-center gap-3 text-ink-faint">
                 <span>
-                  <span className="inline-block h-2 w-2 rounded-sm bg-[var(--accent)] align-middle" />{" "}
+                  <span className="inline-block h-2 w-2 rounded-[2px] bg-[var(--accent)] align-middle" />{" "}
                   GW points
                 </span>
                 <span>

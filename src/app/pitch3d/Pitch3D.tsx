@@ -271,7 +271,7 @@ export default function Pitch3D({
     p.subTone === "warn" ? "text-[var(--warn)]" : p.subTone === "faint" ? "text-ink-faint" : "text-[var(--accent)]";
   const roleBadge = (p: Pitch3DPlayer) =>
     p.role ? (
-      <span className="rounded-sm bg-[#f3b94d] px-[3px] text-[9px] font-black leading-[12px] text-[#1a1305]">{p.role}</span>
+      <span className="rounded-[3px] bg-[#f3b94d] px-[3px] text-[9px] font-black leading-[12px] text-[#1a1305]">{p.role}</span>
     ) : null;
   const badges = (p: Pitch3DPlayer, size: string) =>
     (p.badges ?? []).map((b) => (
