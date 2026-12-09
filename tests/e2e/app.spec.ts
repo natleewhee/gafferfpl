@@ -1078,10 +1078,18 @@ test.describe("Team bar overflow menu", () => {
     await page.getByRole("button", { name: "View squad" }).click();
     const bar = page.getByTestId("team-bar");
     await expect(bar).toContainText("Guest FC");
+    // the Vs the field league list belongs to the first team
+    await page.evaluate(() => {
+      localStorage.setItem("gafferfpl:vsFieldLeagues", JSON.stringify([{ leagueId: 1, leagueName: "Old team's league" }]));
+      localStorage.setItem("fplforecast:selectedLeagueId", "1");
+    });
     await openTeamMenu(page, "Change team");
     await bar.getByRole("textbox", { name: "Team ID" }).fill("535353");
     await bar.getByRole("button", { name: "View", exact: true }).click();
     await expect(bar).toContainText("Second FC");
+    // switching team forgets it, so the picker asks for the new team's leagues
+    expect(await page.evaluate(() => localStorage.getItem("gafferfpl:vsFieldLeagues"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("fplforecast:selectedLeagueId"))).toBeNull();
   });
 });
 
