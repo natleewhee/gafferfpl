@@ -215,9 +215,12 @@ test.describe("League option", () => {
   const leagueGroup = { id: "league", label: "Mates", gameweek: 6, n: 8, asOf: "2026-10-10T17:30:00Z", avgHit: 0, eo: { "6": 100, "11": 50, "101": 25 } };
   const leaguesBody = JSON.stringify({ gameweek: 6, generatedAt: "x", leagues: [{ leagueId: 1, leagueName: "Mates" }, { leagueId: 2, leagueName: "Work" }], league: null });
 
-  async function mockLeague(page: Page, eo: { calls: string[]; fail?: boolean; label?: string }) {
+  async function mockLeague(page: Page, eo: { calls: string[]; fail?: boolean; label?: string; lists?: string[] }) {
     await mock(page);
-    await page.route(/\/api\/league(\?|$)/, (r) => r.fulfill({ contentType: "application/json", body: leaguesBody }));
+    await page.route(/\/api\/league(\?|$)/, (r) => {
+      eo.lists?.push(r.request().url()); // the Leagues tab asks too (full standings); the picker asks for ?list=1
+      return r.fulfill({ contentType: "application/json", body: leaguesBody });
+    });
     await page.route(/\/api\/league\/eo/, (r) => {
       eo.calls.push(r.request().url());
       if (eo.fail) return r.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ error: "FPL /x -> 500", code: "fpl_down" }) });
@@ -226,7 +229,7 @@ test.describe("League option", () => {
   }
 
   test("pick a league, see its numbers, and fetch only once per gameweek", async ({ page }) => {
-    const eo = { calls: [] as string[] };
+    const eo = { calls: [] as string[], lists: [] as string[] };
     await mockLeague(page, eo);
     await open(page);
     const card = page.getByTestId("vs-field");
@@ -234,6 +237,8 @@ test.describe("League option", () => {
     expect(eo.calls).toHaveLength(0); // nothing is fetched until it is wanted
     await card.getByRole("button", { name: /^League/ }).click();
     await expect(card.getByTestId("vs-league-picker").getByRole("button")).toHaveText(["Mates", "Work"]);
+    // the picker's list is the light ?list=1 call, not the full standings
+    expect(eo.lists!.some((u) => new URL(u).searchParams.get("list") === "1")).toBe(true);
     await card.getByTestId("vs-league-picker").getByRole("button", { name: "Mates" }).click();
     await expect(card.getByTestId("vs-line")).toContainText("Mates");
     await expect(card.getByTestId("vs-league-picker")).toHaveCount(0);

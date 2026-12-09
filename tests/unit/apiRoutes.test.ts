@@ -146,3 +146,26 @@ test("/api/photo only accepts a numeric code and serves an image from our origin
   globalThis.fetch = (async () => new Response("nope", { status: 404 })) as typeof fetch;
   assert.equal((await GET(req("/api/photo?code=123"))).status, 404);
 });
+
+test("/api/league?list=1 returns only the private leagues, without standings or a forecast build", async () => {
+  const seen = stubFpl({
+    "/bootstrap-static/": { body: bootstrap() },
+    "/entry/535353/": {
+      body: { leagues: { classic: [
+        { id: 314, name: "Overall", league_type: "s" },
+        { id: 77, name: "Mates", league_type: "x" },
+        { id: 88, name: "Work", league_type: "x" },
+      ] } },
+    },
+  });
+  const { GET } = await import("../../src/app/api/league/route.ts");
+  const res = await GET(req("/api/league?list=1&teamId=535353"));
+  assert.equal(res.status, 200);
+  const json = await res.json();
+  assert.deepEqual(json.leagues, [{ leagueId: 77, leagueName: "Mates" }, { leagueId: 88, leagueName: "Work" }]);
+  assert.equal(json.league, null);
+  assert.equal(json.gameweek, 9);
+  // two FPL calls, no standings, no picks, no internal forecast fetch
+  assert.ok(!seen.some((u) => u.includes("standings") || u.includes("/picks/") || u.includes("/api/forecast")), seen.join("\n"));
+  assert.equal(seen.length, 2);
+});
