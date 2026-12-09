@@ -23,7 +23,7 @@ test("the played / live / to play counts are never cut, even next to a long capt
         leagues: [{ leagueId: 1, leagueName: "Mates" }],
         league: {
           leagueId: 1, leagueName: "Mates", myEntryId: 1168513, myRank: 2, totalEntries: 2, totalEntriesIsFloor: false, appendedEntryId: null,
-          entries: [row(100, 1, "Top Dog FC", "Alexander-Arnold"), row(1168513, 2, "Me FC", null)],
+          entries: [row(100, 1, "Top Dog FC", "Alexander-Arnold Featherstonehaugh-Smythe"), row(1168513, 2, "Me FC", null)],
         },
       }),
     }),
@@ -32,12 +32,18 @@ test("the played / live / to play counts are never cut, even next to a long capt
   const status = page.getByTestId("league-row-status").first();
   await expect(status).toContainText("4 to play");
   // no part of the line runs past the row's cell
-  const overflow = await status.evaluate((el) => {
-    const cell = el.closest("td")!.getBoundingClientRect();
-    return [...el.querySelectorAll("[data-part]")].map((p) => p.getBoundingClientRect().right - cell.right);
+  const { parts, captainCut } = await status.evaluate((el) => {
+    const line = el.getBoundingClientRect();
+    const captain = el.firstElementChild as HTMLElement;
+    return {
+      parts: [...el.querySelectorAll("[data-part]")].map((p) => p.getBoundingClientRect().right - line.right),
+      // a captain name too long for the row is cut with an ellipsis, on its own, inside the line
+      captainCut: captain.scrollWidth > captain.clientWidth && captain.getBoundingClientRect().right <= line.right + 0.5,
+    };
   });
-  expect(overflow).toHaveLength(3);
-  for (const o of overflow) expect(o).toBeLessThanOrEqual(0.5);
+  expect(parts).toHaveLength(3);
+  for (const o of parts) expect(o).toBeLessThanOrEqual(0.5);
+  expect(captainCut).toBe(true);
   // the whole counts phrase is on screen, not clipped by the row
   await expect(status.getByText("to play")).toBeInViewport();
 });
