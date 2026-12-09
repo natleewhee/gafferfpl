@@ -61,9 +61,10 @@ export function Header({ subtitle, actions }: { subtitle: string; actions?: Reac
             </svg>
           </span>
           <div className="leading-tight">
-            <div className="font-display text-[22px] font-extrabold leading-none tracking-[0.01em] text-ink">
+            {/* the page's one h1 (axe: page-has-heading-one); ! keeps the wordmark's tracking over the h1 rule */}
+            <h1 className="font-display text-[22px] font-extrabold leading-none !tracking-[0.01em] text-ink">
               Gaffer<span className="text-[var(--accent)]">FPL</span>
-            </div>
+            </h1>
             <div className="mt-0.5 text-xs tracking-wide text-ink-faint">{subtitle}</div>
           </div>
         </div>

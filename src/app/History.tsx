@@ -83,7 +83,15 @@ export default function History({ history }: { history: SeasonHistory }) {
             {/* points per gameweek (bars) with overall rank overlaid as a line —
                both series share one horizontally-scrolling coordinate space so
                a gameweek's bar and its rank point never drift out of alignment. */}
-            <div ref={scroller} data-testid="history-scroller" className="overflow-x-auto">
+            {/* focusable so a keyboard can scroll the weeks (axe: scrollable-region-focusable) */}
+            <div
+              ref={scroller}
+              data-testid="history-scroller"
+              tabIndex={0}
+              role="region"
+              aria-label="Points and rank by gameweek, scrolls sideways"
+              className="overflow-x-auto rounded-[var(--r-small)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+            >
               <div className="relative" style={{ width: chartWidth, height: CHART_H }}>
                 <div className="flex h-full gap-1.5">
                   {gws.map((g) => (

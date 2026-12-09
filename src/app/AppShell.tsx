@@ -607,7 +607,7 @@ function TeamIdGate({
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-4">
         <div className="max-h-full w-full max-w-sm overflow-y-auto rounded-2xl border border-line bg-[var(--bg-1)] p-6 shadow-xl">
           <div className="flex flex-col items-center gap-3 text-center">
-            <h1 className="text-lg font-semibold text-ink">Enter your FPL team ID</h1>
+            <h2 className="text-lg font-semibold text-ink">Enter your FPL team ID</h2>
             <p className="text-xs text-ink">
               GafferFPL is a Fantasy Premier League decision tool for managers: it forecasts your next
               gameweek, picks your captain and tests transfers against your own squad.
