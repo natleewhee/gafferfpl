@@ -21,7 +21,7 @@ function legLabel(l: { team: string | null; wasHome: boolean; fdrRating: number 
 export function Cell({ cell, gw }: { cell: TickerCell; gw: number }) {
   if (cell.kind === "blank") {
     return (
-      <span className="block text-center text-[10px] text-ink-faint" aria-label={`GW${gw}: no fixture`} data-cell="blank">
+      <span className="block text-center text-[11px] text-ink-faint" aria-label={`GW${gw}: no fixture`} data-cell="blank">
         &ndash;
       </span>
     );
@@ -36,7 +36,9 @@ export function Cell({ cell, gw }: { cell: TickerCell; gw: number }) {
       {legs.map((l, i) => (
         <span
           key={i}
-          className={`truncate border-l-[3px] pl-1 font-mono leading-tight text-ink-soft ${legs.length > 1 ? "text-[8px]" : "text-[9.5px]"}`}
+          // 11px, the app's floor (was 9.5px, 8px for a double). At 360px a cell is ~42px; "MCI H" is ~33px
+          // in the mono face, plus a 2px difficulty bar and 2px padding. A double's legs stack in the 44px row.
+          className="truncate border-l-2 pl-0.5 font-mono text-[11px] leading-tight text-ink-soft"
           style={{ borderLeftColor: fdrColor(l.fdrRating) }}
         >
           {legText(l)}
@@ -94,7 +96,7 @@ export default function FixtureTicker({
         <div className={`grid ${COLS} gap-x-1 pb-1`} role="row">
           <span role="columnheader"><span className="sr-only">Player</span></span>
           {gameweeks.map((g) => (
-            <span key={g} role="columnheader" className="text-center font-mono text-[9px] font-bold tracking-wide text-ink-faint">
+            <span key={g} role="columnheader" className="text-center font-mono text-[11px] font-bold text-ink-faint">
               GW{g}
             </span>
           ))}
