@@ -127,6 +127,15 @@ test("guest: a blank and a double gameweek render, and tapping a row opens the p
   await expect(dbl).toHaveCount(1);
   await expect(dbl.locator("span.truncate")).toHaveCount(2);
   await expect(dbl).toContainText("BUR A");
+  // every leg is at least 11px and shown whole, not cut by the cell
+  const legs = await ticker.locator("[data-cell] span.truncate").evaluateAll((els) =>
+    els.map((e) => ({ size: parseFloat(getComputedStyle(e).fontSize), cut: e.scrollWidth > e.clientWidth + 0.5, text: e.textContent })),
+  );
+  expect(legs.length).toBeGreaterThan(0);
+  for (const l of legs) {
+    expect(l.size, l.text ?? "").toBeGreaterThanOrEqual(11);
+    expect(l.cut, l.text ?? "").toBe(false);
+  }
   expect(await noSideScroll(page)).toBeLessThanOrEqual(1);
   // the shortlist works from the guest payload and shows the double
   await expect(page.getByTestId("captain-shortlist").locator(":scope > li")).toHaveCount(2);

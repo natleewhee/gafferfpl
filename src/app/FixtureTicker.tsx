@@ -36,7 +36,9 @@ export function Cell({ cell, gw }: { cell: TickerCell; gw: number }) {
       {legs.map((l, i) => (
         <span
           key={i}
-          className={`truncate border-l-[3px] pl-1 font-mono leading-tight text-ink-soft ${legs.length > 1 ? "text-[8px]" : "text-[9.5px]"}`}
+          // 11px, the app's floor (was 9.5px, 8px for a double): "MCI H" is ~40px in the mono face, inside
+          // the narrowest cell (~44px at 360px); a double's two legs stack within the 44px row
+          className="truncate border-l-[3px] pl-1 font-mono text-[11px] leading-tight text-ink-soft"
           style={{ borderLeftColor: fdrColor(l.fdrRating) }}
         >
           {legText(l)}
