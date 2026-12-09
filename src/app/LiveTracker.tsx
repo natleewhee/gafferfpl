@@ -273,6 +273,10 @@ function TrackerPanel({
   const vs = useVsFieldGroup({ payload, teamId });
   // popular players you don't own are ranked by the group you compare with (plain ownership when none is loaded)
   const threatLines = buildRankThreats(payload, prev, view, vs.group);
+  // When the Vs the field card is up it already lists the players you don't own (by the chosen group), so
+  // Still to play keeps only your own lines; without the card, it still carries them.
+  const vsCardShown = Boolean(payload.eoGroups?.top1k || payload.eoGroups?.overall) && vs.chosen != null;
+  const stillToPlayLines = vsCardShown ? threatLines.filter((l) => l.kind === "yours") : threatLines;
   const starters = view.rows.filter((r) => !r.isBench || r.subbedIn || view.benchBoost);
   const currentScore = starters.reduce((sum, r) => sum + r.pointsSoFar, 0);
 
@@ -367,6 +371,9 @@ function TrackerPanel({
         </p>
       )}
 
+      {/* the live answer people look for first sits right under the score, above the method note */}
+      <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} />
+
       <details className="text-xs text-ink-faint">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-ink-soft hover:text-ink">
           How {view.estimatedRank ? "are the safety score and rank" : "is the safety score"} worked out?
@@ -408,9 +415,7 @@ function TrackerPanel({
         </div>
       </details>
 
-      <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} />
-
-      <StillToPlayCard view={view} lines={threatLines} />
+      <StillToPlayCard view={view} lines={stillToPlayLines} />
 
       <LivePitch
         rows={view.rows}
