@@ -1094,6 +1094,9 @@ test.describe("Chrome height", () => {
       await page.goto("/?tab=live");
       const banner = page.getByTestId("deadline-banner");
       await expect(banner).toContainText("SGT");
+      // the time is shown whole, not cut to "Sat 21:3…"
+      const time = banner.getByText(/SGT$/);
+      expect(await time.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
       const box = (await banner.boundingBox())!;
       expect(box.height).toBeLessThan(40); // one text line plus padding, never wrapped
       expect((await page.getByRole("banner").boundingBox())!.height).toBeLessThan(66); // the menu button does not grow the header
