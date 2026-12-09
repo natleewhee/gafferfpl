@@ -147,7 +147,7 @@ function Token({
               width: w * 1.9,
               height: w * 1.9,
               transform: "translate(-50%,-50%)",
-              background: `radial-gradient(circle, ${share >= 0.2 ? "rgba(56,189,248,0.8)" : "rgba(53,224,161,0.7)"} 0%, transparent 68%)`,
+              background: `radial-gradient(circle, ${share >= 0.2 ? "rgba(53,224,161,0.8)" : "rgba(56,211,255,0.7)"} 0%, transparent 68%)`,
               opacity: Math.max(0.25, Math.min(1, share / 0.2)),
             }}
           />
