@@ -9,7 +9,7 @@ import { readItem, readJson, writeItem, writeJson } from "@/lib/storage";
 import type { LeagueSummary, LeaguesResponse } from "./api/league/route";
 
 /* The League option of "Vs the field": which of the manager's classic leagues to compare with, and that
- * league's EO. The league list comes from /api/league (the Leagues tab's source) and is remembered; the
+ * league's EO. The league list comes from /api/league?list=1 (light: no standings) and is remembered; the
  * choice uses the Leagues tab's storage key. The EO comes from /api/league/eo, once per league per
  * gameweek (leagueEoCache.ts). Nothing is fetched until the League option is wanted. */
 
@@ -83,7 +83,8 @@ export function useLeagueEo({ gameweek, teamId, wanted }: { gameweek: number; te
     setPhase("listing");
     setError(null);
     try {
-      const res = await fetch(`/api/league${query({})}`, { cache: "no-store" });
+      // the light list-only branch: names and ids, no standings or forecast build
+      const res = await fetch(`/api/league${query({ list: "1" })}`, { cache: "no-store" });
       const json = (await res.json().catch(() => ({}))) as Partial<LeaguesResponse> & { error?: string; updating?: boolean };
       if (!res.ok) {
         setError(leaguesReplyCopy(res.status, json));

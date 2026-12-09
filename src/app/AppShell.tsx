@@ -1,5 +1,7 @@
 "use client";
 
+import { LEAGUE_ID_KEY, LEAGUE_LIST_KEY } from "@/lib/leagueEoCache";
+import { removeItem } from "@/lib/storage";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import type {
   BootstrapSnapshot,
@@ -726,6 +728,17 @@ export default function AppShell({
   // defaulted to this app's own team, so a stranger's first visit never
   // looks like it's showing them their own squad when it isn't.
   const [teamId, setTeamId] = useState<string | null>(null);
+  // The Vs the field league list (and its chosen league) belong to one team: forget them on a switch,
+  // or the picker would offer the previous team's leagues.
+  const lastTeamId = useRef<string | null>(null);
+  useEffect(() => {
+    if (teamId == null) return;
+    if (lastTeamId.current != null && lastTeamId.current !== teamId) {
+      removeItem(LEAGUE_LIST_KEY);
+      removeItem(LEAGUE_ID_KEY);
+    }
+    lastTeamId.current = teamId;
+  }, [teamId]);
   // Mirrors the *saved* cookie (independent of `teamId`, which is whatever's
   // currently being viewed) -- lets a shared `?team=` link be viewed without
   // silently overwriting the browser's own saved team.
@@ -990,6 +1003,7 @@ export default function AppShell({
   const liveTab = (
     <>
       <LiveTracker
+        key={teamId ?? "none"} // a new team starts fresh: its own live feed and its own leagues in Vs the field
         teamId={isViewingSharedLink ? teamId : null}
         onActive={setLiveActive}
         onWeek={setLiveWeek}

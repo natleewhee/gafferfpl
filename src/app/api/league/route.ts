@@ -346,6 +346,21 @@ async function fetchLeague(
 export async function GET(request: NextRequest) {
   try {
     const teamId = resolveTeamIdFromRequest(request);
+
+    // ?list=1: just the manager's private leagues, for the Vs the field picker. Two FPL calls instead of a
+    // guest forecast build plus standings and picks for a league nobody has opened yet.
+    if (new URL(request.url).searchParams.get("list") === "1") {
+      const [bootstrap, entry] = await Promise.all([
+        fpl<FplBootstrap>("/bootstrap-static/"),
+        fpl<FplEntry>(`/entry/${teamId}/`),
+      ]);
+      const leagues: LeagueSummary[] = (entry.leagues?.classic ?? [])
+        .filter((l) => l.league_type === "x")
+        .map((l) => ({ leagueId: l.id, leagueName: l.name }));
+      const listOnly: LeaguesResponse = { gameweek: liveGameweek(bootstrap), generatedAt: new Date().toISOString(), leagues, league: null };
+      return NextResponse.json(listOnly);
+    }
+
     let forecast: Forecast | null;
     if (teamId === OWNER_TEAM_ID) {
       forecast = loadLatestForecast();
