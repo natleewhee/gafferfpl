@@ -43,6 +43,8 @@ test("with the Vs the field card up, Still to play keeps your own lines and drop
   await expect(card.locator("[data-testid=vs-threat]:visible").first()).toBeVisible();
   await expect(missing(page)).toHaveCount(0);
   await expect(stp.locator("li[data-kind=yours]").first()).toBeVisible();
+  // with nothing to warn about it is just "Still to play", one line in the mono title face
+  await expect(stp.getByRole("heading")).toHaveText("Still to play");
   await card.getByRole("button", { name: "Overall" }).click();
   await expect(missing(page)).toHaveCount(0);
   // the card sits above the safety-score method note, right under the score
