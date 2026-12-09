@@ -440,7 +440,8 @@ function StillToPlayCard({ view, lines }: { view: TrackerView; lines: ReturnType
   return (
     <section aria-labelledby="rank-threats-h" data-testid="rank-threats" className="space-y-2 rounded-xl border border-line p-3">
       <h3 id="rank-threats-h" className="eyebrow">
-        Still to play: what could move your rank
+        {/* the long title only while the card still lists players you don't own (no Vs the field card) */}
+        {lines.some((l) => l.kind === "missing") ? "Still to play: what could move your rank" : "Still to play"}
       </h3>
       <p className="text-xs font-medium text-ink" data-testid="still-to-play-count">
         {toPlay} of your {side}{" "}
