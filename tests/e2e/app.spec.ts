@@ -840,7 +840,7 @@ test.describe("Recap card look", () => {
   });
 
   test("the share image has the brand footer and grows with the regret strip", async ({ page }) => {
-    const sizes: Record<string, { w: number; h: number; brandGreen: boolean }> = {};
+    const sizes: Record<string, { w: number; h: number; brandMark: boolean }> = {};
     for (const withRegret of [false, true]) {
       await page.unroute("**/api/recap*");
       await page.route("**/api/recap*", (route) =>
@@ -871,21 +871,21 @@ test.describe("Recap card look", () => {
         c.height = i.naturalHeight;
         const ctx = c.getContext("2d")!;
         ctx.drawImage(i, 0, 0);
-        // the brand mark is #3ddc84 green: look for it in the bottom 220px
+        // the brand mark is the accent cyan #38d3ff (was #3ddc84 green): look for it in the bottom 220px
         const data = ctx.getImageData(0, c.height - 220, c.width, 220).data;
-        let brandGreen = false;
+        let brandMark = false;
         for (let p = 0; p < data.length; p += 4) {
-          if (Math.abs(data[p] - 0x3d) < 12 && Math.abs(data[p + 1] - 0xdc) < 12 && Math.abs(data[p + 2] - 0x84) < 12) {
-            brandGreen = true;
+          if (Math.abs(data[p] - 0x38) < 12 && Math.abs(data[p + 1] - 0xd3) < 12 && Math.abs(data[p + 2] - 0xff) < 12) {
+            brandMark = true;
             break;
           }
         }
-        return { w: c.width, h: c.height, brandGreen };
+        return { w: c.width, h: c.height, brandMark };
       });
     }
     expect(sizes.false.w).toBe(800);
-    expect(sizes.false.brandGreen).toBe(true);
-    expect(sizes.true.brandGreen).toBe(true);
+    expect(sizes.false.brandMark).toBe(true);
+    expect(sizes.true.brandMark).toBe(true);
     expect(sizes.true.h - sizes.false.h).toBeGreaterThan(100); // the regret strip adds height
     expect(sizes.true.h - sizes.false.h).toBeLessThan(220);
   });

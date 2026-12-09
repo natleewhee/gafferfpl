@@ -135,7 +135,7 @@ export async function renderRecapCard(r: Recap): Promise<Blob | null> {
   frame.addColorStop(0.5, "#ffffffcc");
   frame.addColorStop(0.75, t.color);
   frame.addColorStop(1, "#00000088");
-  ctx.fillStyle = "#050b08";
+  ctx.fillStyle = "#060b16";
   ctx.fillRect(0, 0, W, H);
   rr(ctx, 14, 14, W - 28, H - 28, 54);
   ctx.fillStyle = frame;
@@ -146,9 +146,9 @@ export async function renderRecapCard(r: Recap): Promise<Blob | null> {
   rr(ctx, 30, 30, W - 60, H - 60, 42);
   ctx.clip();
   const panel = ctx.createLinearGradient(0, 0, 0, H);
-  panel.addColorStop(0, "#0c1a13");
-  panel.addColorStop(0.55, "#07110c");
-  panel.addColorStop(1, "#050b08");
+  panel.addColorStop(0, "#0f1a30");
+  panel.addColorStop(0.55, "#0a1222");
+  panel.addColorStop(1, "#060b16");
   ctx.fillStyle = panel;
   ctx.fillRect(0, 0, W, H);
 
@@ -224,8 +224,8 @@ export async function renderRecapCard(r: Recap): Promise<Blob | null> {
   }
   // fade the hero into the name plate
   const fade = ctx.createLinearGradient(0, heroBottom - 150, 0, heroBottom + 20);
-  fade.addColorStop(0, "rgba(7,17,12,0)");
-  fade.addColorStop(1, "#07110c");
+  fade.addColorStop(0, "rgba(10,18,34,0)");
+  fade.addColorStop(1, "#0a1222");
   ctx.fillStyle = fade;
   ctx.fillRect(0, heroBottom - 150, W, 170);
 
@@ -246,10 +246,10 @@ export async function renderRecapCard(r: Recap): Promise<Blob | null> {
   ctx.fillRect(72, 352, 110, 4);
   const move = rankMove(r);
   if (move) {
-    ctx.fillStyle = "#dbe7df";
+    ctx.fillStyle = "#dbe6f5";
     ctx.font = `600 30px ${fam}`;
     ctx.fillText(move.replace(" places", ""), 72, 402);
-    ctx.fillStyle = "#8aa396";
+    ctx.fillStyle = "#8ea3c0";
     ctx.font = `600 22px ${fam}`;
     spaced(ctx, 3);
     ctx.fillText("OVERALL RANK", 72, 432);
@@ -262,7 +262,7 @@ export async function renderRecapCard(r: Recap): Promise<Blob | null> {
   ctx.fillStyle = t.color;
   rr(ctx, 72, 460, chipW, 44, 22);
   ctx.fill();
-  ctx.fillStyle = "#06100a";
+  ctx.fillStyle = "#06101e";
   ctx.fillText(t.label, 90, 492);
   spaced(ctx, 0);
 
@@ -304,7 +304,7 @@ export async function renderRecapCard(r: Recap): Promise<Blob | null> {
   cells.forEach(([label, value], i) => {
     const x = gx[i % 2];
     const y = GRID_TOP + Math.floor(i / 2) * ROW_H;
-    ctx.fillStyle = "#8aa396";
+    ctx.fillStyle = "#8ea3c0";
     ctx.font = `600 22px ${fam}`;
     spaced(ctx, 3);
     ctx.fillText(label, x, y);
@@ -349,7 +349,7 @@ export async function renderRecapCard(r: Recap): Promise<Blob | null> {
       sx = 66;
       sy += 54;
     }
-    ctx.fillStyle = a.good ? "rgba(61,220,132,0.2)" : "rgba(255,107,107,0.2)";
+    ctx.fillStyle = a.good ? "rgba(56,211,255,0.2)" : "rgba(255,107,107,0.2)";
     rr(ctx, sx, sy - 32, w, 44, 22);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
@@ -361,20 +361,20 @@ export async function renderRecapCard(r: Recap): Promise<Blob | null> {
   ctx.save();
   ctx.translate(66, H - 118);
   ctx.scale(0.72, 0.72);
-  ctx.strokeStyle = "#3ddc84";
+  ctx.strokeStyle = "#38d3ff";
   ctx.lineWidth = 6;
   ctx.lineCap = "round";
   ctx.stroke(new Path2D("M10 50V30c0-4 3-7 7-7h30c4 0 7 3 7 7v20M8 50h48"));
-  ctx.fillStyle = "#f2f5ef";
+  ctx.fillStyle = "#eef3fb";
   ctx.beginPath();
   ctx.arc(32, 13, 6.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
   ctx.font = `800 44px ${fam}`;
-  ctx.fillStyle = "#f2f5ef";
+  ctx.fillStyle = "#eef3fb";
   ctx.fillText("Gaffer", 124, H - 80);
   const gw = ctx.measureText("Gaffer").width;
-  ctx.fillStyle = "#3ddc84";
+  ctx.fillStyle = "#38d3ff";
   ctx.fillText("FPL", 124 + gw, H - 80);
   ctx.restore();
 
