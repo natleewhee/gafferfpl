@@ -11,6 +11,12 @@ import { Header, Panel, PositionBadge, Shell } from "./PageChrome";
 
 export const dynamic = "force-static";
 
+/** The pool rows a first paint needs: both sides of every saved transfer (a few rows, not ~600). */
+function poolForSavedTransfers<P extends { id: number }>(pool: P[], overrides: { transfers: { in: number; out: number }[] } | null): P[] {
+  const ids = new Set((overrides?.transfers ?? []).flatMap((t) => [t.in, t.out]));
+  return ids.size ? pool.filter((p) => ids.has(p.id)) : [];
+}
+
 export default function Home() {
   const bootstrap = loadBootstrapSnapshot();
   const fixturesDate = latestSnapshotDate("fixtures");
@@ -55,7 +61,10 @@ export default function Home() {
     // experience) unchanged; only a guest lookup pays the extra round trip.
     return (
       <AppShell
-        initialForecast={forecast}
+        // Without the pool: AppShell fetches it from /api/pool after the first paint (see that route).
+        // Only the players in saved transfers ride along, so the squad shows them applied from the start.
+        initialForecast={{ ...forecast, pool: poolForSavedTransfers(forecast.pool ?? [], overrides) }}
+        poolDeferred
         bootstrap={bootstrap}
         initialOverrides={overrides}
         pitchLooks={pitchData.looks}

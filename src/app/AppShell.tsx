@@ -681,6 +681,7 @@ function TeamIdGate({
 
 export default function AppShell({
   initialForecast,
+  poolDeferred = false,
   bootstrap,
   initialOverrides,
   pitchLooks,
@@ -690,6 +691,8 @@ export default function AppShell({
   lastKickoffs,
 }: {
   initialForecast: Forecast;
+  /** The page left the owner's pool out (it is 84% of the forecast); fetch it from /api/pool after mount. */
+  poolDeferred?: boolean;
   bootstrap: BootstrapSnapshot;
   initialOverrides: OverridesFile | null;
   /** Per-player height, skin and hair, and club kits, for the 3D Squad pitch. */
@@ -744,6 +747,9 @@ export default function AppShell({
   // silently overwriting the browser's own saved team.
   const [savedTeamId, setSavedTeamId] = useState<string | null>(null);
   const [forecast, setForecast] = useState<Forecast | null>(null);
+  // The owner's forecast as it should be installed: the page's copy, plus the pool once /api/pool answers.
+  const ownerForecast = useRef<Forecast>(initialForecast);
+  const [ownerPoolLoaded, setOwnerPoolLoaded] = useState(!poolDeferred);
   useEffect(() => {
     teamIdRef.current = teamId;
     forecastRef.current = forecast;
@@ -783,6 +789,34 @@ export default function AppShell({
   const requestSeq = useRef(0);
   const inFlight = useRef<AbortController | null>(null);
 
+  // Fetch the owner's deferred pool once, after the first paint. It is merged into whatever owner
+  // forecast is showing, and kept for later switches back to the owner. One retry; without it the app
+  // still works, the transfer tools and fixture views just have no pool to read.
+  useEffect(() => {
+    if (ownerPoolLoaded) return;
+    let cancelled = false;
+    const load = async (attempt: number) => {
+      try {
+        const res = await fetch("/api/pool");
+        if (!res.ok) throw new Error(String(res.status));
+        const body = (await res.json()) as { gameweek: number | null; generatedAt: string | null; pool: Forecast["pool"] };
+        if (cancelled) return;
+        // only the pool of the very forecast this page was served with (a deploy in between must not mix two models)
+        if (body.generatedAt !== initialForecast.generatedAt || body.gameweek !== initialForecast.targetGameweek || !Array.isArray(body.pool)) return;
+        ownerForecast.current = { ...initialForecast, pool: body.pool };
+        setOwnerPoolLoaded(true);
+        // into the owner forecast if it is showing (a guest's own forecast has its own generatedAt and pool)
+        setForecast((f) => (f && f.generatedAt === initialForecast.generatedAt && f.targetGameweek === initialForecast.targetGameweek ? { ...f, pool: body.pool } : f));
+      } catch {
+        if (!cancelled && attempt === 0) setTimeout(() => void load(1), 3000);
+      }
+    };
+    void load(0);
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerPoolLoaded, initialForecast]);
+
   const loadTeam = async (id: string, opts: { save?: boolean; quiet?: boolean } = {}) => {
     const save = opts.save ?? true;
     const seq = ++requestSeq.current;
@@ -792,7 +826,7 @@ export default function AppShell({
       if (save) setClientTeamId(OWNER_TEAM_ID);
       setTeamId(OWNER_TEAM_ID);
       if (save) setSavedTeamId(OWNER_TEAM_ID);
-      setForecast(initialForecast);
+      setForecast(ownerForecast.current);
       setError(null);
       setUrlTeamId(OWNER_TEAM_ID);
       return;
@@ -934,7 +968,6 @@ export default function AppShell({
       void loadTeam(toLoad, { save: toLoad === stored, quiet: true }).finally(() => setBoot({ done: true, id: toLoad }));
     }, 0);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Your squad as FPL has it now. The forecast starts from the squad you held when the last gameweek
@@ -995,6 +1028,8 @@ export default function AppShell({
         cutoff: forecast.overridesCutoff ?? null,
         bank: forecast.squad.bank,
         pool: forecast.pool ?? [],
+        // false while the owner's full pool is still on its way (only saved-transfer rows are in yet)
+        poolReady: !(teamId === OWNER_TEAM_ID && !ownerPoolLoaded),
         allPlayers: bootstrap.players,
         pending: pendingTransfers,
         onPendingChange: setPendingEdited,
@@ -1064,7 +1099,9 @@ export default function AppShell({
         />
       )}
 
-      {(forecast.pool?.length ?? 0) > 0 && <TeamFixtures pool={forecast.pool} firstGameweek={forecast.targetGameweek} />}
+      {(forecast.pool?.length ?? 0) > 0 && !(teamId === OWNER_TEAM_ID && !ownerPoolLoaded) && (
+        <TeamFixtures pool={forecast.pool} firstGameweek={forecast.targetGameweek} />
+      )}
 
       {isGuest ? (
         <Panel>
