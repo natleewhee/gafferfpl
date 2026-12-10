@@ -10,6 +10,11 @@ export default function BenchCover({ cover, rows }: { cover: BenchCoverItem[]; r
   const name = (id: number) => rows.find((r) => r.id === id)?.webName ?? `#${id}`;
   const gaps = cover.filter((c) => c.inId == null);
   const covered = cover.length - gaps.length;
+  // each starter is checked on his own, so one sub can be listed against several of them; he can
+  // still only come on once
+  const timesListed = new Map<number, number>();
+  for (const c of cover) if (c.inId != null) timesListed.set(c.inId, (timesListed.get(c.inId) ?? 0) + 1);
+  const shared = [...timesListed].filter(([, n]) => n > 1).map(([id]) => id);
 
   return (
     <details className="mt-3 rounded-xl border border-line px-3 py-2 text-xs" data-testid="bench-cover">
@@ -17,7 +22,9 @@ export default function BenchCover({ cover, rows }: { cover: BenchCoverItem[]; r
         <span className="eyebrow">Bench cover</span>
         <span className="ml-2 text-ink-soft">
           {gaps.length === 0
-            ? `all ${cover.length} starters still to play are covered`
+            ? shared.length > 0
+              ? `each of ${cover.length} starters still to play is covered, but not all at once`
+              : `all ${cover.length} starters still to play are covered`
             : `${covered} of ${cover.length} covered`}
         </span>
         {gaps.length > 0 && (
@@ -36,6 +43,12 @@ export default function BenchCover({ cover, rows }: { cover: BenchCoverItem[]; r
           </li>
         ))}
       </ul>
+      {shared.length > 0 && (
+        <p className="mt-2 text-ink-faint" data-testid="bench-cover-shared">
+          {shared.map(name).join(" and ")} can come on only once: if more than one of these
+          doesn&rsquo;t play, the next sub in your bench order covers the next one.
+        </p>
+      )}
     </details>
   );
 }
