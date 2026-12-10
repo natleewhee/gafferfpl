@@ -51,13 +51,16 @@ type Row = { webName: string; priceWatch?: PriceWatch | null };
 export function priceRow(players: Row[]): PriceRow {
   if (!hasPriceData(players)) return { status: "info", detail: NO_PRICE_DATA };
   const withData = players.filter((p) => p.priceWatch != null && finite(p.priceWatch.percent));
-  // FPL's figure is a progress meter toward the next change (+100 rise, -100 fall), not a price move:
-  // quoted unsigned and whole, under a heading that says which way, so "-104.4%" no longer reads as
-  // the player losing all his value
-  const line = (p: Row) => {
+  // FPL's figure is a progress meter toward the next change (+100 rise, -100 fall), not a price move.
+  // It is quoted, unsigned and whole, only when it points the way of the heading and is near the end
+  // ("Calafiori 104% of the way"); a player flagged by FPL's next-update outlook alone is named
+  // without it, so no "0%" or a figure pointing the other way sits under "Price may fall".
+  const line = (p: Row, dir: "rise" | "fall") => {
     const w = p.priceWatch!;
+    const near = dir === "rise" ? w.percent >= NEAR_PERCENT : w.percent <= -NEAR_PERCENT;
+    const progress = near ? ` ${Math.round(Math.abs(w.percent))}% of the way` : "";
     const net = finite(w.netTransfers) ? `, ${compact(w.netTransfers)} net transfers this GW` : "";
-    return `${p.webName} ${Math.round(Math.abs(w.percent))}%${net}`;
+    return `${p.webName}${progress}${net}`;
   };
   const flagged = (s: PriceSignal) => withData.filter((p) => priceSignal(p.priceWatch) === s);
   const rises = flagged("rise");
@@ -65,8 +68,8 @@ export function priceRow(players: Row[]): PriceRow {
   const moved = withData.filter((p) => finite(p.priceWatch!.changeThisGw) && p.priceWatch!.changeThisGw !== 0);
   const fell = moved.filter((p) => p.priceWatch!.changeThisGw < 0);
   const parts: string[] = [];
-  if (falls.length) parts.push(`Price may fall (FPL's progress to a change): ${falls.map(line).join("; ")}.`);
-  if (rises.length) parts.push(`Price may rise (FPL's progress to a change): ${rises.map(line).join("; ")}.`);
+  if (falls.length) parts.push(`Price may fall: ${falls.map((p) => line(p, "fall")).join("; ")}.`);
+  if (rises.length) parts.push(`Price may rise: ${rises.map((p) => line(p, "rise")).join("; ")}.`);
   if (!falls.length && !rises.length)
     parts.push(`FPL data shows none of your ${withData.length} near a price change.`);
   if (fell.length) parts.push(`Already fell this GW: ${fell.map((p) => p.webName).join(", ")}.`);
