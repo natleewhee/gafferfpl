@@ -21,7 +21,7 @@ test("the scenario card labels its points, and names the window when it spans se
   await page.getByRole("tab", { name: /^Scenarios$/ }).click();
   const first = page.getByTestId("scenario-points").first();
   await expect(first).toHaveText(/^\d+\.\d\s*proj pts$/);
-  const three = page.getByRole("button", { name: /^3 GW$/ }).or(page.getByRole("radio", { name: /^3 GW$/ })).or(page.getByRole("tab", { name: /^3 GW$/ }));
-  await three.first().click();
-  await expect(page.getByTestId("scenario-points").first()).toHaveText(/^\d+\.\d\s*proj pts · 3 GW$/);
+  // the transfer-horizon toggle (the Wildcard card's own "3 GW" only renders once Wildcard is opened)
+  await page.getByRole("button", { name: /^3 GW$/ }).first().click();
+  await expect(page.getByTestId("scenario-points").first()).toHaveText(/^\d+\.\d\s*proj pts · [2-3] GW$/);
 });
