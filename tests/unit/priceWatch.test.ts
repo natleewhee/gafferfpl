@@ -42,8 +42,9 @@ test("priceRow quotes falls and rises; only fallers that moved are named, the re
     { webName: "King", priceWatch: w(-5, { changeThisGw: -1 }) },
   ]);
   assert.equal(r.status, "amber");
-  assert.match(r.detail, /Anderson \(-99\.3%, -5k net transfers this GW\) price may fall\./);
-  assert.match(r.detail, /Raya \(\+96\.5%, \+24k net transfers this GW\) price may rise\./);
+  assert.match(r.detail, /Price may fall: Anderson 99% of the way, -5k net transfers this GW\./);
+  assert.match(r.detail, /Price may rise: Raya 97% of the way, \+24k net transfers this GW\./);
+  assert.doesNotMatch(r.detail, /-99/, "the progress figure is quoted unsigned");
   assert.match(r.detail, /Already fell this GW: King\./);
   assert.match(r.detail, /2 others moved this GW\./);
   assert.doesNotMatch(r.detail, /Gabriel|Konsa/);
@@ -67,4 +68,24 @@ test("compact rounds to sensible units", () => {
   assert.equal(compact(-4602), "-5k");
   assert.equal(compact(999_999), "+1.0m");
   assert.equal(compact(1_240_000), "+1.2m");
+});
+
+test("several fallers are separated by semicolons, and a figure past 100 reads as a whole number", () => {
+  const r = priceRow([
+    { webName: "Calafiori", priceWatch: w(-104.4, { netTransfers: -80123 }) },
+    { webName: "Groß", priceWatch: w(-90.8, { netTransfers: -23010 }) },
+  ]);
+  assert.equal(
+    r.detail.split(" Already")[0],
+    "Price may fall: Calafiori 104% of the way, -80k net transfers this GW; Groß 91% of the way, -23k net transfers this GW.",
+  );
+});
+
+test("a player flagged by FPL's next-update outlook alone is named without a progress figure", () => {
+  const r = priceRow([
+    { webName: "Low", priceWatch: w(0.4, { likelihood: -4, netTransfers: -9000 }) },
+    { webName: "Wrongway", priceWatch: w(35, { likelihood: -5 }) },
+  ]);
+  assert.equal(r.detail.split(" Already")[0], "Price may fall: Low, -9k net transfers this GW; Wrongway.");
+  assert.doesNotMatch(r.detail, /0%|35%/);
 });
