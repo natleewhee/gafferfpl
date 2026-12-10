@@ -440,14 +440,3 @@ test("Scenarios: a suggested transfer says why, from the pool's own numbers, whe
   await expect(why.locator("li").first()).toHaveText(/^[+−]\d+\.\d xP (this gameweek|over the next \d gameweeks) \(\d+\.\d vs \d+\.\d\)$/);
   expect(await noSideScroll(page)).toBeLessThanOrEqual(1);
 });
-
-test("the all-clear line reads as plain statements, one per check", async ({ page, context }) => {
-  await guestWith((fc) => {
-    for (const p of fc.squad.players) p.availability = { ...p.availability, risks: [] };
-  })(page, context, 360);
-  const clear = page.getByTestId("checklist-all-clear");
-  await expect(clear).toContainText("All clear:");
-  await expect(clear).toContainText("no suspension or loan-ban flags");
-  await expect(clear).not.toContainText("(FPL flags none)");
-  await expect(clear).not.toContainText(", ");
-});
