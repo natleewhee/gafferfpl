@@ -399,8 +399,8 @@ export default function Pitch({
                   {forecast.xiFloorCeiling.bandProvisional && " (prov.)"}
                 </summary>
                 <p className="mt-1 max-w-[10rem] text-left text-xs leading-snug text-ink-faint">
-                  Likely range for the XI&rsquo;s total: the projection, give or take how far the
-                  model&rsquo;s past totals have typically been off.
+                  Likely range for the XI&rsquo;s total: the projection, give or take one typical
+                  miss, built from how far the model&rsquo;s past player projections have been off.
                   {forecast.xiFloorCeiling.bandProvisional &&
                     " Provisional — too little realised history yet, so this band is wider than it will settle to."}
                 </p>
@@ -528,9 +528,18 @@ export default function Pitch({
               {isTargetGw && (
                 // the chips above the pitch were never explained anywhere
                 <span data-testid="pitch-chips-key">
-                  &ldquo;vs no change&rdquo; is the projected gain over keeping last week&rsquo;s XI and
-                  captain; &ldquo;vs baseline&rdquo; is the gain over a simple form-only pick; &ldquo;agree{" "}
-                  {forecast.lineupAgreement}/11&rdquo; is how many starters the two picks share.{" "}
+                  &ldquo;vs no change&rdquo; is the projected difference from keeping last week&rsquo;s XI
+                  and captain; &ldquo;vs baseline&rdquo; is the difference from a baseline XI picked on
+                  scoring history, form and ICT alone (no fixtures or minutes risk)
+                  {sync.swaps.length === 0 && !lineup.repicked ? (
+                    // the agree chip is hidden once the squad changed in FPL: explain it only when it shows
+                    <>
+                      ; &ldquo;agree {forecast.lineupAgreement}/11&rdquo; is how many starters the model&rsquo;s
+                      and the baseline&rsquo;s XIs share.{" "}
+                    </>
+                  ) : (
+                    ". "
+                  )}
                 </span>
               )}
               {view === "3d"

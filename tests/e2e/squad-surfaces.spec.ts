@@ -442,14 +442,17 @@ test("Scenarios: a suggested transfer says why, from the pool's own numbers, whe
 });
 
 test("the pitch guide says what the 'vs no change', 'vs baseline' and 'agree' chips mean", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/?tab=squad");
   const next = page.locator("[data-team-half='next']");
-  const half = page.getByRole("button", { name: /^Next/ });
-  if (await half.count()) await half.first().click();
-  await expect(next.getByTestId("pitch-deltas")).toContainText("vs no change");
+  await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
+  const deltas = next.getByTestId("pitch-deltas");
+  await expect(deltas).toContainText("vs no change");
   await next.getByRole("button", { name: "How to read the pitch" }).click();
   const key = next.getByTestId("pitch-chips-key");
   await expect(key).toContainText("keeping last week’s XI and captain");
-  await expect(key).toContainText("simple form-only pick");
-  await expect(key).toContainText(/agree \d+\/11/);
+  await expect(key).toContainText("scoring history, form and ICT alone");
+  // the agree clause is there exactly when its chip is
+  const agreeChip = await deltas.getByText(/^agree \d+\/11$/).count();
+  await expect(key.getByText(/agree \d+\/11/)).toHaveCount(agreeChip);
 });
