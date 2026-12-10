@@ -749,6 +749,9 @@ export type BenchCoverItem = {
   outId: number;
   /** The bench player FPL's autosub rules would bring on, or null if nobody can. */
   inId: number | null;
+  /** Other starters listed against the same sub for whom, if both miss out, the rules find nobody
+   * for one of the two (each starter is checked on his own above; this replays the pair). */
+  clashesWith: number[];
 };
 
 /** "If this starter doesn't play, who covers?" For every starter whose match
@@ -767,7 +770,21 @@ export function benchCover(
     const hypothetical = { ...statusById, [id]: "didNotPlay" as PlayerStatus };
     const { lineup } = autosubs(starters, bench, hypothetical, positionById);
     const slot = starters.indexOf(id);
-    out.push({ outId: id, inId: lineup[slot] !== id ? lineup[slot] : null });
+    out.push({ outId: id, inId: lineup[slot] !== id ? lineup[slot] : null, clashesWith: [] });
+  }
+  // a sub listed against two starters comes on only once: replay each such pair missing together
+  for (let i = 0; i < out.length; i += 1) {
+    for (let j = i + 1; j < out.length; j += 1) {
+      const a = out[i];
+      const b = out[j];
+      if (a.inId == null || a.inId !== b.inId) continue;
+      const both = { ...statusById, [a.outId]: "didNotPlay" as PlayerStatus, [b.outId]: "didNotPlay" as PlayerStatus };
+      const { subbedOut } = autosubs(starters, bench, both, positionById);
+      if (!subbedOut.has(a.outId) || !subbedOut.has(b.outId)) {
+        a.clashesWith.push(b.outId);
+        b.clashesWith.push(a.outId);
+      }
+    }
   }
   return out;
 }

@@ -15,6 +15,8 @@ export default function BenchCover({ cover, rows }: { cover: BenchCoverItem[]; r
   const timesListed = new Map<number, number>();
   for (const c of cover) if (c.inId != null) timesListed.set(c.inId, (timesListed.get(c.inId) ?? 0) + 1);
   const shared = [...timesListed].filter(([, n]) => n > 1).map(([id]) => id);
+  // pairs that really can't both be replaced, from replaying them together (benchCover)
+  const clashes = cover.flatMap((c) => c.clashesWith.filter((o) => o > c.outId).map((o) => [c.outId, o] as const));
 
   return (
     <details className="mt-3 rounded-xl border border-line px-3 py-2 text-xs" data-testid="bench-cover">
@@ -22,7 +24,7 @@ export default function BenchCover({ cover, rows }: { cover: BenchCoverItem[]; r
         <span className="eyebrow">Bench cover</span>
         <span className="ml-2 text-ink-soft">
           {gaps.length === 0
-            ? shared.length > 0
+            ? clashes.length > 0
               ? `each of ${cover.length} starters still to play is covered, but not all at once`
               : `all ${cover.length} starters still to play are covered`
             : `${covered} of ${cover.length} covered`}
@@ -45,8 +47,15 @@ export default function BenchCover({ cover, rows }: { cover: BenchCoverItem[]; r
       </ul>
       {shared.length > 0 && (
         <p className="mt-2 text-ink-faint" data-testid="bench-cover-shared">
-          {shared.map(name).join(" and ")} can come on only once: if more than one of these
-          doesn&rsquo;t play, the next sub in your bench order covers the next one.
+          {shared.map(name).join(" and ")} can come on only once. If more than one of these doesn&rsquo;t
+          play, FPL looks further down your bench for the next, taking only someone who played and
+          keeps your formation legal.
+          {clashes.length > 0 && (
+            <span className="mt-1 block text-[var(--warn)]" data-testid="bench-cover-clash">
+              Nobody else fits if both of these miss out:{" "}
+              {clashes.map(([a, b]) => `${name(a)} and ${name(b)}`).join("; ")}.
+            </span>
+          )}
         </p>
       )}
     </details>

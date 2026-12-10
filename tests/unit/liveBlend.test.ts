@@ -257,3 +257,21 @@ test("a goal conceded in a double only costs the current match's clean sheet", (
   assert.equal(p.remainingXp, 0.5 * perMatch + perMatch - 0.5 * (2 / 2));
 });
 
+
+test("benchCover: a sub shared by two starters is a clash only when the pair can't both be replaced", () => {
+  // 3-4-3: GK 1, DEF 2-4, MID 5-8, FWD 9-11
+  const pos: Record<number, any> = { 1: "GKP", 12: "GKP", 13: "MID", 14: "DEF", 15: "MID", 16: "DEF" };
+  for (const i of [2, 3, 4]) pos[i] = "DEF";
+  for (const i of [5, 6, 7, 8]) pos[i] = "MID";
+  for (const i of [9, 10, 11]) pos[i] = "FWD";
+  const starters = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const status: Record<number, any> = Object.fromEntries([...starters, 12, 13, 14, 15, 16].map((i) => [i, "finished"]));
+  status[2] = "notStarted";
+  status[3] = "notStarted";
+  // bench GK, MID, DEF, MID: a DEF out at 3 DEF needs the DEF (14), and there is only one
+  let cover = benchCover(starters, [12, 13, 14, 15], status, pos);
+  assert.deepEqual(cover.map((c) => [c.outId, c.inId, c.clashesWith]), [[2, 14, [3]], [3, 14, [2]]]);
+  // bench GK, MID, DEF, DEF: 14 is still listed for both, but 16 covers the second
+  cover = benchCover(starters, [12, 13, 14, 16], status, pos);
+  assert.deepEqual(cover.map((c) => [c.outId, c.inId, c.clashesWith]), [[2, 14, []], [3, 14, []]]);
+});

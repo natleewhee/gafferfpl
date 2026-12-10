@@ -1166,7 +1166,11 @@ test.describe("Match day", () => {
     const subs = (await cover.locator("li > span:last-child").allTextContents()).filter((t) => t.startsWith("→"));
     const repeated = subs.some((t, i) => subs.indexOf(t) !== i);
     await expect(cover.getByTestId("bench-cover-shared")).toHaveCount(repeated ? 1 : 0);
-    if (repeated) await expect(cover.locator("summary")).toContainText("but not all at once");
+    // "not all at once" comes only from replaying a pair (unit-tested in liveBlend.test.ts), never
+    // from a repeated name alone
+    const clash = await cover.getByTestId("bench-cover-clash").count();
+    if (clash) await expect(cover.locator("summary")).toContainText(/but not all at once|covered/);
+    else await expect(cover.locator("summary")).not.toContainText("but not all at once");
   });
 
   test("the what-just-happened feed survives a refresh", async ({ page }) => {
