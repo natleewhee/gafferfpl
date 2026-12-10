@@ -399,8 +399,8 @@ export default function Pitch({
                   {forecast.xiFloorCeiling.bandProvisional && " (prov.)"}
                 </summary>
                 <p className="mt-1 max-w-[10rem] text-left text-xs leading-snug text-ink-faint">
-                  Likely range for the XI&rsquo;s total: one realised-residual standard deviation
-                  either side of the projection.
+                  Likely range for the XI&rsquo;s total: the projection, give or take how far the
+                  model&rsquo;s past totals have typically been off.
                   {forecast.xiFloorCeiling.bandProvisional &&
                     " Provisional — too little realised history yet, so this band is wider than it will settle to."}
                 </p>
@@ -525,6 +525,14 @@ export default function Pitch({
           {showKey && (
             <p id="pitch-key" className="text-xs leading-snug text-ink-faint">
               {isTargetGw && `${MODEL_CAPTION} `}
+              {isTargetGw && (
+                // the chips above the pitch were never explained anywhere
+                <span data-testid="pitch-chips-key">
+                  &ldquo;vs no change&rdquo; is the projected gain over keeping last week&rsquo;s XI and
+                  captain; &ldquo;vs baseline&rdquo; is the gain over a simple form-only pick; &ldquo;agree{" "}
+                  {forecast.lineupAgreement}/11&rdquo; is how many starters the two picks share.{" "}
+                </span>
+              )}
               {view === "3d"
                 ? "Number = expected points · taller players are drawn taller, skin and hair are approximate · the bench sits in the dugout on the right · C captain, V vice · tap a player for the breakdown"
                 : "Number = expected points · the shirt outline fills as expected points rise · the blue bar under a name is the typical range (white tick = projection) · ✚ doubtful or out, ⏱ minutes risk · tap a player for the breakdown"}

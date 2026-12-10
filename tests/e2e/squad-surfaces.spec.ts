@@ -440,3 +440,16 @@ test("Scenarios: a suggested transfer says why, from the pool's own numbers, whe
   await expect(why.locator("li").first()).toHaveText(/^[+−]\d+\.\d xP (this gameweek|over the next \d gameweeks) \(\d+\.\d vs \d+\.\d\)$/);
   expect(await noSideScroll(page)).toBeLessThanOrEqual(1);
 });
+
+test("the pitch guide says what the 'vs no change', 'vs baseline' and 'agree' chips mean", async ({ page }) => {
+  await page.goto("/?tab=squad");
+  const next = page.locator("[data-team-half='next']");
+  const half = page.getByRole("button", { name: /^Next/ });
+  if (await half.count()) await half.first().click();
+  await expect(next.getByTestId("pitch-deltas")).toContainText("vs no change");
+  await next.getByRole("button", { name: "How to read the pitch" }).click();
+  const key = next.getByTestId("pitch-chips-key");
+  await expect(key).toContainText("keeping last week’s XI and captain");
+  await expect(key).toContainText("simple form-only pick");
+  await expect(key).toContainText(/agree \d+\/11/);
+});
