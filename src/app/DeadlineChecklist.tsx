@@ -233,16 +233,16 @@ export default function DeadlineChecklist({
   // The checks with nothing to act on fold into one "all clear" line; the full sentences stay a tap away.
   const clear: { label: string; short: string; detail: string }[] = [];
   if (captainStatus === "ok")
-    clear.push({ label: "Captain", short: `captain ${captainName} set${viceMoved ? " (vice adjusted)" : ""}`, detail: captainDetail });
+    clear.push({ label: "Captain", short: `captain pick ${captainName}${viceMoved ? " (vice adjusted)" : ""}`, detail: captainDetail });
   if (injuryStatus === "ok") clear.push({ label: "Injury / doubt risk in your XI", short: "no injury doubts in your XI", detail: injuryDetail });
   if (riskStatus === "ok")
     clear.push({
       label: "Suspension / loan-ban risk (FPL)",
-      short: "no suspension flags",
+      short: "no suspension or loan-ban flags",
       detail: `FPL flags no suspension or loan-ban risk in your squad for GW${forecast.targetGameweek}.`,
     });
-  if (priceFold) clear.push({ label: "Price changes (FPL)", short: "no price change near", detail: price.detail });
-  if (benchStatus === "ok") clear.push({ label: "Bench order", short: "bench order fine", detail: benchDetail });
+  if (priceFold) clear.push({ label: "Price changes (FPL)", short: "none near a price change", detail: price.detail });
+  if (benchStatus === "ok") clear.push({ label: "Bench order", short: "bench order looks fine", detail: benchDetail });
 
   return (
     <div className="panel rise space-y-1 p-3 sm:p-4">

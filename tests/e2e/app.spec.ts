@@ -1386,7 +1386,7 @@ test.describe("Suspension / loan-ban risk", () => {
     await mockLive(page, { current: "a" });
     await page.goto("/?team=999999&tab=squad");
     const clear = page.getByTestId("checklist-all-clear");
-    await expect(clear).toContainText("no suspension flags");
+    await expect(clear).toContainText("no suspension or loan-ban flags");
     await clear.click();
     await expect(page.getByText(/FPL flags no suspension or loan-ban risk in your squad/)).toBeVisible();
   });
@@ -1425,7 +1425,7 @@ test.describe("Price changes (FPL)", () => {
     await mockLive(page, { current: "a" });
     await page.goto("/?team=999999&tab=squad");
     const clear = page.getByTestId("checklist-all-clear");
-    await expect(clear).toContainText("no price change near");
+    await expect(clear).toContainText("none near a price change");
     await clear.click();
     await expect(page.getByText(/FPL data shows none of your 15 near a price change/)).toBeVisible();
   });

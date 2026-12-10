@@ -447,7 +447,7 @@ test("the all-clear line reads as plain statements, one per check", async ({ pag
   })(page, context, 360);
   const clear = page.getByTestId("checklist-all-clear");
   await expect(clear).toContainText("All clear:");
-  await expect(clear).toContainText("no suspension flags");
+  await expect(clear).toContainText("no suspension or loan-ban flags");
   await expect(clear).not.toContainText("(FPL flags none)");
   await expect(clear).not.toContainText(", ");
 });
