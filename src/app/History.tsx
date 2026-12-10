@@ -177,11 +177,15 @@ export default function History({ history }: { history: SeasonHistory }) {
               );
             })}
           </ul>
-          {gws.some((g) => g.modelVsBaseline && "model" in g.modelVsBaseline) && (
+          {[...gws]
+            .reverse()
+            .slice(0, showAll ? undefined : RECENT_ROWS)
+            .some((g) => g.modelVsBaseline && "model" in g.modelVsBaseline) && (
             // "m59 b44" meant nothing to anyone who hadn't built the model
             <p className="mt-1 text-xs text-ink-faint" data-testid="history-model-key">
               <span className="font-mono">m</span> / <span className="font-mono">b</span>: what the model&apos;s
-              XI and a simple form-only XI (the baseline) scored that week.
+              XI scored that week, and a baseline XI picked on scoring history, form and ICT alone (no
+              fixtures or minutes risk).
             </p>
           )}
           {gws.length > RECENT_ROWS && (
