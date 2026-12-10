@@ -148,15 +148,18 @@ function LeagueTable({
                         onClick={() => onSelectManager(e.entryId, e.entryName)}
                         className="group block min-h-11 w-full py-2 text-left"
                       >
-                      <span className="flex w-full items-center gap-1.5 truncate font-medium text-ink group-hover:text-[var(--accent)]">
-                        {e.entryName}
+                      {/* the name truncates on its own; the YOU and chip badges never shrink, so a long
+                          team name can no longer push them out of the row */}
+                      <span className="flex w-full min-w-0 items-center gap-1.5 font-medium text-ink group-hover:text-[var(--accent)]" data-testid="league-row-name">
+                        <span className="min-w-0 truncate">{e.entryName}</span>
                         {isMe && (
-                          <span className="rounded bg-[var(--accent)] px-1 py-0.5 text-xs font-bold text-[var(--bg-0)]">
+                          <span className="shrink-0 rounded bg-[var(--accent)] px-1 py-0.5 text-xs font-bold text-[var(--bg-0)]">
                             YOU
                           </span>
                         )}
                         {e.chip && (
-                          <span className="rounded bg-[var(--accent)]/15 px-1 py-0.5 text-xs font-bold text-[var(--accent)]">
+                          // capped: an unmapped FPL chip code (shown raw) must not squeeze the name away
+                          <span className="max-w-[3.5rem] shrink-0 truncate rounded bg-[var(--accent)]/15 px-1 py-0.5 text-xs font-bold text-[var(--accent)]">
                             {e.chip}
                           </span>
                         )}

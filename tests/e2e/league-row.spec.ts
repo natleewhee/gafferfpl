@@ -11,9 +11,9 @@ test("the played / live / to play counts are never cut, even next to a long capt
   await context.addCookies([{ name: "fpl_team_id", value: OWNER, url: ORIGIN }]);
   await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
-  const row = (entryId: number, rank: number, entryName: string, captainName: string | null) => ({
+  const row = (entryId: number, rank: number, entryName: string, captainName: string | null, chip: string | null = null) => ({
     entryId, entryName, playerName: `Manager ${rank}`, rank, lastRank: rank + 1, totalPoints: 700 - rank, eventPoints: 50, projectedXp: 60,
-    chip: null, captainName, playersPlayed: 6, playersLive: 1, playersToPlay: 4,
+    chip, captainName, playersPlayed: 6, playersLive: 1, playersToPlay: 4,
   });
   await page.route(/\/api\/league(\?|$)/, (r) =>
     r.fulfill({
@@ -23,7 +23,7 @@ test("the played / live / to play counts are never cut, even next to a long capt
         leagues: [{ leagueId: 1, leagueName: "Mates" }],
         league: {
           leagueId: 1, leagueName: "Mates", myEntryId: 1168513, myRank: 2, totalEntries: 2, totalEntriesIsFloor: false, appendedEntryId: null,
-          entries: [row(100, 1, "Top Dog FC", "Alexander-Arnold Featherstonehaugh-Smythe"), row(1168513, 2, "Me FC", null)],
+          entries: [row(100, 1, "Top Dog FC", "Alexander-Arnold Featherstonehaugh-Smythe"), row(1168513, 2, "Me And My Very Long Team Name United", null, "TC")],
         },
       }),
     }),
@@ -46,4 +46,38 @@ test("the played / live / to play counts are never cut, even next to a long capt
   expect(captainCut).toBe(true);
   // the whole counts phrase is on screen, not clipped by the row
   await expect(status.getByText("to play")).toBeInViewport();
+});
+
+test("a long team name is cut on its own, and the YOU and chip badges stay in the row", async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await context.addCookies([{ name: "fpl_team_id", value: OWNER, url: ORIGIN }]);
+  await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.route(/\/api\/league(\?|$)/, (r) =>
+    r.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        gameweek: 11,
+        leagues: [{ leagueId: 1, leagueName: "Mates" }],
+        league: {
+          leagueId: 1, leagueName: "Mates", myEntryId: 1168513, myRank: 1, totalEntries: 1, totalEntriesIsFloor: false, appendedEntryId: null,
+          entries: [{ entryId: 1168513, entryName: "Me And My Very Long Team Name United", playerName: "Me", rank: 1, lastRank: 1, totalPoints: 700,
+            eventPoints: 50, projectedXp: 60, chip: "TC", captainName: null, playersPlayed: 6, playersLive: 1, playersToPlay: 4 }],
+        },
+      }),
+    }),
+  );
+  await page.goto("/?tab=leagues");
+  const line = page.getByTestId("league-row-name").first();
+  await expect(line).toContainText("YOU");
+  const r = await line.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const [name, ...badges] = [...el.children] as HTMLElement[];
+    return {
+      nameCut: name.scrollWidth > name.clientWidth,
+      badgesInside: badges.map((b) => b.getBoundingClientRect().right <= box.right + 0.5 && b.getBoundingClientRect().width > 10),
+    };
+  });
+  expect(r.nameCut).toBe(true);
+  expect(r.badgesInside).toEqual([true, true]);
 });
