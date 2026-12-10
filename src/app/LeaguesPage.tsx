@@ -158,7 +158,8 @@ function LeagueTable({
                           </span>
                         )}
                         {e.chip && (
-                          <span className="shrink-0 rounded bg-[var(--accent)]/15 px-1 py-0.5 text-xs font-bold text-[var(--accent)]">
+                          // capped: an unmapped FPL chip code (shown raw) must not squeeze the name away
+                          <span className="max-w-[3.5rem] shrink-0 truncate rounded bg-[var(--accent)]/15 px-1 py-0.5 text-xs font-bold text-[var(--accent)]">
                             {e.chip}
                           </span>
                         )}
