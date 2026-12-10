@@ -42,3 +42,23 @@ for (const width of [360, 390]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+test("the m / b figures on the gameweek rows have a key, and a spoken label", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 844 });
+  await page.goto("/?tab=squad");
+  const rows = page.locator("#history-rows");
+  await rows.scrollIntoViewIfNeeded();
+  const scored = rows.locator("li", { hasText: /m\d+ b\d+/ });
+  const key = page.getByTestId("history-model-key");
+  // the key follows the rows on screen: none while no shown row carries m / b
+  await expect(key).toHaveCount((await scored.count()) > 0 ? 1 : 0);
+  const more = page.getByRole("button", { name: /^Show all \d+ gameweeks$/ });
+  if (await more.count()) await more.click();
+  // the committed forecast's history decides whether any week is scored against the baseline
+  if ((await scored.count()) === 0) {
+    await expect(page.getByTestId("history-model-key")).toHaveCount(0);
+    return;
+  }
+  await expect(page.getByTestId("history-model-key")).toContainText("a baseline XI picked on scoring history, form and ICT alone");
+  await expect(scored.first().locator(".sr-only")).toHaveText(/^model's XI \d+, baseline XI \d+$/);
+});
