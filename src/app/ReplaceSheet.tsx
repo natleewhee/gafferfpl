@@ -24,6 +24,8 @@ export type TransferTools = {
   cutoff?: string | null;
   bank: number; // £m in the bank, before any saved-but-unapplied transfer
   pool: PoolPlayer[];
+  /** False while the full pool is still loading (the page ships only the saved-transfer rows). */
+  poolReady?: boolean;
   allPlayers: Player[];
   pending: PendingTransfer[];
   onPendingChange: (next: PendingTransfer[]) => void;
@@ -71,7 +73,8 @@ export default function ReplaceSheet({
 
   const outPool = tools.pool.find((p) => p.id === out.id);
   const outXp = outPool ? xpOver(outPool, horizon) : horizon === 1 ? (out.projectedPoints ?? 0) : 0;
-  const options = outHeld
+  // a partial pool (saved-transfer rows only) would list a misleading handful of options
+  const options = outHeld && tools.poolReady !== false
     ? replaceOptions({ out: outHeld, outXp, squad: after, pool: tools.pool, bank, horizon, query })
     : [];
 
@@ -256,7 +259,12 @@ export default function ReplaceSheet({
             </li>
           );
         })}
-        {options.length === 0 && (
+        {options.length === 0 && tools.poolReady === false && (
+          <li className="py-3 text-xs text-ink-faint" role="status">
+            Loading the player list…
+          </li>
+        )}
+        {options.length === 0 && tools.poolReady !== false && (
           <li className="py-3 text-xs text-ink-faint">
             No {out.position} fits the budget and the three-per-club limit
             {query ? " for that search" : ""}.
