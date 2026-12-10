@@ -42,8 +42,9 @@ test("priceRow quotes falls and rises; only fallers that moved are named, the re
     { webName: "King", priceWatch: w(-5, { changeThisGw: -1 }) },
   ]);
   assert.equal(r.status, "amber");
-  assert.match(r.detail, /Anderson \(-99\.3%, -5k net transfers this GW\) price may fall\./);
-  assert.match(r.detail, /Raya \(\+96\.5%, \+24k net transfers this GW\) price may rise\./);
+  assert.match(r.detail, /Price may fall \(FPL's progress to a change\): Anderson 99%, -5k net transfers this GW\./);
+  assert.match(r.detail, /Price may rise \(FPL's progress to a change\): Raya 97%, \+24k net transfers this GW\./);
+  assert.doesNotMatch(r.detail, /-99/, "the progress figure is quoted unsigned");
   assert.match(r.detail, /Already fell this GW: King\./);
   assert.match(r.detail, /2 others moved this GW\./);
   assert.doesNotMatch(r.detail, /Gabriel|Konsa/);
@@ -67,4 +68,15 @@ test("compact rounds to sensible units", () => {
   assert.equal(compact(-4602), "-5k");
   assert.equal(compact(999_999), "+1.0m");
   assert.equal(compact(1_240_000), "+1.2m");
+});
+
+test("several fallers are separated by semicolons, and a figure past 100 reads as a whole number", () => {
+  const r = priceRow([
+    { webName: "Calafiori", priceWatch: w(-104.4, { netTransfers: -80123 }) },
+    { webName: "Groß", priceWatch: w(-90.8, { netTransfers: -23010 }) },
+  ]);
+  assert.equal(
+    r.detail.split(" Already")[0],
+    "Price may fall (FPL's progress to a change): Calafiori 104%, -80k net transfers this GW; Groß 91%, -23k net transfers this GW.",
+  );
 });

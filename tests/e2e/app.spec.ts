@@ -1413,8 +1413,8 @@ test.describe("Price changes (FPL)", () => {
     await mockLive(page, { current: "a" });
     await page.goto("/?team=999999&tab=squad");
     await expect(page.getByText("Price changes (FPL)")).toBeVisible();
-    await expect(priceRowBox(page)).toContainText(`FPL data suggests ${b} (-99.3%, -5k net transfers this GW) price may fall.`);
-    await expect(priceRowBox(page)).toContainText(`FPL data suggests ${a} (+96.5%, +24k net transfers this GW) price may rise.`);
+    await expect(priceRowBox(page)).toContainText(`Price may fall (FPL's progress to a change): ${b} 99%, -5k net transfers this GW.`);
+    await expect(priceRowBox(page)).toContainText(`Price may rise (FPL's progress to a change): ${a} 97%, +24k net transfers this GW.`);
   });
 
   test("says none are near a change when the data is there and quiet", async ({ page }) => {

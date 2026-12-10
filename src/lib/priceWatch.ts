@@ -51,10 +51,13 @@ type Row = { webName: string; priceWatch?: PriceWatch | null };
 export function priceRow(players: Row[]): PriceRow {
   if (!hasPriceData(players)) return { status: "info", detail: NO_PRICE_DATA };
   const withData = players.filter((p) => p.priceWatch != null && finite(p.priceWatch.percent));
+  // FPL's figure is a progress meter toward the next change (+100 rise, -100 fall), not a price move:
+  // quoted unsigned and whole, under a heading that says which way, so "-104.4%" no longer reads as
+  // the player losing all his value
   const line = (p: Row) => {
     const w = p.priceWatch!;
     const net = finite(w.netTransfers) ? `, ${compact(w.netTransfers)} net transfers this GW` : "";
-    return `${p.webName} (${w.percent > 0 ? "+" : ""}${w.percent}%${net})`;
+    return `${p.webName} ${Math.round(Math.abs(w.percent))}%${net}`;
   };
   const flagged = (s: PriceSignal) => withData.filter((p) => priceSignal(p.priceWatch) === s);
   const rises = flagged("rise");
@@ -62,8 +65,8 @@ export function priceRow(players: Row[]): PriceRow {
   const moved = withData.filter((p) => finite(p.priceWatch!.changeThisGw) && p.priceWatch!.changeThisGw !== 0);
   const fell = moved.filter((p) => p.priceWatch!.changeThisGw < 0);
   const parts: string[] = [];
-  if (falls.length) parts.push(`FPL data suggests ${falls.map(line).join(", ")} price may fall.`);
-  if (rises.length) parts.push(`FPL data suggests ${rises.map(line).join(", ")} price may rise.`);
+  if (falls.length) parts.push(`Price may fall (FPL's progress to a change): ${falls.map(line).join("; ")}.`);
+  if (rises.length) parts.push(`Price may rise (FPL's progress to a change): ${rises.map(line).join("; ")}.`);
   if (!falls.length && !rises.length)
     parts.push(`FPL data shows none of your ${withData.length} near a price change.`);
   if (fell.length) parts.push(`Already fell this GW: ${fell.map((p) => p.webName).join(", ")}.`);
