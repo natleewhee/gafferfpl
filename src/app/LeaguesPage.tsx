@@ -505,9 +505,9 @@ export default function LeaguesPage({ teamId }: { teamId?: string | null } = {})
       )}
       {data.league && (
         <p className="px-1 text-xs text-ink-faint">
-          Live xP is this app&rsquo;s own projection (actual points so far + decayed expected points
-          for the rest of the gameweek), not FPL&rsquo;s — it can read slightly off for an entry
-          playing a chip this gameweek. Captain shown is who they picked, not who ends up with the
+          The xP column is this app&rsquo;s own live projection, not FPL&rsquo;s: points scored so far, plus
+          what each player is still expected to add, shrinking as his match runs down. It can read
+          slightly off for an entry playing a chip this gameweek. Captain shown is who they picked, not who ends up with the
           armband if their captain doesn&rsquo;t play.
         </p>
       )}
