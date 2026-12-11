@@ -251,9 +251,13 @@ function TeamMenu({
   const itemClass =
     "flex h-11 w-full items-center px-4 text-left text-xs font-medium text-ink-soft hover:bg-white/5 hover:text-ink";
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      {/* always mounted, only its text changes, so screen readers announce it */}
-      <span role="status" className="text-xs font-medium text-[var(--accent)]">
+    <div className="relative flex shrink-0 items-center gap-2">
+      {/* always mounted, only its text changes, so screen readers announce it. A small toast under the
+          menu, not beside it: beside it, it pushed the header (and the page) wider than a 360px phone */}
+      <span
+        role="status"
+        className={`pointer-events-none absolute right-0 top-full z-40 mt-1 whitespace-nowrap rounded-md text-xs font-medium text-[var(--accent)] ${copied ? "border border-line bg-[var(--bg-2)] px-2 py-1" : ""}`}
+      >
         {copied}
       </span>
       <div className="relative" ref={menuRef} onKeyDown={onMenuKeyDown}>

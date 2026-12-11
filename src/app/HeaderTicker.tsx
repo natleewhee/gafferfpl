@@ -21,7 +21,8 @@ export default function HeaderTicker({
   const gained = prev ? prev.overallRank! - last.overallRank! : 0;
   return (
     <span className="flex items-baseline gap-x-1.5 whitespace-nowrap font-mono text-xs tracking-normal" data-testid="header-ticker">
-      <span className="text-ink-soft">GW{gameweek}</span>
+      {/* the week the rank and points are from, not the upcoming one */}
+      <span className="text-ink-soft">GW{last.gameweek ?? gameweek}</span>
       <span aria-hidden="true">·</span>
       <span>
         <span className="text-ink">{compactRank(last.overallRank)}</span>
@@ -31,7 +32,7 @@ export default function HeaderTicker({
             <Delta value={gained} tight>
               {compactRank(Math.abs(gained))}
             </Delta>
-            <span className="sr-only"> {gained > 0 ? "up" : "down"} since GW{prev!.gameweek}</span>
+            <span className="sr-only"> since GW{prev!.gameweek}</span>
           </>
         )}
       </span>
@@ -39,7 +40,7 @@ export default function HeaderTicker({
         <>
           <span aria-hidden="true">·</span>
           <span>
-            <span className="text-ink">{last.totalPoints}</span> pts
+            <span className="text-ink">{last.totalPoints.toLocaleString("en-GB")}</span> pts
           </span>
         </>
       )}
