@@ -44,14 +44,18 @@ export default function History({ history }: { history: SeasonHistory }) {
     if (!el) return;
     el.scrollLeft = el.scrollWidth;
     if (typeof ResizeObserver === "undefined") return;
-    let touched = false;
+    // Some browsers (iOS Safari among them) reset a hidden scroller to 0, so remember where the
+    // viewer left it: shown again, it goes back there, or to the latest week if they never scrolled
+    // away from it.
+    let saved: number | null = null; // null = at the latest week
     const onScroll = () => {
-      if (el.clientWidth > 0 && el.scrollLeft < el.scrollWidth - el.clientWidth - 1) touched = true;
+      if (el.clientWidth === 0) return;
+      saved = el.scrollLeft < el.scrollWidth - el.clientWidth - 1 ? el.scrollLeft : null;
     };
     let wasHidden = el.clientWidth === 0;
     const ro = new ResizeObserver(() => {
       const hidden = el.clientWidth === 0;
-      if (wasHidden && !hidden && !touched) el.scrollLeft = el.scrollWidth;
+      if (wasHidden && !hidden) el.scrollLeft = saved ?? el.scrollWidth;
       wasHidden = hidden;
     });
     ro.observe(el);

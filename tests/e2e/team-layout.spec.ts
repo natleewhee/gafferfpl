@@ -43,3 +43,29 @@ test("switching to Now shows the rank chart scrolled to the latest week", async 
     .poll(() => scroller.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft))
     .toBeLessThanOrEqual(1);
 });
+
+test("the rank chart keeps the week you scrolled back to across a switch to Next and back", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/?tab=live");
+  const scroller = page.getByTestId("history-scroller");
+  await scroller.scrollIntoViewIfNeeded();
+  await scroller.evaluate((el) => {
+    el.scrollLeft = 0;
+    el.dispatchEvent(new Event("scroll"));
+  });
+  const group = page.getByRole("group", { name: "Now or next gameweek" });
+  await group.getByRole("button", { name: /^Next/ }).click();
+  // a browser that resets hidden scrollers (iOS Safari) would leave it like this
+  await scroller.evaluate((el) => (el.scrollLeft = 0));
+  await group.getByRole("button", { name: /^Now/ }).click();
+  await expect.poll(() => scroller.evaluate((el) => el.scrollLeft)).toBe(0);
+  // scrolled back to the latest week, it goes back to following the latest week
+  await scroller.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+    el.dispatchEvent(new Event("scroll"));
+  });
+  await group.getByRole("button", { name: /^Next/ }).click();
+  await scroller.evaluate((el) => (el.scrollLeft = 0));
+  await group.getByRole("button", { name: /^Now/ }).click();
+  await expect.poll(() => scroller.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThanOrEqual(1);
+});
