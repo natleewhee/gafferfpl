@@ -1,13 +1,21 @@
 "use client";
 
 import { recapCaptainLine, recapVsHeadline, type RecapVsField, type RecapVsLine } from "@/lib/recapVsField";
+import FormSparkline from "./FormSparkline";
 
 /* The recap's "Vs the Top 1k": the final gap, the captain call, and the players who gained or cost the
  * most ground, in points. The finished-gameweek twin of the Live tab's Vs the field card. */
 
 const signed = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`;
 
-export default function RecapVsFieldSection({ v }: { v: RecapVsField }) {
+export default function RecapVsFieldSection({
+  v,
+  form = [],
+}: {
+  v: RecapVsField;
+  /** the manager's points over the weeks up to this recap's, for the sparkline beside the headline */
+  form?: { gameweek: number; points: number }[];
+}) {
   const head = recapVsHeadline(v);
   const captain = recapCaptainLine(v);
   const line = (l: RecapVsLine, tone: "gain" | "loss", testId: string) => (
@@ -25,14 +33,20 @@ export default function RecapVsFieldSection({ v }: { v: RecapVsField }) {
       <h3 id="recap-vs-h" className="eyebrow">
         Vs the {v.label}
       </h3>
-      <p className="flex items-baseline gap-2" data-testid="recap-vs-delta">
-        <span
-          className={`font-display text-3xl font-bold leading-none tabular-nums ${head.sign > 0 ? "text-[var(--up)]" : head.sign < 0 ? "text-[var(--down)]" : "text-ink"}`}
-        >
-          {head.value}
-        </span>
-        <span className="text-ink-soft">{head.text}</span>
-      </p>
+      <div className="flex items-end gap-3">
+        {/* scoreboard figure (Data desk step 2): mono, with the manager's form up to this week beside it */}
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2" data-testid="recap-vs-delta">
+          <span
+            className={`font-mono text-3xl font-bold leading-none tracking-tight tabular-nums ${head.sign > 0 ? "text-[var(--up)]" : head.sign < 0 ? "text-[var(--down)]" : "text-ink"}`}
+          >
+            {head.value}
+          </span>
+          <span className="text-ink-soft">{head.text}</span>
+        </p>
+        {form.length >= 2 && (
+          <FormSparkline series={form} caption={`GW${form[0].gameweek}–${form[form.length - 1].gameweek}`} />
+        )}
+      </div>
       <p className="font-mono font-semibold text-ink-soft" data-testid="recap-vs-line">
         You {v.me}
         {v.hit > 0 && <span className="font-normal text-ink-faint"> (after a {v.hit}-pt hit)</span>} · {v.label} {v.average.toFixed(1)}

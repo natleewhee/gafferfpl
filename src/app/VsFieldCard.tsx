@@ -11,6 +11,7 @@ import {
   type PlayerImportance,
 } from "@/lib/importance";
 import type { LivePayload, TrackerView } from "@/lib/liveBlend";
+import FormSparkline from "./FormSparkline";
 import ImpactFeed from "./ImpactFeed";
 import type { VsFieldGroup } from "./useVsFieldGroup";
 import {
@@ -37,12 +38,15 @@ export default function VsFieldCard({
   view,
   now,
   vs,
+  form = [],
 }: {
   payload: LivePayload;
   prev: LivePayload | null;
   view: TrackerView;
   now: number;
   vs: VsFieldGroup;
+  /** the manager's last finished gameweeks' points, for the sparkline beside the headline */
+  form?: { gameweek: number; points: number }[];
 }) {
   const { league, groups, chosen, group, remember } = vs;
 
@@ -174,14 +178,18 @@ export default function VsFieldCard({
       )}
 
       {delta && (
-        <p className="flex items-baseline gap-2" data-testid="vs-delta">
-          <span
-            className={`font-display text-3xl font-bold leading-none tabular-nums ${delta.sign > 0 ? "text-[var(--up)]" : delta.sign < 0 ? "text-[var(--down)]" : "text-ink"}`}
-          >
-            {delta.value}
-          </span>
-          <span className="text-xs text-ink-soft">{delta.text}</span>
-        </p>
+        <div className="flex items-end gap-3">
+          {/* scoreboard figure (Data desk step 2): mono, with the manager's recent form beside it */}
+          <p className="flex min-w-0 flex-wrap items-baseline gap-x-2" data-testid="vs-delta">
+            <span
+              className={`font-mono text-3xl font-bold leading-none tracking-tight tabular-nums ${delta.sign > 0 ? "text-[var(--up)]" : delta.sign < 0 ? "text-[var(--down)]" : "text-ink"}`}
+            >
+              {delta.value}
+            </span>
+            <span className="text-xs text-ink-soft">{delta.text}</span>
+          </p>
+          <FormSparkline series={form} caption={`your last ${form.length} GW`} />
+        </div>
       )}
       <p className="font-mono text-xs font-semibold text-ink-soft" data-testid="vs-line">
         {vsLine(me, averages)}

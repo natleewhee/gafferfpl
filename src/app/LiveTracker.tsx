@@ -51,7 +51,10 @@ export default function LiveTracker({
   teamId,
   onActive,
   onWeek,
+  form = [],
 }: {
+  /** the manager's last finished gameweeks' points, for the Vs the field sparkline */
+  form?: { gameweek: number; points: number }[];
   // Told whenever matches go live or stop, so other cards can make way.
   onActive?: (active: boolean) => void;
   // Told the live gameweek's state after each poll, so the Team tab can open on the right half.
@@ -203,6 +206,7 @@ export default function LiveTracker({
       now={now}
       online={online}
       teamId={teamId}
+      form={form}
     />
   );
 }
@@ -252,6 +256,7 @@ function TrackerPanel({
   now,
   online,
   teamId,
+  form,
 }: {
   view: TrackerView;
   payload: LivePayload;
@@ -262,6 +267,7 @@ function TrackerPanel({
   now: number;
   online: boolean;
   teamId?: string | null;
+  form: { gameweek: number; points: number }[];
 }) {
   const fresh = staleness({
     lastOkMs: lastOk ? Date.parse(lastOk) : null,
@@ -372,7 +378,7 @@ function TrackerPanel({
       )}
 
       {/* the live answer people look for first sits right under the score, above the method note */}
-      <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} />
+      <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} form={form} />
 
       <details className="text-xs text-ink-faint">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-ink-soft hover:text-ink">
