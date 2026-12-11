@@ -124,7 +124,7 @@ export default function TeamTab({
           className="flex flex-1 flex-col items-start justify-center text-left"
         >
           <span className="block text-sm font-bold">Now</span>
-          <span className="block text-xs opacity-80">Live points</span>
+          <span className="block text-xs opacity-80">Live · season</span>
         </button>
         <button
           type="button"

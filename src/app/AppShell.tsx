@@ -1053,19 +1053,20 @@ export default function AppShell({
       {/* keyed by team: its cache and fetch don't see a cookie-only team change ("Change team"
           keeps the teamId prop null), so a new team gets a fresh card, not the old team's recap */}
       <RecapCard key={teamId ?? "none"} teamId={isViewingSharedLink ? teamId : null} collapsed={liveActive} history={forecast.history} />
+      {/* Now is "how am I doing": the season and its history sit under the live week (Nat, 11 Dec) */}
+      {forecast.history && <SeasonStats history={forecast.history} captainWeeks={isGuest ? null : forecast.captainHistory} />}
+      {forecast.history && <History history={forecast.history} />}
     </>
   );
   const leaguesTab = <LeaguesPage teamId={isViewingSharedLink ? teamId : null} />;
 
   const squadTab = (
     <>
-      <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
+      {/* Next is "what to do": the model's XI first, then the checks behind it */}
       <Pitch forecast={forecast} transferTools={transferTools} liveSquad={liveSquad} />
+      <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
       <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
-
-      {forecast.history && <SeasonStats history={forecast.history} captainWeeks={isGuest ? null : forecast.captainHistory} />}
-      {forecast.history && <History history={forecast.history} />}
 
       {!isGuest && <ParCalibrationModule calibration={forecast.parCalibration} />}
 
