@@ -49,12 +49,12 @@ export function Module({
   );
 }
 
-export function Header({ subtitle, actions }: { subtitle: string; actions?: ReactNode }) {
+export function Header({ subtitle, actions }: { subtitle: ReactNode; actions?: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-[color-mix(in_srgb,var(--bg-0)_78%,transparent)] backdrop-blur-xl">
       <div className={`mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 ${actions ? "py-2" : "py-3"}`}>
-        <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]">
             <svg viewBox="0 0 64 64" fill="none" className="h-5 w-5" aria-hidden="true">
               <path d="M10 50V30c0-4 3-7 7-7h30c4 0 7 3 7 7v20M8 50h48" stroke="var(--accent)" strokeWidth="6" strokeLinecap="round" />
               <circle cx="32" cy="13" r="6.5" fill="var(--ink)" />

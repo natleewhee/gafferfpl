@@ -14,6 +14,7 @@ import { lineupFor, resolveSwaps } from "@/lib/squadView";
 import ReplaceSheet, { type TransferTools } from "./ReplaceSheet";
 import { markPitch3dUnavailable, usePitch3dFallback, usePitch3dUnavailable, useShownPitchView } from "@/lib/pitchView";
 import { ArmbandBadge, POSITION_DOT } from "./tokenParts";
+import Delta from "./Delta";
 
 function bandLabel(band: { floor: number; ceiling: number; bandProvisional: boolean } | null | undefined) {
   if (!band) return "";
@@ -412,8 +413,18 @@ export default function Pitch({
         <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           {isTargetGw ? (
             <p className="min-w-0 text-xs leading-snug text-ink-soft" data-testid="pitch-deltas">
-              <span className="chip">{fmtDelta(forecast.nextGw.deltaVsNoChange)} vs no change</span>{" "}
-              <span className="chip">{fmtDelta(forecast.nextGw.deltaVsBaselineXi)} vs baseline</span>
+              <span className="chip">
+                <Delta value={forecast.nextGw.deltaVsNoChange} arrow={false} className="font-semibold">
+                  {fmtDelta(forecast.nextGw.deltaVsNoChange)}
+                </Delta>{" "}
+                vs no change
+              </span>{" "}
+              <span className="chip">
+                <Delta value={forecast.nextGw.deltaVsBaselineXi} arrow={false} className="font-semibold">
+                  {fmtDelta(forecast.nextGw.deltaVsBaselineXi)}
+                </Delta>{" "}
+                vs baseline
+              </span>
               {sync.swaps.length === 0 && !lineup.repicked && (
                 <>
                   {" "}

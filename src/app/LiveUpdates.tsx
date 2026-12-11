@@ -77,7 +77,7 @@ export function LiveFeed({ feed, showEmpty }: { feed: FeedItem[]; showEmpty: boo
             </span>
             {f.delta !== 0 && (
               <span
-                className={`shrink-0 font-mono text-xs font-bold ${f.delta > 0 ? "text-[var(--accent)]" : "text-[var(--danger)]"}`}
+                className={`shrink-0 font-mono text-xs font-bold ${f.delta > 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}
               >
                 {f.delta > 0 ? "+" : "\u2212"}
                 {Math.abs(f.delta).toFixed(0)}

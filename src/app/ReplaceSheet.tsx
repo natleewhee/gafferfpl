@@ -170,7 +170,7 @@ export default function ReplaceSheet({
             <span className="font-semibold text-ink">{chosen.webName}</span>
             <div className="mt-1 text-xs text-ink-soft">
               {chosen.team} · £{chosen.price.toFixed(1)}m · £{left.toFixed(1)}m left ·{" "}
-              <span className={xp - outXp >= 0 ? "text-[var(--accent)]" : "text-[var(--danger)]"}>
+              <span className={xp - outXp >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}>
                 {fmt(xp - outXp)} xP over {horizon === 1 ? "this GW" : `${horizon} GWs`}
               </span>
             </div>
@@ -250,7 +250,7 @@ export default function ReplaceSheet({
                 <span className="shrink-0 text-right">
                   <span className="block font-mono text-sm font-bold text-ink">{o.xp.toFixed(1)}</span>
                   <span
-                    className={`block font-mono text-xs ${o.delta >= 0 ? "text-[var(--accent)]" : "text-[var(--danger)]"}`}
+                    className={`block font-mono text-xs ${o.delta >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}
                   >
                     {fmt(o.delta)}
                   </span>
