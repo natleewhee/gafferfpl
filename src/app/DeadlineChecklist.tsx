@@ -117,12 +117,15 @@ export default function DeadlineChecklist({
   liveSquad,
   pending,
   pool,
+  phonePlan = false,
 }: {
   forecast: Forecast;
   /** with these, the captain row follows the same armband as the pitch and shortlist */
   liveSquad?: { id: number; position: string }[] | null;
   pending?: PendingSwap[];
   pool?: Forecast["pool"];
+  /** a guest's plan saved on this phone: no rebuild ever uses it, so don't promise one */
+  phonePlan?: boolean;
 }) {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [showClear, setShowClear] = useState(false);
@@ -220,9 +223,9 @@ export default function DeadlineChecklist({
     ? "No captain picked yet."
     : `${captainName}${viceName ? `, vice ${viceName}` : ""}${
         capMoved
-          ? " — the app moved the armband for your transfers; the model re-picks at the next rebuild"
+          ? ` — the app moved the armband for your transfers${phonePlan ? "" : "; the model re-picks at the next rebuild"}`
           : viceMoved
-            ? " — vice adjusted for your transfers; the model re-picks at the next rebuild"
+            ? ` — vice adjusted for your transfers${phonePlan ? "" : "; the model re-picks at the next rebuild"}`
             : edge
               ? ` — ${edge.label} (+${edge.points.toFixed(1)})`
               : ""

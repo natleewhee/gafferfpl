@@ -56,6 +56,7 @@ import CaptainShortlist from "./CaptainShortlist";
 import FixtureTicker from "./FixtureTicker";
 import SeasonStats from "./SeasonStats";
 import TeamFixtures from "./TeamFixtures";
+import { phoneStore, readPhoneTransfers, serverStore } from "@/lib/transferStore";
 import { liveTransfers, type PendingTransfer } from "@/lib/transfers";
 import type { TransferTools } from "./ReplaceSheet";
 import { readShownPitchView, setPitchAmbient, setPitchView, usePitch3dFallback, usePitch3dUnavailable, usePitchAmbient, useShownPitchView, usePrefersReducedMotion } from "@/lib/pitchView";
@@ -618,8 +619,8 @@ function TeamIdGate({
               gameweek, picks your captain and tests transfers against your own squad.
             </p>
             <p className="text-xs text-ink-soft">
-              Anyone can look up their own team. Saving transfers is only available for this
-              app&apos;s own team.
+              Anyone can look up their own team and plan transfers. Your plan stays on your
+              phone and is never sent anywhere.
             </p>
             <div className="w-full rounded-lg border border-line px-3 py-2 text-left text-xs text-ink-soft" data-testid="find-team-id">
               <p className="font-medium text-ink">Finding your team ID</p>
@@ -788,6 +789,17 @@ export default function AppShell({
   // app's own committed overrides) -- hidden rather than shown wrong for a
   // guest lookup. Chip status is per team and rides in the forecast itself.
   const overrides = isGuest ? null : initialOverrides;
+  // A guest's own plan: transfers saved on this phone only (localStorage), keyed by team and the
+  // forecast's week. Read after mount (the server render has no storage) and again on a team switch.
+  const [phonePlan, setPhonePlan] = useState<{ key: string; transfers: PendingTransfer[] }>({ key: "", transfers: [] });
+  const phonePlanKey = isGuest && teamId && forecast ? `${teamId}:${forecast.targetGameweek}:${forecast.deadlineTime ?? ""}` : "";
+  useEffect(() => {
+    if (!phonePlanKey || !teamId || !forecast) return;
+    const week = { gameweek: forecast.targetGameweek, deadline: forecast.deadlineTime ?? null };
+    const t = setTimeout(() => setPhonePlan({ key: phonePlanKey, transfers: readPhoneTransfers(teamId, week) }));
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key carries team, week and cutoff
+  }, [phonePlanKey]);
 
   // Only the newest lookup may touch state: switching team or resetting mid-load must
   // not be undone by a request the person has already walked away from.
@@ -1023,11 +1035,26 @@ export default function AppShell({
   const committedPending: PendingTransfer[] =
     overrides && overrides.basedOnGw === forecast.basedOnGameweek ? liveTransfers(overrides.transfers, forecast.overridesCutoff) : [];
   // one filter for both: an undo hands back the whole file, which can still hold void ones
-  const pendingTransfers = liveTransfers(pendingEdited ?? committedPending, forecast.overridesCutoff);
+  const pendingTransfers = isGuest
+    ? phonePlan.key === phonePlanKey
+      ? phonePlan.transfers
+      : []
+    : liveTransfers(pendingEdited ?? committedPending, forecast.overridesCutoff);
   const squadIds = new Set(forecast.squad.players.map((p) => p.id)); // the fifteen this forecast was built for
-  // Only the app's own team can save transfers (the route enforces it too).
-  const transferTools: TransferTools | undefined = isGuest
-    ? undefined
+  // The app's own team saves to the server (the route enforces it); any other team saves a plan
+  // on this phone only (Nat, 11 Dec).
+  const transferTools: TransferTools = isGuest
+    ? {
+        basedOnGw: forecast.basedOnGameweek,
+        cutoff: forecast.overridesCutoff ?? null,
+        bank: forecast.squad.bank,
+        pool: forecast.pool ?? [],
+        poolReady: true,
+        allPlayers: bootstrap.players,
+        pending: pendingTransfers,
+        onPendingChange: (next) => setPhonePlan({ key: phonePlanKey, transfers: next }),
+        store: phoneStore(teamId, { gameweek: forecast.targetGameweek, deadline: forecast.deadlineTime ?? null }),
+      }
     : {
         basedOnGw: forecast.basedOnGameweek,
         cutoff: forecast.overridesCutoff ?? null,
@@ -1038,6 +1065,7 @@ export default function AppShell({
         allPlayers: bootstrap.players,
         pending: pendingTransfers,
         onPendingChange: setPendingEdited,
+        store: serverStore(forecast.basedOnGameweek, forecast.overridesCutoff ?? null),
       };
 
   const liveTab = (
@@ -1062,14 +1090,14 @@ export default function AppShell({
     <>
       {/* Next is "what to do": the model's XI first, then the checks behind it */}
       <Pitch forecast={forecast} transferTools={transferTools} liveSquad={liveSquad} />
-      <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
+      <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} phonePlan={isGuest} />
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
       <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
 
       {!isGuest && <ParCalibrationModule calibration={forecast.parCalibration} />}
 
       {/* Rarely needed, so it sits at the bottom. Own team only. */}
-      {transferTools && (
+      {!isGuest && (
         <div className="panel rise p-3">
           <RebuildButton builtAt={forecast.generatedAt} />
         </div>
@@ -1109,26 +1137,19 @@ export default function AppShell({
         <TeamFixtures pool={forecast.pool} firstGameweek={forecast.targetGameweek} />
       )}
 
-      {isGuest ? (
-        <Panel>
-          <p className="text-xs text-ink-soft">
-            Saving a transfer is only available for this app&apos;s own team.
-          </p>
-        </Panel>
-      ) : (
+      {
         // collapsed, the panel is just the 44 px row: the padding lives in the body, which is hidden until opened
         <Panel className="!py-0">
           <TransferForm
             squad={forecast.squad.players}
             allPlayers={bootstrap.players}
-            basedOnGw={forecast.basedOnGameweek}
-            cutoff={forecast.overridesCutoff ?? null}
             bank={forecast.squad.bank}
             pending={pendingTransfers}
-            onPendingChange={setPendingEdited}
+            onPendingChange={transferTools.onPendingChange}
+            store={transferTools.store}
           />
         </Panel>
-      )}
+      }
     </>
   );
 

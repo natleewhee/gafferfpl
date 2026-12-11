@@ -12,7 +12,8 @@ import {
   type Held,
   type Known,
 } from "@/lib/replaceOptions";
-import { REBUILD_TEXT, removeTransfer, saveTransfer, type Rebuild } from "@/lib/transfersClient";
+import { REBUILD_TEXT, type Rebuild } from "@/lib/transfersClient";
+import { PHONE_TEXT, type TransferStore } from "@/lib/transferStore";
 import { availabilityFlag } from "@/lib/availability";
 import BottomSheet from "./BottomSheet";
 import { FormBars } from "./Shirt";
@@ -29,6 +30,8 @@ export type TransferTools = {
   allPlayers: Player[];
   pending: PendingTransfer[];
   onPendingChange: (next: PendingTransfer[]) => void;
+  /** Where a save goes: the server (the app's own team) or this phone (a guest). */
+  store: TransferStore;
 };
 
 const HORIZONS: { value: Horizon; label: string }[] = [
@@ -83,7 +86,7 @@ export default function ReplaceSheet({
     setStatus("saving");
     setMessage("");
     try {
-      const r = await saveTransfer(out.id, chosen.id, tools.basedOnGw, "", tools.cutoff);
+      const r = await tools.store.save(out.id, chosen.id);
       tools.onPendingChange(r.transfers);
       setRebuild(r.rebuild);
       setHint(r.rebuildHint);
@@ -99,7 +102,7 @@ export default function ReplaceSheet({
     setStatus("saving");
     setMessage("");
     try {
-      const r = await removeTransfer(t.out, t.in);
+      const r = await tools.store.remove(t.out, t.in);
       tools.onPendingChange(r.transfers);
       setRebuild(r.rebuild);
       setHint(r.rebuildHint);
@@ -127,7 +130,11 @@ export default function ReplaceSheet({
         {header}
         <div role="status" className="mt-4 space-y-1 text-sm">
           <p className="font-medium text-[var(--accent)]">{message}</p>
-          {REBUILD_TEXT[rebuild] && <p className="text-xs text-ink-soft">{REBUILD_TEXT[rebuild]}</p>}
+          {tools.store.kind === "phone" ? (
+            <p className="text-xs text-ink-soft">{PHONE_TEXT}</p>
+          ) : (
+            REBUILD_TEXT[rebuild] && <p className="text-xs text-ink-soft">{REBUILD_TEXT[rebuild]}</p>
+          )}
           {rebuild === "scheduled" && hint && <p className="text-xs text-[var(--warn)]">{hint}</p>}
         </div>
       </BottomSheet>
@@ -140,8 +147,8 @@ export default function ReplaceSheet({
         {header}
         <div className="mt-4 space-y-3">
           <p className="text-sm text-ink">
-            Already swapping out for <span className="font-semibold">{nameOf(alreadySwapped.in)}</span>. It applies at the
-            next rebuild.
+            Already swapping out for <span className="font-semibold">{nameOf(alreadySwapped.in)}</span>.{" "}
+            {tools.store.kind === "phone" ? "It's saved on this phone." : "It applies at the next rebuild."}
           </p>
           <button
             type="button"

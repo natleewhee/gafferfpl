@@ -4,24 +4,25 @@ import { useRef, useState } from "react";
 import { Dropdown } from "./Dropdown";
 import type { ForecastPlayer, Player } from "@/lib/snapshots";
 import type { PendingTransfer } from "@/lib/transfers";
-import { REBUILD_TEXT, removeTransfer, saveTransfer, type Rebuild } from "@/lib/transfersClient";
+import { REBUILD_TEXT, type Rebuild } from "@/lib/transfersClient";
+import { PHONE_TEXT, type TransferStore } from "@/lib/transferStore";
 
 type Props = {
   squad: ForecastPlayer[];
   allPlayers: Player[];
-  basedOnGw: number;
-  cutoff?: string | null; // the forecast's overridesCutoff
   bank: number; // £m in the bank
   // The saved-but-unapplied transfers live in the page above, so the pitch's
   // replace sheet, the deadline banner and this form always agree.
   pending: PendingTransfer[];
   onPendingChange: (next: PendingTransfer[]) => void;
+  /** Where a save goes: the server (the app's own team) or this phone (a guest). */
+  store: TransferStore;
 };
 
 const fieldClass =
   "mt-1 w-full rounded-lg border border-line bg-[var(--bg-2)] px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent)_30%,transparent)]";
 
-export default function TransferForm({ squad, allPlayers, basedOnGw, cutoff = null, bank, pending, onPendingChange }: Props) {
+export default function TransferForm({ squad, allPlayers, bank, pending, onPendingChange, store }: Props) {
   const [outId, setOutId] = useState<number | "">("");
   const [inQuery, setInQuery] = useState("");
   const [inId, setInId] = useState<number | "">("");
@@ -59,7 +60,7 @@ export default function TransferForm({ squad, allPlayers, basedOnGw, cutoff = nu
     setErrorMsg("");
     const summary = `${nameOf(outId)} \u2192 ${nameOf(inId)}`;
     try {
-      const r = await saveTransfer(outId, inId, basedOnGw, note, cutoff);
+      const r = await store.save(outId, inId, note);
       onPendingChange(r.transfers);
       setConfirmation({
         text: r.duplicate ? `Already saved: ${summary}` : `Saved: ${summary}`,
@@ -86,7 +87,7 @@ export default function TransferForm({ squad, allPlayers, basedOnGw, cutoff = nu
     setErrorMsg("");
     setStatus("idle");
     try {
-      const r = await removeTransfer(t.out, t.in);
+      const r = await store.remove(t.out, t.in);
       onPendingChange(r.transfers);
       setConfirmation({
         text: `Removed: ${nameOf(t.out)} \u2192 ${nameOf(t.in)}`,
@@ -118,7 +119,10 @@ export default function TransferForm({ squad, allPlayers, basedOnGw, cutoff = nu
       </h2>
       <div id="transfer-form-body" hidden={!open} className="pb-4">
       <p className="mt-1 text-xs text-ink-soft">
-        Saved transfers apply when the forecast next rebuilds. Bank{" "}
+        {store.kind === "phone"
+          ? "Your plan stays on this phone and clears at the deadline."
+          : "Saved transfers apply when the forecast next rebuilds."}{" "}
+        Bank{" "}
         <span className="font-semibold text-ink tabular-nums">£{bank.toFixed(1)}m</span> · sell prices
         assume each player was bought at today&apos;s price.
       </p>
@@ -231,8 +235,10 @@ export default function TransferForm({ squad, allPlayers, basedOnGw, cutoff = nu
       {confirmation && status !== "error" && (
         <div role="status" className="mt-2 text-xs">
           <p className="font-medium text-[var(--accent)]">{confirmation.text}</p>
-          {REBUILD_TEXT[confirmation.rebuild] && (
-            <p className="mt-0.5 text-ink-soft">{REBUILD_TEXT[confirmation.rebuild]}</p>
+          {store.kind === "phone" ? (
+            <p className="mt-0.5 text-ink-soft">{PHONE_TEXT}</p>
+          ) : (
+            REBUILD_TEXT[confirmation.rebuild] && <p className="mt-0.5 text-ink-soft">{REBUILD_TEXT[confirmation.rebuild]}</p>
           )}
         </div>
       )}
