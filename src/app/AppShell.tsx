@@ -59,6 +59,7 @@ import TeamFixtures from "./TeamFixtures";
 import { liveTransfers, type PendingTransfer } from "@/lib/transfers";
 import type { TransferTools } from "./ReplaceSheet";
 import { readShownPitchView, setPitchAmbient, setPitchView, usePitch3dFallback, usePitch3dUnavailable, usePitchAmbient, useShownPitchView, usePrefersReducedMotion } from "@/lib/pitchView";
+import HeaderTicker from "./HeaderTicker";
 
 const MENU_ITEMS = "[role=menuitem],[role=menuitemcheckbox]";
 
@@ -1131,9 +1132,15 @@ export default function AppShell({
       <Header
         actions={<TeamMenu teamId={teamId} teamName={forecast.teamName} onChangeTeam={() => { setError(null); setTeamEditing(true); setTeamFocusTick((t) => t + 1); }} onAbout={openAbout} onReport={() => copyProblemReport(reportContext())} />}
         subtitle={
-          isGuest
-            ? `GW${forecast.targetGameweek} · ${forecast.teamName ?? `team ${teamId}`}`
-            : `GW${forecast.targetGameweek} · from your GW${forecast.squadFromGameweek ?? forecast.basedOnGameweek} squad`
+          <HeaderTicker
+            gameweek={forecast.targetGameweek}
+            history={forecast.history}
+            fallback={
+              isGuest
+                ? `GW${forecast.targetGameweek} · ${forecast.teamName ?? `team ${teamId}`}`
+                : `GW${forecast.targetGameweek} · from your GW${forecast.squadFromGameweek ?? forecast.basedOnGameweek} squad`
+            }
+          />
         }
       />
       <Shell>

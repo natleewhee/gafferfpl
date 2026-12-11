@@ -10,6 +10,7 @@ import LiveSquadPitch from "./LiveSquadPitch";
 import type { LeagueEntryRow, LeaguesResponse } from "./api/league/route";
 import type { LeagueSquadResponse } from "./api/league/squad/route";
 import { LeaguesFetchError, leaguesErrorCopy, leaguesReplyCopy } from "@/lib/leaguesError";
+import Delta from "./Delta";
 
 const POLL_MS = 60_000;
 const STORAGE_KEY = "fplforecast:selectedLeagueId";
@@ -132,12 +133,9 @@ function LeagueTable({
                     <td className="truncate px-1.5 py-2 sm:px-3">
                       <span className="font-mono tabular-nums">{e.rank}</span>
                       {moved !== 0 && (
-                        <span
-                          className={`ml-0.5 font-mono text-xs ${moved > 0 ? "text-[var(--accent)]" : "text-[var(--danger)]"}`}
-                        >
-                          {moved > 0 ? "▲" : "▼"}
+                        <Delta value={moved} tight className="ml-0.5 font-mono text-xs">
                           {Math.abs(moved)}
-                        </span>
+                        </Delta>
                       )}
                     </td>
                     <td className="min-w-0 px-1.5 py-0 sm:px-3">

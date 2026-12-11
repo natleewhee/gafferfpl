@@ -49,7 +49,7 @@ export function Module({
   );
 }
 
-export function Header({ subtitle, actions }: { subtitle: string; actions?: ReactNode }) {
+export function Header({ subtitle, actions }: { subtitle: ReactNode; actions?: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-[color-mix(in_srgb,var(--bg-0)_78%,transparent)] backdrop-blur-xl">
       <div className={`mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 ${actions ? "py-2" : "py-3"}`}>

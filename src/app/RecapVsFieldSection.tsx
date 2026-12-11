@@ -12,7 +12,7 @@ export default function RecapVsFieldSection({ v }: { v: RecapVsField }) {
   const captain = recapCaptainLine(v);
   const line = (l: RecapVsLine, tone: "gain" | "loss", testId: string) => (
     <li key={l.name} className="flex min-h-6 items-baseline gap-1.5" data-testid={testId}>
-      <span className={`w-11 shrink-0 font-mono font-semibold ${tone === "gain" ? "text-[var(--accent)]" : "text-[var(--warn)]"}`}>
+      <span className={`w-11 shrink-0 font-mono font-semibold ${tone === "gain" ? "text-[var(--up)]" : "text-[var(--down)]"}`}>
         {signed(l.effect)}
       </span>
       <span className="min-w-0 truncate text-ink">{l.name}</span>
@@ -27,7 +27,7 @@ export default function RecapVsFieldSection({ v }: { v: RecapVsField }) {
       </h3>
       <p className="flex items-baseline gap-2" data-testid="recap-vs-delta">
         <span
-          className={`font-display text-3xl font-bold leading-none tabular-nums ${head.sign > 0 ? "text-[var(--accent)]" : head.sign < 0 ? "text-[var(--warn)]" : "text-ink"}`}
+          className={`font-display text-3xl font-bold leading-none tabular-nums ${head.sign > 0 ? "text-[var(--up)]" : head.sign < 0 ? "text-[var(--down)]" : "text-ink"}`}
         >
           {head.value}
         </span>

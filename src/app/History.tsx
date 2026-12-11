@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { SeasonHistory } from "@/lib/snapshots";
 import { compactRank, rankSummary, rankY as rankYOf } from "@/lib/rankChart";
+import Delta from "./Delta";
 
 // Combo chart geometry: one column per gameweek, points as bars, overall
 // rank as an overlaid line sharing the same horizontal scroll so the two
@@ -64,9 +65,9 @@ export default function History({ history }: { history: SeasonHistory }) {
             <span className="stat text-ink">{compactRank(summary.current)}</span> overall
           </span>
           {summary.recent && (
-            <span data-testid="rank-recent" className={summary.recent.gained > 0 ? "text-[var(--accent)]" : "text-[var(--danger)]"}>
-              {summary.recent.gained > 0 ? "\u25b2" : "\u25bc"} {compactRank(Math.abs(summary.recent.gained))} in {summary.recent.weeks} GWs
-            </span>
+            <Delta value={summary.recent.gained} testId="rank-recent">
+              {compactRank(Math.abs(summary.recent.gained))} in {summary.recent.weeks} GWs
+            </Delta>
           )}
           {summary.best && (
             <span data-testid="rank-best">
