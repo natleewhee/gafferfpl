@@ -44,7 +44,7 @@ export default function RecapVsFieldSection({
           <span className="text-ink-soft">{head.text}</span>
         </p>
         {form.length >= 2 && (
-          <FormSparkline series={form} caption={`GW${form[0].gameweek}–${form[form.length - 1].gameweek}`} />
+          <FormSparkline series={form} caption={`your GW${form[0].gameweek}–${form[form.length - 1].gameweek}`} />
         )}
       </div>
       <p className="font-mono font-semibold text-ink-soft" data-testid="recap-vs-line">
