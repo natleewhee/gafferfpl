@@ -1048,7 +1048,7 @@ export default function AppShell({
         teamId={isViewingSharedLink ? teamId : null}
         onActive={setLiveActive}
         onWeek={setLiveWeek}
-        form={recentPoints(forecast.history)}
+        form={recentPoints(forecast.history, 40)}
       />
       {/* keyed by team: its cache and fetch don't see a cookie-only team change ("Change team"
           keeps the teamId prop null), so a new team gets a fresh card, not the old team's recap */}

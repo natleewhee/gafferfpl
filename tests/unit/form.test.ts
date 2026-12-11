@@ -20,3 +20,11 @@ test("no history, no line", () => {
   assert.deepEqual(recentPoints(null), []);
   assert.deepEqual(recentPoints({ gameweeks: [], seasons: [] }), []);
 });
+
+test("the live card's line stops before the week being played, even when history already lists it", async () => {
+  const { beforeWeek } = await import("@/lib/form");
+  const history = { gameweeks: [8, 9, 10, 11, 12, 13, 14, 15].map((g) => gw(g, g === 15 ? 23 : 60)), seasons: [] };
+  const all = recentPoints(history, 40);
+  assert.deepEqual(beforeWeek(all, 15).map((r) => r.gameweek), [8, 9, 10, 11, 12, 13, 14]);
+  assert.equal(beforeWeek(all, 15).some((r) => r.points === 23), false);
+});

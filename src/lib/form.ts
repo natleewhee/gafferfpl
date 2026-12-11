@@ -14,3 +14,10 @@ export function recentPoints(
   );
   return rows.slice(-n).map((g) => ({ gameweek: g.gameweek, points: g.points }));
 }
+
+/** The last `n` of `series` from before `liveGw`: the live card never ends its line on the week being
+ * played, whose points are partial (FPL lists the current week in a manager's history once its
+ * deadline passes). Pure. */
+export function beforeWeek<T extends { gameweek: number }>(series: T[], liveGw: number, n = 7): T[] {
+  return series.filter((s) => s.gameweek < liveGw).slice(-n);
+}

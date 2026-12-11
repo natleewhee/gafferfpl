@@ -19,6 +19,7 @@ import { NextUpLines } from "./LiveUpdates";
 import RollingNumber from "./RollingNumber";
 import VsFieldCard from "./VsFieldCard";
 import { useVsFieldGroup } from "./useVsFieldGroup";
+import { beforeWeek } from "@/lib/form";
 
 /* The in-gameweek surface (KTD7): while matches are live it leads the page with
  * a projected final total, the par band and arrow, and a per-player breakdown,
@@ -53,7 +54,7 @@ export default function LiveTracker({
   onWeek,
   form = [],
 }: {
-  /** the manager's last finished gameweeks' points, for the Vs the field sparkline */
+  /** the manager's gameweek points from their history; the card keeps the last 7 before the live week */
   form?: { gameweek: number; points: number }[];
   // Told whenever matches go live or stop, so other cards can make way.
   onActive?: (active: boolean) => void;
@@ -378,7 +379,7 @@ function TrackerPanel({
       )}
 
       {/* the live answer people look for first sits right under the score, above the method note */}
-      <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} form={form} />
+      <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} form={beforeWeek(form, payload.gameweek)} />
 
       <details className="text-xs text-ink-faint">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-ink-soft hover:text-ink">
