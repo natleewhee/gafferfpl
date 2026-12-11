@@ -39,13 +39,16 @@ const noSideScroll = (page: Page) => page.evaluate(() => document.documentElemen
 for (const width of [360, 390]) {
   test(`season card, player stats and team fixtures fit ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/?tab=squad");
-
+    // the season card sits in Now (results); the ticker in Next (decisions)
+    await page.goto("/?tab=live");
     const season = page.getByTestId("season-stats");
     await expect(season).toBeVisible();
     await expect(season.getByTestId("season-average")).toContainText("pts");
     await expect(season.getByTestId("season-bench")).toContainText("pts");
     await expect(season.getByTestId("season-transfers")).toBeVisible();
+    expect(await noSideScroll(page)).toBeLessThanOrEqual(0);
+
+    await page.goto("/?tab=squad");
 
     const ticker = page.getByTestId("fixture-ticker");
     await ticker.locator("summary").click();
@@ -80,7 +83,7 @@ test("a guest sees the season card and the stats, but never the owner's armband 
   await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
   await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...fc, teamName: "Guest FC" }) }));
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?team=999111&tab=squad");
+  await page.goto("/?team=999111&tab=live");
   const season = page.getByTestId("season-stats");
   await expect(season).toBeVisible();
   await expect(season.getByTestId("season-captain")).toHaveCount(0);
