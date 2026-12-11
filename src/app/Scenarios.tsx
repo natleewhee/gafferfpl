@@ -355,7 +355,13 @@ function TransferScenarioCard({
         <span className="chip chip-accent">
           {rank === 0 ? "Top pick" : `#${rank + 1}`}
         </span>
-        <span className="stat text-lg leading-none">{scenario.netPoints.toFixed(1)}</span>
+        {/* the figure was shown bare ("63.0"); labelled like the model card's PROJ PTS */}
+        <span className="text-right" data-testid="scenario-points">
+          <span className="stat block text-lg leading-none">{scenario.netPoints.toFixed(1)}</span>
+          <span className="eyebrow mt-0.5 block">
+            proj pts{scenario.horizonGws > 1 ? ` · ${scenario.horizonGws} GW` : ""}
+          </span>
+        </span>
       </div>
       <p className="text-sm font-semibold text-ink">{label}</p>
       {vsRoll != null && (
