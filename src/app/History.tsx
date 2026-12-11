@@ -36,10 +36,34 @@ export default function History({ history }: { history: SeasonHistory }) {
   const xCenter = (i: number) => i * COL_STEP + COL_W / 2;
   const rankY = (r: number) => rankYOf(r, rMin, rMax, LINE_TOP, LINE_BOTTOM);
 
-  // before paint, so the chart never shows GW1 for a frame and then jumps
+  // before paint, so the chart never shows GW1 for a frame and then jumps. The card can mount
+  // inside the Team tab's hidden half (0 px wide, so nothing to scroll): it scrolls to the end
+  // again the first time it gets a width, unless the viewer has scrolled it themselves.
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollLeft = el.scrollWidth;
+    if (!el) return;
+    el.scrollLeft = el.scrollWidth;
+    if (typeof ResizeObserver === "undefined") return;
+    // Some browsers (iOS Safari among them) reset a hidden scroller to 0, so remember where the
+    // viewer left it: shown again, it goes back there, or to the latest week if they never scrolled
+    // away from it.
+    let saved: number | null = null; // null = at the latest week
+    const onScroll = () => {
+      if (el.clientWidth === 0) return;
+      saved = el.scrollLeft < el.scrollWidth - el.clientWidth - 1 ? el.scrollLeft : null;
+    };
+    let wasHidden = el.clientWidth === 0;
+    const ro = new ResizeObserver(() => {
+      const hidden = el.clientWidth === 0;
+      if (wasHidden && !hidden) el.scrollLeft = saved ?? el.scrollWidth;
+      wasHidden = hidden;
+    });
+    ro.observe(el);
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", onScroll);
+    };
   }, [gws.length]);
 
   const rankPoints = gws
