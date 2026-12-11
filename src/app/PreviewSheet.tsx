@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { PoolPlayer } from "@/lib/snapshots";
-import { removeTransfer } from "@/lib/transfersClient";
+import type { TransferStore } from "@/lib/transferStore";
 import type { PendingTransfer } from "@/lib/transfers";
 import BottomSheet from "./BottomSheet";
 import { Market, RecentForm } from "./PlayerStats";
@@ -17,6 +17,7 @@ export default function PreviewSheet({
   gameweek,
   onUndone,
   onClose,
+  store,
   applied = false,
   peek = false,
   recentGameweeks,
@@ -28,6 +29,8 @@ export default function PreviewSheet({
   gameweek: number;
   onUndone: (next: PendingTransfer[]) => void;
   onClose: () => void;
+  /** Where the saved transfer lives (server or this phone); absent for a transfer made in FPL. */
+  store?: TransferStore;
   /** A transfer already made in FPL (read from the live squad), not a saved one: nothing to undo. */
   applied?: boolean;
   /** Open as a short card first (used with the 3D pitch). */
@@ -41,7 +44,8 @@ export default function PreviewSheet({
     setBusy(true);
     setError(null);
     try {
-      const r = await removeTransfer(outId, incoming.id);
+      if (!store) throw new Error("Nothing to undo here.");
+      const r = await store.remove(outId, incoming.id);
       onUndone(r.transfers);
       onClose();
     } catch (err) {
@@ -57,7 +61,9 @@ export default function PreviewSheet({
       <p className="mt-1 text-xs text-ink-soft">
         {applied
           ? `Replaces ${replaces}, a transfer already made in FPL after the last model build. The model re-picks the XI and captain at the next rebuild.`
-          : `Replaces ${replaces}. This is a preview: the model re-picks the XI and captain at the next rebuild.`}
+          : store?.kind === "phone"
+            ? `Replaces ${replaces}. A plan saved on this phone only: the XI and captain shown are re-picked here from the model's xP.`
+            : `Replaces ${replaces}. This is a preview: the model re-picks the XI and captain at the next rebuild.`}
       </p>
       <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-line pt-3 text-xs">
         <dt className="text-ink-faint">GW{gameweek} projection</dt>

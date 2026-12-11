@@ -123,9 +123,9 @@ function PlayerToken({
   const doubt = availabilityFlag(t.availability);
   const badges = riskBadges(t.availability, t.minutesRisk);
   if (t.preview) {
-    badges.push({ key: "swap", title: t.preview.applied ? `In your FPL squad now: replaces ${t.preview.replaces}` : `Saved transfer: replaces ${t.preview.replaces} (preview until the next rebuild)`, node: <span className="font-black text-[var(--accent-2)]">{"\u21C4"}</span> });
+    badges.push({ key: "swap", title: t.preview.applied ? `In your FPL squad now: replaces ${t.preview.replaces}` : `Saved transfer: replaces ${t.preview.replaces} (a preview)`, node: <span className="font-black text-[var(--accent-2)]">{"\u21C4"}</span> });
   } else if (t.swapTo) {
-    badges.push({ key: "swap", title: `Saved transfer: replaced by ${t.swapTo} at the next rebuild`, node: <span className="font-black text-[var(--accent-2)]">{"\u21C4"}</span> });
+    badges.push({ key: "swap", title: `Saved transfer: replaced by ${t.swapTo}`, node: <span className="font-black text-[var(--accent-2)]">{"\u21C4"}</span> });
   }
   if (t.arrived) {
     badges.push({ key: "in", title: `Saved transfer, in the forecast: in for ${t.arrived}`, node: <span className="font-black text-[var(--accent)]">IN</span> });
@@ -187,7 +187,7 @@ function tokLabel(t: Tok): { ariaLabel: string; title: string; badges: ReturnTyp
   if (t.preview || t.swapTo) {
     badges.push({
       key: "swap",
-      title: t.preview ? (t.preview.applied ? `In your FPL squad now: replaces ${t.preview.replaces}` : `Saved transfer: replaces ${t.preview.replaces}`) : `Saved transfer: replaced by ${t.swapTo} at the next rebuild`,
+      title: t.preview ? (t.preview.applied ? `In your FPL squad now: replaces ${t.preview.replaces}` : `Saved transfer: replaces ${t.preview.replaces}`) : `Saved transfer: replaced by ${t.swapTo}`,
       node: <span className="font-black text-[var(--accent-2)]">{"\u21C4"}</span>,
     });
   }
@@ -320,9 +320,15 @@ export default function Pitch({
     lineup.captainChanged && "captain adjusted (the model\u2019s captain was transferred out or is not starting; the highest-xP starter wears the armband)",
     !lineup.captainChanged && lineup.viceChanged && "vice-captain adjusted",
   ].filter(Boolean) as string[];
+  // a guest's plan lives on their phone: no rebuild ever uses it, so don't promise one
+  const onPhone = transferTools?.store.kind === "phone";
   const lineupNote = changedBits.length
-    ? `Adjusted for your transfers: ${changedBits.join("; ")}. This is the app\u2019s re-pick, not the model\u2019s; the model re-picks at the next rebuild.`
-    : "The model\u2019s XI still looks best with them; the model re-picks at the next rebuild.";
+    ? `Adjusted for your transfers: ${changedBits.join("; ")}. This is the app\u2019s re-pick from the model\u2019s xP${
+        onPhone ? "; your plan stays on this phone." : ", not the model\u2019s; the model re-picks at the next rebuild."
+      }`
+    : onPhone
+      ? "The model\u2019s XI still looks best with them. Your plan stays on this phone."
+      : "The model\u2019s XI still looks best with them; the model re-picks at the next rebuild.";
   const previewTok = [...xi, ...benched].find((t) => t.id === selectedId && t.preview);
 
   const to3d = (t: Tok): Pitch3DPlayer => ({
@@ -463,7 +469,11 @@ export default function Pitch({
             {previewing
               ? `${pendingCount} saved transfer${pendingCount === 1 ? "" : "s"} shown on the pitch.`
               : `${pendingCount} saved transfer${pendingCount === 1 ? "" : "s"} waiting.`}{" "}
-            {previewing ? lineupNote : "The model re-picks the XI and captain at the next rebuild."}
+            {previewing
+              ? lineupNote
+              : transferTools?.store.kind === "phone"
+                ? "Saved on this phone only."
+                : "The model re-picks the XI and captain at the next rebuild."}
           </div>
         )}
 
@@ -579,6 +589,7 @@ export default function Pitch({
           gameweek={active.gameweek}
           onUndone={transferTools?.onPendingChange ?? (() => {})}
           onClose={closeSheet}
+          store={transferTools?.store}
         />
       )}
       {selectedId != null && byId.get(selectedId) && (

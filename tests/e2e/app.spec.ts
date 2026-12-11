@@ -2474,7 +2474,7 @@ test.describe("Guest teams", () => {
     });
     await page.goto("/");
     await expect(page.getByText(/decision tool for managers/)).toBeVisible();
-    await expect(page.getByText(/Saving transfers is only available for this app/)).toBeVisible();
+    await expect(page.getByText(/Your plan stays on your phone and is never sent anywhere/)).toBeVisible();
     await expect(page.getByTestId("find-team-id")).toContainText("Points");
     const input = page.getByRole("textbox", { name: "FPL team ID" });
     await expect(input).not.toHaveAttribute("placeholder", /1168513/); // never suggests the owner's own team
@@ -2517,17 +2517,17 @@ test.describe("Guest teams", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 
-  test("a guest never gets the Log a transfer control on Scenarios", async ({ page }) => {
+  test("a guest gets the Log a transfer control on Scenarios, saving to this phone", async ({ page }) => {
     await page.route("**/api/forecast*", (route) =>
       route.fulfill({ contentType: "application/json", body: JSON.stringify(guestForecast()) }),
     );
     await enterTeam(page, "424242");
     await expect(page.getByTestId("team-bar")).toContainText("Guest FC");
     await openTab(page, "Scenarios");
-    await expect(page.getByText(/only available for this app.s own team/)).toBeAttached();
-    await expect(page.getByRole("button", { name: /Log a transfer/ })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Save transfer" })).toHaveCount(0);
-    // positive control: the same page for the owner does have the toggle (see the owner test above)
+    // since 11 Dec a guest plans transfers on their own phone (tests/e2e/guest-plan.spec.ts saves one)
+    await page.getByRole("button", { name: /^Log a transfer/ }).click();
+    await expect(page.getByText("Your plan stays on this phone and clears at the deadline.")).toBeVisible();
+    await expect(page.getByText(/only available for this app.s own team/)).toHaveCount(0);
     await expect(page.getByRole("button", { name: /^Pin players/ })).toBeAttached();
   });
 
