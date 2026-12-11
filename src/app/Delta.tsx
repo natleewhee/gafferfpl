@@ -41,6 +41,7 @@ export default function Delta({
           {tight ? "" : " "}
         </span>
       )}
+      {arrow && tone !== "flat" && <span className="sr-only">{tone === "up" ? "up " : "down "}</span>}
       {children}
     </span>
   );
