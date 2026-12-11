@@ -365,12 +365,12 @@ function TransferScenarioCard({
       </div>
       <p className="text-sm font-semibold text-ink">{label}</p>
       {vsRoll != null && (
-        <p className={`text-xs ${vsRoll >= 0 ? "text-[var(--accent)]" : "text-[var(--danger)]"}`}>
+        <p className={`text-xs ${vsRoll >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>
           {fmtNet(vsRoll)} vs rolling
         </p>
       )}
       {scenario.hitCost > 0 && (
-        <p className="text-xs text-[var(--danger)]">−{scenario.hitCost} hit taken</p>
+        <p className="text-xs text-[var(--down)]">−{scenario.hitCost} hit taken</p>
       )}
       {nTransfers > 0 && (
         <div className="border-t border-line pt-2">
@@ -430,7 +430,7 @@ function ChipCard({
             total over {scenario.horizonGws} GW{scenario.horizonGws > 1 ? "s" : ""}
           </div>
           {gain != null && (
-            <div className={`text-xs ${gain >= 0 ? "text-[var(--accent)]" : "text-[var(--danger)]"}`}>
+            <div className={`text-xs ${gain >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>
               {fmtNet(gain)} vs current squad
             </div>
           )}
@@ -596,7 +596,7 @@ function ForceLockPanel({
             <span className="stat text-base leading-none">{result.netPoints.toFixed(1)}</span>
           </div>
           {result.hitCost > 0 && (
-            <p className="mb-1.5 text-xs text-[var(--danger)]">−{result.hitCost} hit taken</p>
+            <p className="mb-1.5 text-xs text-[var(--down)]">−{result.hitCost} hit taken</p>
           )}
           <TransferPairs transfersIn={result.transfersIn} transfersOut={result.transfersOut} />
         </div>
@@ -639,7 +639,7 @@ function PlanWeekRow({
             {nTransfers === 0 ? "Hold" : `${nTransfers} transfer${nTransfers > 1 ? "s" : ""}`}
           </span>
           {week.hitCost > 0 && (
-            <span className="text-xs text-[var(--danger)]">−{week.hitCost}</span>
+            <span className="text-xs text-[var(--down)]">−{week.hitCost}</span>
           )}
         </div>
         <div className="flex items-center gap-2 text-xs text-ink-faint">

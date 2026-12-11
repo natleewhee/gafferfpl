@@ -40,6 +40,9 @@
   --accent-glow: rgba(56, 211, 255, 0.28);
   --danger: #fb7185;
   --warn: #ffb547;
+  /* deltas (Data desk step 2): one rule everywhere, good = green up, bad = amber down */
+  --up: var(--accent-2);
+  --down: var(--warn);
 
   --pitch-turf: #0f4a2c;
   --pitch-turf-2: #135c37;

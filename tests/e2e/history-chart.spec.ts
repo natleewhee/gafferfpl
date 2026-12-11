@@ -20,7 +20,7 @@ test.beforeEach(async ({ context, page }) => {
 for (const width of [360, 390]) {
   test(`rank summary, latest weeks in view and a line clear of the labels at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/?tab=squad");
+    await page.goto("/?tab=live"); // History sits in Now (results), since 11 Dec
     const summary = page.getByTestId("rank-summary");
     await summary.scrollIntoViewIfNeeded();
     await expect(summary).toContainText(/\d+(k|M)? overall/);
@@ -45,7 +45,7 @@ for (const width of [360, 390]) {
 
 test("the m / b figures on the gameweek rows have a key, and a spoken label", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 844 });
-  await page.goto("/?tab=squad");
+  await page.goto("/?tab=live"); // History sits in Now (results), since 11 Dec
   const rows = page.locator("#history-rows");
   await rows.scrollIntoViewIfNeeded();
   const scored = rows.locator("li", { hasText: /m\d+ b\d+/ });

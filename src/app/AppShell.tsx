@@ -60,6 +60,7 @@ import { phoneStore, readPhoneTransfers, serverStore } from "@/lib/transferStore
 import { liveTransfers, type PendingTransfer } from "@/lib/transfers";
 import type { TransferTools } from "./ReplaceSheet";
 import { readShownPitchView, setPitchAmbient, setPitchView, usePitch3dFallback, usePitch3dUnavailable, usePitchAmbient, useShownPitchView, usePrefersReducedMotion } from "@/lib/pitchView";
+import HeaderTicker from "./HeaderTicker";
 
 const MENU_ITEMS = "[role=menuitem],[role=menuitemcheckbox]";
 
@@ -250,9 +251,13 @@ function TeamMenu({
   const itemClass =
     "flex h-11 w-full items-center px-4 text-left text-xs font-medium text-ink-soft hover:bg-white/5 hover:text-ink";
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      {/* always mounted, only its text changes, so screen readers announce it */}
-      <span role="status" className="text-xs font-medium text-[var(--accent)]">
+    <div className="relative flex shrink-0 items-center gap-2">
+      {/* always mounted, only its text changes, so screen readers announce it. A small toast under the
+          menu, not beside it: beside it, it pushed the header (and the page) wider than a 360px phone */}
+      <span
+        role="status"
+        className={`pointer-events-none absolute right-0 top-full z-40 mt-1 whitespace-nowrap rounded-md text-xs font-medium text-[var(--accent)] ${copied ? "border border-line bg-[var(--bg-2)] px-2 py-1" : ""}`}
+      >
         {copied}
       </span>
       <div className="relative" ref={menuRef} onKeyDown={onMenuKeyDown}>
@@ -1074,19 +1079,20 @@ export default function AppShell({
       {/* keyed by team: its cache and fetch don't see a cookie-only team change ("Change team"
           keeps the teamId prop null), so a new team gets a fresh card, not the old team's recap */}
       <RecapCard key={teamId ?? "none"} teamId={isViewingSharedLink ? teamId : null} collapsed={liveActive} />
+      {/* Now is "how am I doing": the season and its history sit under the live week (Nat, 11 Dec) */}
+      {forecast.history && <SeasonStats history={forecast.history} captainWeeks={isGuest ? null : forecast.captainHistory} />}
+      {forecast.history && <History history={forecast.history} />}
     </>
   );
   const leaguesTab = <LeaguesPage teamId={isViewingSharedLink ? teamId : null} />;
 
   const squadTab = (
     <>
-      <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} phonePlan={isGuest} />
+      {/* Next is "what to do": the model's XI first, then the checks behind it */}
       <Pitch forecast={forecast} transferTools={transferTools} liveSquad={liveSquad} />
+      <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} phonePlan={isGuest} />
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
       <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
-
-      {forecast.history && <SeasonStats history={forecast.history} captainWeeks={isGuest ? null : forecast.captainHistory} />}
-      {forecast.history && <History history={forecast.history} />}
 
       {!isGuest && <ParCalibrationModule calibration={forecast.parCalibration} />}
 
@@ -1152,9 +1158,15 @@ export default function AppShell({
       <Header
         actions={<TeamMenu teamId={teamId} teamName={forecast.teamName} onChangeTeam={() => { setError(null); setTeamEditing(true); setTeamFocusTick((t) => t + 1); }} onAbout={openAbout} onReport={() => copyProblemReport(reportContext())} />}
         subtitle={
-          isGuest
-            ? `GW${forecast.targetGameweek} · ${forecast.teamName ?? `team ${teamId}`}`
-            : `GW${forecast.targetGameweek} · from your GW${forecast.squadFromGameweek ?? forecast.basedOnGameweek} squad`
+          <HeaderTicker
+            gameweek={forecast.targetGameweek}
+            history={forecast.history}
+            fallback={
+              isGuest
+                ? `GW${forecast.targetGameweek} · ${forecast.teamName ?? `team ${teamId}`}`
+                : `GW${forecast.targetGameweek} · from your GW${forecast.squadFromGameweek ?? forecast.basedOnGameweek} squad`
+            }
+          />
         }
       />
       <Shell>

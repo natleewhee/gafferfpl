@@ -73,7 +73,7 @@ export default function VsFieldCard({
 
   const edgeLine = (p: PlayerImportance) => (
     <li key={p.id} className="flex min-h-6 items-baseline gap-1.5 text-xs text-ink-soft" data-testid="vs-edge">
-      <span className="w-12 shrink-0 font-mono font-semibold text-[var(--accent)]">{signedPct(p.importance)}</span>
+      <span className="w-12 shrink-0 font-mono font-semibold text-[var(--up)]">{signedPct(p.importance)}</span>
       <span className="flex min-w-0 text-ink">
         <span className="truncate">{names[p.id]}</span>
         {/* outside the truncated name, so a long name never clips the armband */}
@@ -90,7 +90,7 @@ export default function VsFieldCard({
     const when = playsText(payload, p.id, now);
     return (
       <li key={p.id} className="flex min-h-6 items-baseline gap-1.5 text-xs text-ink-soft" data-testid="vs-threat">
-        <span className="w-12 shrink-0 font-mono font-semibold text-[var(--warn)]">{signedPct(p.importance)}</span>
+        <span className="w-12 shrink-0 font-mono font-semibold text-[var(--down)]">{signedPct(p.importance)}</span>
         <span className="min-w-0">
           <span className="block truncate text-ink">{names[p.id]}</span>
           {/* the kickoff sits under the name so two columns fit at 360 px; the dot stays for screen readers */}
@@ -176,7 +176,7 @@ export default function VsFieldCard({
       {delta && (
         <p className="flex items-baseline gap-2" data-testid="vs-delta">
           <span
-            className={`font-display text-3xl font-bold leading-none tabular-nums ${delta.sign > 0 ? "text-[var(--accent)]" : delta.sign < 0 ? "text-[var(--warn)]" : "text-ink"}`}
+            className={`font-display text-3xl font-bold leading-none tabular-nums ${delta.sign > 0 ? "text-[var(--up)]" : delta.sign < 0 ? "text-[var(--down)]" : "text-ink"}`}
           >
             {delta.value}
           </span>

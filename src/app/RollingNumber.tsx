@@ -52,7 +52,7 @@ export default function RollingNumber({ value, prefix = "", lowerIsBetter = fals
   return (
     <span
       className="tabular-nums transition-colors duration-500"
-      style={{ color: tint === "good" ? "var(--accent)" : tint === "bad" ? "var(--danger)" : undefined }}
+      style={{ color: tint === "good" ? "var(--up)" : tint === "bad" ? "var(--down)" : undefined }}
       data-testid="rolling-number"
       data-value={value}
     >

@@ -154,7 +154,7 @@ test("guest: a blank and a double gameweek render, and tapping a row opens the p
 });
 
 for (const width of [360, 390]) {
-  test(`owner: subs names do not break mid-word at ${width}px, History folds to 3 rows, Rebuild is last`, async ({ page, context }) => {
+  test(`owner: subs names do not break mid-word at ${width}px, History folds to 3 rows in Now, Rebuild is last in Next`, async ({ page, context }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript(() => { try { localStorage.setItem("fpl-pitch-view", "3d"); } catch {} });
     await openSquad(page);
@@ -170,7 +170,13 @@ for (const width of [360, 390]) {
       }
     for (const h of await strip.locator("button, [role=group]").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)))
       expect(h, "sub tile meets the 44px rule").toBeGreaterThanOrEqual(43.5);
-    // History: chart + 3 rows, then "Show all"
+    // par calibration and Rebuild (owner) stay in Next, Rebuild last
+    const rec = page.getByText(/Par calibration · \d+ GW/i).first();
+    const rb = page.getByTestId("rebuild").first();
+    expect((await rb.boundingBox())!.y).toBeGreaterThan((await rec.boundingBox())!.y);
+    expect(await noSideScroll(page)).toBeLessThanOrEqual(1);
+    // History moved to Now (results), since 11 Dec: chart + 3 rows, then "Show all"
+    await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Now/ }).click();
     const history = page.locator(".panel", { has: page.getByRole("heading", { name: "HISTORY" }) });
     await expect(history.locator("ul > li").filter({ hasText: /^GW\d+/ })).toHaveCount(3);
     const all = history.locator("button[aria-expanded]").filter({ hasText: /^Show/ });
@@ -178,13 +184,6 @@ for (const width of [360, 390]) {
     await all.click();
     await expect(all).toHaveAttribute("aria-expanded", "true");
     expect(await history.locator("ul > li").filter({ hasText: /^GW\d+/ }).count()).toBeGreaterThan(3);
-    // par calibration sits under History, and Rebuild (owner) is the last panel
-    const hy = (await history.boundingBox())!.y;
-    const hb = (await history.boundingBox())!.height;
-    const rec = page.getByText(/Par calibration · \d+ GW/i).first();
-    expect((await rec.boundingBox())!.y).toBeGreaterThan(hy + hb - 1);
-    const rb = page.getByTestId("rebuild").first();
-    expect((await rb.boundingBox())!.y).toBeGreaterThan((await rec.boundingBox())!.y);
     expect(await noSideScroll(page)).toBeLessThanOrEqual(1);
     await context.clearCookies();
   });
