@@ -11,6 +11,8 @@ import { LiveLoadError, codeFromResponse, loadErrorLogText, plainLiveError, resp
 import { readJson, writeJson } from "@/lib/storage";
 import { ChevronIcon, CrystalIcon } from "./Icons";
 import { renderRecapCard } from "./recapCanvas";
+import { recentPoints } from "@/lib/form";
+import type { SeasonHistory } from "@/lib/snapshots";
 
 const RECENT_KEY = "gaffer-recent-captions";
 const RECENT_KEEP = 12;
@@ -31,8 +33,11 @@ function rememberCaption(id: string) {
 export default function RecapCard({
   teamId,
   collapsed = false,
+  history = null,
 }: {
   teamId?: string | null;
+  /** the team's season history, for the form sparkline in "Vs the Top 1k" */
+  history?: SeasonHistory | null;
   /** Fold to a bar by default (e.g. while matches are live). A tap on the bar overrides this. */
   collapsed?: boolean;
 }) {
@@ -228,7 +233,7 @@ export default function RecapCard({
             <p className="text-xs text-ink-faint">{note ?? plainLiveError(error)}</p>
           )}
 
-          {vsField && <RecapVsFieldSection v={vsField} />}
+          {vsField && <RecapVsFieldSection v={vsField} form={recentPoints(history, 7, recap.gameweek)} />}
 
           {recap.achievements.length > 0 && (
             <ul className="space-y-1.5 text-xs" data-testid="achievements">

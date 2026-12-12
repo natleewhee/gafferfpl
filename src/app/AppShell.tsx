@@ -61,6 +61,7 @@ import { liveTransfers, type PendingTransfer } from "@/lib/transfers";
 import type { TransferTools } from "./ReplaceSheet";
 import { readShownPitchView, setPitchAmbient, setPitchView, usePitch3dFallback, usePitch3dUnavailable, usePitchAmbient, useShownPitchView, usePrefersReducedMotion } from "@/lib/pitchView";
 import HeaderTicker from "./HeaderTicker";
+import { recentPoints } from "@/lib/form";
 
 const MENU_ITEMS = "[role=menuitem],[role=menuitemcheckbox]";
 
@@ -1075,10 +1076,11 @@ export default function AppShell({
         teamId={isViewingSharedLink ? teamId : null}
         onActive={setLiveActive}
         onWeek={setLiveWeek}
+        form={recentPoints(forecast.history, 40)}
       />
       {/* keyed by team: its cache and fetch don't see a cookie-only team change ("Change team"
           keeps the teamId prop null), so a new team gets a fresh card, not the old team's recap */}
-      <RecapCard key={teamId ?? "none"} teamId={isViewingSharedLink ? teamId : null} collapsed={liveActive} />
+      <RecapCard key={teamId ?? "none"} teamId={isViewingSharedLink ? teamId : null} collapsed={liveActive} history={forecast.history} />
       {/* Now is "how am I doing": the season and its history sit under the live week (Nat, 11 Dec) */}
       {forecast.history && <SeasonStats history={forecast.history} captainWeeks={isGuest ? null : forecast.captainHistory} />}
       {forecast.history && <History history={forecast.history} />}
