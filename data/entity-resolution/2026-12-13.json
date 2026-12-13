@@ -1,6 +1,6 @@
 {
-  "bootstrapDate": "2026-11-29",
-  "generatedAt": "2026-11-29T11:41:56.380615+00:00",
+  "bootstrapDate": "2026-12-13",
+  "generatedAt": "2026-12-13T17:13:34.032176+00:00",
   "resolved": {
     "1": {
       "bySeason": {
@@ -3422,6 +3422,18 @@
       },
       "webName": "Browne"
     },
+    "677": {
+      "bySeason": {
+        "2025-26": 774
+      },
+      "webName": "Jones"
+    },
+    "678": {
+      "bySeason": {
+        "2023-24": 726
+      },
+      "webName": "Chambers"
+    },
     "68": {
       "bySeason": {
         "2023-24": 86,
@@ -3429,6 +3441,12 @@
         "2025-26": 84
       },
       "webName": "Tavernier"
+    },
+    "682": {
+      "bySeason": {
+        "2025-26": 832
+      },
+      "webName": "Ndiaye"
     },
     "69": {
       "bySeason": {
@@ -3669,13 +3687,13 @@
       "webName": "Milambo"
     }
   },
-  "resolvedCount": 518,
+  "resolvedCount": 521,
   "seasonsAttempted": [
     "2025-26",
     "2024-25",
     "2023-24"
   ],
-  "totalPlayers": 674,
+  "totalPlayers": 682,
   "unresolved": [
     {
       "ambiguousIn": [],
@@ -4127,6 +4145,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 676,
+      "matchedSeasons": [],
+      "normalizedName": "george pickford",
+      "webName": "G. Pickford"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 569,
       "matchedSeasons": [],
       "normalizedName": "gonzalo garcia",
@@ -4173,6 +4198,13 @@
       "matchedSeasons": [],
       "normalizedName": "dino kaiser",
       "webName": "Kaiser"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 680,
+      "matchedSeasons": [],
+      "normalizedName": "dan casey",
+      "webName": "Casey"
     },
     {
       "ambiguousIn": [],
@@ -4701,6 +4733,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 681,
+      "matchedSeasons": [],
+      "normalizedName": "afner bernardinho ca",
+      "webName": "Bernardinho C\u00e1"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 479,
       "matchedSeasons": [],
       "normalizedName": "tyler bindon",
@@ -4719,6 +4758,13 @@
       "matchedSeasons": [],
       "normalizedName": "ousmane diomande",
       "webName": "Diomande"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 679,
+      "matchedSeasons": [],
+      "normalizedName": "grady mcdonnell",
+      "webName": "McDonnell"
     },
     {
       "ambiguousIn": [],
@@ -4768,7 +4814,14 @@
       "matchedSeasons": [],
       "normalizedName": "juan angulo",
       "webName": "J.Angulo"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 675,
+      "matchedSeasons": [],
+      "normalizedName": "tom proctor",
+      "webName": "Proctor"
     }
   ],
-  "unresolvedCount": 156
+  "unresolvedCount": 161
 }
