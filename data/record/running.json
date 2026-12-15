@@ -77,13 +77,19 @@
     {
       "gameweek": 14,
       "status": "no_prediction"
+    },
+    {
+      "baselinePoints": 34.0,
+      "delta": 5.0,
+      "gameweek": 15,
+      "modelPoints": 39.0
     }
   ],
   "summary": {
-    "baselineTotal": 523.0,
-    "gameweeksScored": 11,
+    "baselineTotal": 557.0,
+    "gameweeksScored": 12,
     "meaningful": true,
-    "modelTotal": 587.0,
-    "pooledDeltaPerGw": 5.818
+    "modelTotal": 626.0,
+    "pooledDeltaPerGw": 5.75
   }
 }
