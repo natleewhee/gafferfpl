@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Forecast, ForecastPlayer, OpponentLeg, PoolPlayer } from "@/lib/snapshots";
 import { availabilityFlag } from "@/lib/availability";
-import { fdrColor } from "@/lib/teamColors";
+import OppStrip, { spokenLegs, type OppLeg } from "./OppStrip";
 import PlayerBreakdownSheet from "./PlayerBreakdownSheet";
 import { PitchScene } from "./PitchScene";
 import { FormBars, Halo, meanFdr, RangeBar } from "./Shirt";
@@ -36,22 +36,13 @@ const RING_FULL = 11; // xP that fills the ring
 
 /* ---------- pitch furniture ---------- */
 
-export function OppChip({ opponents }: { opponents: OpponentLeg[] }) {
-  if (!opponents.length) return <span className="text-[9px] text-ink-faint">— blank —</span>;
-  return (
-    <span className="flex items-center justify-center gap-1">
-      {opponents.map((o, i) => (
-        <span key={i} className="flex items-center gap-0.5 text-[9px] text-ink-soft">
-          <span
-            className="h-1 w-1 rounded-full"
-            style={{ background: fdrColor(o.fdrRating) }}
-          />
-          {o.wasHome ? "v" : "@"}
-          {o.team ?? "?"}
-        </span>
-      ))}
-    </span>
-  );
+export function oppLegs(opponents: OpponentLeg[]): OppLeg[] {
+  return opponents.map((o) => ({ label: `${o.team ?? "?"} (${o.wasHome ? "H" : "A"})`, fdr: o.fdrRating }));
+}
+
+/** The opponent strip for a forecast player (see OppStrip). */
+export function OppChip({ opponents, size }: { opponents: OpponentLeg[]; size?: "md" | "sm" }) {
+  return <OppStrip legs={oppLegs(opponents)} size={size} />;
 }
 
 type Tok = {
@@ -135,7 +126,7 @@ function PlayerToken({
     <button
       type="button"
       onClick={(e) => onSelect(t.id, e.currentTarget)}
-      aria-label={`${t.webName}: ${t.xp != null ? t.xp.toFixed(1) : "no"} xP${
+      aria-label={`${t.webName}: ${t.xp != null ? t.xp.toFixed(1) : "no"} xP, ${spokenLegs(oppLegs(t.opponents))}${
         bandTitle ? `, typical range ${bandTitle}` : ""
       }${doubt ? `, ${doubt.label}` : ""}, show breakdown`}
       data-flip={t.id}
@@ -196,7 +187,7 @@ function tokLabel(t: Tok): { ariaLabel: string; title: string; badges: ReturnTyp
     badges.push({ key: "in", title: `Saved transfer, in the forecast: in for ${t.arrived}`, node: <span className="font-black text-[var(--accent)]">IN</span> });
   }
   return {
-    ariaLabel: `${t.webName}: ${t.xp != null ? t.xp.toFixed(1) : "no"} xP${bandTitle ? `, typical range ${bandTitle}` : ""}${doubt ? `, ${doubt.label}` : ""}, show breakdown`,
+    ariaLabel: `${t.webName}: ${t.xp != null ? t.xp.toFixed(1) : "no"} xP, ${spokenLegs(oppLegs(t.opponents))}${bandTitle ? `, typical range ${bandTitle}` : ""}${doubt ? `, ${doubt.label}` : ""}, show breakdown`,
     title: [t.webName, bandTitle && `typical range ${bandTitle}`, doubt?.label].filter(Boolean).join(" \u2014 "),
     badges,
   };
@@ -339,6 +330,7 @@ export default function Pitch({
     team: t.team,
     code: t.code,
     sub: t.xp != null ? t.xp.toFixed(1) : "\u2014",
+    opp: oppLegs(t.opponents),
     subTone: t.provisional ? "warn" : "accent",
     role: t.id === captainId ? "C" : t.id === viceId ? "V" : null,
     ...tokLabel(t),
@@ -564,8 +556,8 @@ export default function Pitch({
                 </span>
               )}
               {view === "3d"
-                ? "Number = expected points · taller players are drawn taller, skin and hair are approximate · the bench sits in the dugout on the right · C captain, V vice · tap a player for the breakdown"
-                : "Number = expected points · the shirt outline fills as expected points rise · the blue bar under a name is the typical range (white tick = projection) · ✚ doubtful or out, ⏱ minutes risk · tap a player for the breakdown"}
+                ? "Number = expected points · taller players are drawn taller, skin and hair are approximate · the bench sits in the dugout on the right · C captain, V vice · coloured block = this week\u2019s opponent, H home, A away, green easy to red hard (FPL\u2019s difficulty) · tap a player for the breakdown"
+                : "Number = expected points · coloured block = this week\u2019s opponent, H home, A away, green easy to red hard (FPL\u2019s difficulty) · the shirt outline fills as expected points rise · the blue bar under a name is the typical range (white tick = projection) · ✚ doubtful or out, ⏱ minutes risk · tap a player for the breakdown"}
             </p>
           )}
         </div>

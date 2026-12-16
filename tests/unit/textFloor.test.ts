@@ -15,6 +15,7 @@ const ON_PITCH: Record<string, string> = {
   "src/app/LivePitch.tsx": "live 2D tokens",
   "src/app/LiveSquadPitch.tsx": "live squad tokens",
   "src/app/FixtureTicker.tsx": "the fixture grid cells",
+  "src/app/OppStrip.tsx": "the opponent strip's small size, used only on the 3D name tags (2D tags use 12px)",
 };
 const SMALL = /text-\[(?:[0-9]|1[01])(?:\.\d+)?px\]/;
 

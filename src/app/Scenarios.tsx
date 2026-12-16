@@ -17,7 +17,8 @@ import type {
 } from "@/lib/snapshots";
 import { availabilityFlag } from "@/lib/availability";
 import { transferReasons } from "@/lib/whyThisPick";
-import { OppChip, riskBadges } from "./Pitch";
+import { OppChip, oppLegs, riskBadges } from "./Pitch";
+import { spokenLegs } from "@/lib/oppLegs";
 import { bestWithinWindow, chipState, type ChipState } from "@/lib/chips";
 import { PitchScene } from "./PitchScene";
 import { FormBars, Halo, meanFdr } from "./Shirt";
@@ -228,8 +229,9 @@ function XiPitch({
         team: p.team,
         code: p.code,
         sub: xp != null ? xp.toFixed(1) : "\u2014",
+        opp: oppLegs(p.opponents?.[weekIndex] ?? []),
         role: p.id === captainId ? "C" : null,
-        ariaLabel: `${p.webName}: ${xp != null ? xp.toFixed(1) : "no"} xP${doubt ? `, ${doubt.label}` : ""}`,
+        ariaLabel: `${p.webName}: ${xp != null ? xp.toFixed(1) : "no"} xP, ${spokenLegs(oppLegs(p.opponents?.[weekIndex] ?? []))}${doubt ? `, ${doubt.label}` : ""}`,
         title: [p.webName, doubt?.label].filter(Boolean).join(" \u2014 "),
         badges: riskBadges(p.availability, undefined),
       };

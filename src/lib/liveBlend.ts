@@ -60,6 +60,8 @@ export type LiveSquadPlayer = {
   opponent: string | null; // "CHE (H)" for this gameweek, null if no fixture
   /** The club's other opponents this gameweek (a double gameweek), "ARS (A)" style. */
   otherOpponents: string[];
+  /** FPL's difficulty for each of otherOpponents, in the same order. */
+  otherFdrRatings: (number | null)[];
   hasComponents: boolean; // false when the snapshot has no baked xP for this pick
   kickoffTime: string | null; // this gameweek's own fixture kickoff, for a not-yet-started player
   fdrRating: number | null; // FPL's 1 (easiest) .. 5 (hardest) for this gameweek's opponent
@@ -383,6 +385,9 @@ export function buildLivePayload(args: {
           const h = x.team_h === teamId;
           return `${teamName.get(h ? x.team_a : x.team_h) ?? "???"} (${h ? "H" : "A"})`;
         }),
+      otherFdrRatings: list
+        .filter((x) => x !== f)
+        .map((x) => (x.team_h === teamId ? x.team_h_difficulty : x.team_a_difficulty) ?? null),
       hasComponents: Boolean(components[String(p.element)]),
       kickoffTime: f?.kickoff_time ?? null,
       fdrRating,
@@ -526,6 +531,7 @@ export type TrackerRow = {
   position: Position;
   opponent: string | null;
   otherOpponents: string[];
+  otherFdrRatings: (number | null)[];
   status: PlayerStatus;
   minutes: number;
   pointsSoFar: number;
@@ -870,6 +876,7 @@ export function buildTracker(payload: LivePayload, prev: LivePayload | null): Tr
       position: sp.position,
       opponent: sp.opponent,
       otherOpponents: sp.otherOpponents,
+      otherFdrRatings: sp.otherFdrRatings,
       status: statusById[sp.id],
       minutes: payload.liveByElement[sp.id]?.minutes ?? 0,
       pointsSoFar: proj.pointsSoFar * multiplier,
@@ -907,4 +914,14 @@ export function buildTracker(payload: LivePayload, prev: LivePayload | null): Tr
     benchBoost,
     hit: payload.picks.hit ?? 0,
   };
+}
+
+
+/** A live row's fixtures this gameweek as opponent-strip legs ("CHE (H)" with its difficulty). */
+export function liveLegs(row: { opponent: string | null; fdrRating: number | null; otherOpponents?: string[]; otherFdrRatings?: (number | null)[] }): { label: string; fdr: number | null }[] {
+  if (!row.opponent) return [];
+  return [
+    { label: row.opponent, fdr: row.fdrRating },
+    ...(row.otherOpponents ?? []).map((label, i) => ({ label, fdr: row.otherFdrRatings?.[i] ?? null })),
+  ];
 }

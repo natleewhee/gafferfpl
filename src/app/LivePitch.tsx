@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { BenchCoverItem, TrackerRow } from "@/lib/liveBlend";
-import { fdrColor } from "@/lib/teamColors";
-import { eventCounts, parseOpponent } from "@/lib/liveLabels";
+import { liveLegs, type BenchCoverItem, type TrackerRow } from "@/lib/liveBlend";
+import { eventCounts } from "@/lib/liveLabels";
+import OppStrip, { spokenLegs } from "./OppStrip";
 import { kickoffShort } from "@/lib/time";
 import { PitchScene, type PitchMood } from "./PitchScene";
 import { Halo } from "./Shirt";
@@ -121,8 +121,8 @@ function Token({
   const outline = t === "pending" || t === "dnp" ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.55)";
   const frac = Math.max(0, Math.min(1, row.minutes / 90));
   const glowing = t === "live" || (haul && t === "done");
-  const opp = parseOpponent(row.opponent);
-  const label = `${row.webName}, ${row.position}, ${t === "pending" ? "no points yet" : `${pts.toFixed(0)} points`}, ${statusText(row)}${
+  const legs = liveLegs(row);
+  const label = `${row.webName}, ${row.position}, ${spokenLegs(legs)}, ${t === "pending" ? "no points yet" : `${pts.toFixed(0)} points`}, ${statusText(row)}${
     row.isArmband ? ", captain" : row.isViceCaptain ? ", vice captain" : ""
   }${t === "pending" ? "" : `, expected ${row.expectedXp.toFixed(1)}`}`;
   const myFloats = floats.filter((f) => f.id === row.id);
@@ -216,15 +216,8 @@ function Token({
         {heat ? `${Math.round(share * 100)}%` : shortStatus(row, nowMs)}
       </span>
       {t !== "pending" && t !== "dnp" && <XpBar pts={pts} xp={row.expectedXp} final={t === "done" || t === "off"} />}
-      {t === "pending" && opp && (
-        <span className="flex items-center gap-0.5 text-[9px] text-ink-soft [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
-          {row.fdrRating != null && (
-            <span className="h-1 w-1 rounded-full" style={{ background: fdrColor(row.fdrRating) }} />
-          )}
-          {opp.home ? "v" : "@"}
-          {opp.team}
-        </span>
-      )}
+      {/* always shown, before, during and after the match (Nat, 16 Dec) */}
+      <OppStrip legs={legs} />
     </button>
   );
 }
@@ -300,7 +293,8 @@ export default function LivePitch({
       subTone: t === "live" ? "accent" : t === "done" && pts >= HAUL ? "warn" : t === "done" ? "accent" : "faint",
       role: r.isArmband ? "C" : r.isViceCaptain ? "V" : null,
       dim: t === "dnp" ? 0.5 : t === "off" ? 0.62 : t === "pending" ? 0.72 : 1,
-      ariaLabel: `${r.webName}, ${r.position}, ${t === "pending" ? "no points yet" : `${pts.toFixed(0)} points`}, ${statusText(r)}${
+      opp: liveLegs(r),
+      ariaLabel: `${r.webName}, ${r.position}, ${spokenLegs(liveLegs(r))}, ${t === "pending" ? "no points yet" : `${pts.toFixed(0)} points`}, ${statusText(r)}${
         r.isArmband ? ", captain" : r.isViceCaptain ? ", vice captain" : ""
       }`,
       title: `${r.webName} \u2014 ${statusText(r)}`,
@@ -341,9 +335,10 @@ export default function LivePitch({
             onUnavailable={markPitch3dUnavailable}
             goals={fx.goals}
             floats={fx.floats}
+            oppBelow
           />
           <p className="mt-2 text-xs leading-snug text-ink-faint">
-            Number = points so far (minutes while playing, else kickoff time) · icons = goals, assists, clean sheet, cards, bonus · faded = yet to play, off or did not play · C captain, V vice · tap a player for the breakdown · times in SGT
+            Number = points so far (minutes while playing, else kickoff time) · icons = goals, assists, clean sheet, cards, bonus · faded = yet to play, off or did not play · C captain, V vice · coloured block = this week&rsquo;s opponent, H home, A away, green easy to red hard (FPL&rsquo;s difficulty) · tap a player for the breakdown · times in SGT
           </p>
         </>
       ) : (
@@ -371,7 +366,7 @@ export default function LivePitch({
 
       <p className="mt-2 text-xs leading-snug text-ink-faint">
         Outline fills with minutes played and glows while playing · dashed = yet to start · ★ bonus not added yet · bar under a name = points against the model&rsquo;s expected
-        (white tick) · tap a player for the breakdown · times in SGT
+        (white tick) · coloured block = this week&rsquo;s opponent, H home, A away, green easy to red hard (FPL&rsquo;s difficulty) · tap a player for the breakdown · times in SGT
       </p>
 
       {benched.length > 0 && (
