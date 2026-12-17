@@ -6,6 +6,7 @@ import { markPitch3dSlow, usePitchAmbient, usePrefersReducedMotion } from "@/lib
 import { decideCelebration, type CelebrationEvent } from "./celebrate";
 import { formationSpots, SENT_OFF_X, SENT_OFF_Z } from "./spots";
 import type { FigureDef, StageHandle, StageState } from "./stage";
+import OppStrip, { type OppLeg } from "../OppStrip";
 
 /* The 3D pitch used by the Live, Squad and Scenarios tabs: figures in kit
  * colours (height, skin and hair from the appearance data) and a name tag above every starter. The subs are
@@ -24,6 +25,8 @@ export type Pitch3DPlayer = {
   code?: number | null;
   /** The small line under the name: expected points, live points and minutes, and so on. */
   sub: string;
+  /** This gameweek's opponents, shown as the FDR strip under the tag (Nat, 16 Dec). */
+  opp?: OppLeg[];
   subTone?: "accent" | "warn" | "faint";
   role?: "C" | "V" | null;
   /** 0..1: fades a player who has not played yet, or is off. */
@@ -95,6 +98,7 @@ export default function Pitch3D({
   floats,
   compact: compactCard = false,
   swaps,
+  oppBelow = false,
 }: {
   xi: Pitch3DPlayer[];
   bench: Pitch3DPlayer[];
@@ -112,6 +116,10 @@ export default function Pitch3D({
   /** Transfers to act out once the pitch is up: each outgoing player starts on the incoming one's spot,
    * then jogs off as the new man runs on. Played once per pitch, never with reduced motion. */
   swaps?: { inId: number; out: Pitch3DPlayer }[];
+  /** Where the opponent goes on a tag. Beside the number (the default) keeps tags short, so names
+   * survive on a phone. The live pitch's second line is already full (points, minutes, icons), so
+   * there it goes on its own line below, kept even when a tag shrinks to number-only. */
+  oppBelow?: boolean;
 }) {
   const data = useContext(PitchDataContext);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -309,6 +317,17 @@ export default function Pitch3D({
           {Math.abs(f.delta).toFixed(0)}
         </span>
       ));
+  // "BOU H", without the brackets the 2D tags use, to keep 3D tags narrow (Nat's option A, 16 Dec);
+  // a number-only tag keeps "BOU" and drops the H, which would not fit
+  const oppStrip = (legs: OppLeg[]) => (
+    <OppStrip
+      legs={legs.map((l) => {
+        const m = /^(.+) \(([HA])\)$/.exec(l.label);
+        return m ? { ...l, label: m[1], tail: ` ${m[2]}` } : l;
+      })}
+      size="sm"
+    />
+  );
   const floating = (p: Pitch3DPlayer) =>
     tagEl(
       p,
@@ -327,7 +346,9 @@ export default function Pitch3D({
             </span>
           )}
           {!compact && badges(p, "text-[10px] leading-none")}
+          {p.opp && !oppBelow && <span className="shrink-0 [&>span]:mt-0">{oppStrip(p.opp)}</span>}
         </span>
+        {p.opp && oppBelow && <span className="block w-full pb-px">{oppStrip(p.opp)}</span>}
       </>,
     );
 

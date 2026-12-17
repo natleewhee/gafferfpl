@@ -21,7 +21,7 @@ function legLabel(l: { team: string | null; wasHome: boolean; fdrRating: number 
 export function Cell({ cell, gw }: { cell: TickerCell; gw: number }) {
   if (cell.kind === "blank") {
     return (
-      <span className="block text-center text-[11px] text-ink-faint" aria-label={`GW${gw}: no fixture`} data-cell="blank">
+      <span className="block rounded-[3px] bg-white/10 text-center font-mono text-[12px] leading-tight text-ink-faint" aria-label={`GW${gw}: no fixture`} data-cell="blank">
         &ndash;
       </span>
     );
@@ -36,10 +36,12 @@ export function Cell({ cell, gw }: { cell: TickerCell; gw: number }) {
       {legs.map((l, i) => (
         <span
           key={i}
-          // 11px, the app's floor (was 9.5px, 8px for a double). At 360px a cell is ~42px; "MCI H" is ~33px
-          // in the mono face, plus a 2px difficulty bar and 2px padding. A double's legs stack in the 44px row.
-          className="truncate border-l-2 pl-0.5 font-mono text-[11px] leading-tight text-ink-soft"
-          style={{ borderLeftColor: fdrColor(l.fdrRating) }}
+          // The whole cell takes the difficulty colour, as the pitch's opponent strip does (Nat, 16 Dec):
+          // 12px mono "MCI H" is ~36px against a ~42px cell at 360px. A double's legs stack in the 44px row.
+          className="truncate rounded-[3px] px-0.5 text-center font-mono text-[12px] font-semibold leading-tight"
+          style={l.fdrRating != null ? { background: fdrColor(l.fdrRating), color: "#0b1220" } : { background: "rgba(255,255,255,0.1)", color: "var(--ink)" }}
+          title={l.fdrRating != null ? `FPL difficulty ${l.fdrRating} of 5` : "FPL difficulty not known"}
+          data-fdr={l.fdrRating ?? undefined}
         >
           {legText(l)}
         </span>
@@ -52,7 +54,7 @@ function RowLabel({ row }: { row: TickerRow }) {
   return (
     <span className="flex min-w-0 items-center gap-1">
       <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: POSITION_DOT[row.position] }} aria-hidden />
-      <span className="truncate text-[11px] text-ink">{row.webName}</span>
+      <span className="truncate text-[12px] text-ink">{row.webName}</span>
     </span>
   );
 }
@@ -136,7 +138,7 @@ export default function FixtureTicker({
         ))}
       </div>
       <p className="mt-2 text-xs leading-snug text-ink-faint">
-        H home, A away. The bar beside each opponent is FPL&rsquo;s difficulty, green easy to red hard.
+        H home, A away. Each opponent is coloured by FPL&rsquo;s difficulty, green easy to red hard.
         {swaps.size > 0 && " Transferred players are shown in the place of the player they replace."}
       </p>
       {opened && sheetPlayer && target && (
