@@ -8,7 +8,18 @@ import { ROLL_MS, rollValue } from "@/lib/roll";
  * The first value just shows. With reduced motion it jumps and does not tint.
  * `lowerIsBetter` is true for a rank, where a smaller number is a better one. */
 
-export default function RollingNumber({ value, prefix = "", lowerIsBetter = false }: { value: number; prefix?: string; lowerIsBetter?: boolean }) {
+export default function RollingNumber({
+  value,
+  prefix = "",
+  lowerIsBetter = false,
+  format = (n: number) => n.toLocaleString(),
+}: {
+  value: number;
+  prefix?: string;
+  lowerIsBetter?: boolean;
+  /** how a value is written, e.g. a compact rank ("92k") where the full number won't fit */
+  format?: (n: number) => string;
+}) {
   const [shown, setShown] = useState(value);
   const [tint, setTint] = useState<"good" | "bad" | null>(null);
   const last = useRef(value);
@@ -57,7 +68,7 @@ export default function RollingNumber({ value, prefix = "", lowerIsBetter = fals
       data-value={value}
     >
       {prefix}
-      {shown.toLocaleString()}
+      {format(shown)}
     </span>
   );
 }

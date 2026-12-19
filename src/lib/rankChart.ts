@@ -5,7 +5,8 @@
 
 export function compactRank(n: number | null | undefined): string {
   if (n == null) return "—";
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  // from 999,500 it would round to "1000k", so it is already a million
+  if (n >= 999_500) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${Math.round(n / 1_000)}k`;
   return `${n}`;
 }

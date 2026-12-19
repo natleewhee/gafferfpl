@@ -47,6 +47,8 @@ test("the summary leaves out what would repeat or mislead", () => {
 
 test("compactRank", () => {
   assert.equal(compactRank(242_000), "242k");
+  assert.equal(compactRank(999_499), "999k");
+  assert.equal(compactRank(999_700), "1.0M", "never \"1000k\"");
   assert.equal(compactRank(4_100_000), "4.1M");
   assert.equal(compactRank(812), "812");
   assert.equal(compactRank(null), "—");

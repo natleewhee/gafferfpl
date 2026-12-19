@@ -288,7 +288,7 @@ export default function LivePitch({
       position: r.position,
       team: r.team ?? "",
       code: r.code,
-      // a kickoff says the day unless it is today: "22:05", "Tmr 00:30", "Mon 01:30" (SGT)
+      // a kickoff says the day unless it is today: "22:05", "Sun 00:30", "Mon 01:30" (SGT)
       sub: t === "pending" ? kickoffShort(r.kickoffTime, nowMs) : t === "done" ? `${pts.toFixed(0)}` : `${pts.toFixed(0)} \u00B7 ${shortStatus(r, nowMs)}`, // full time: just the points, to leave room for the icons
       subTone: t === "live" ? "accent" : t === "done" && pts >= HAUL ? "warn" : t === "done" ? "accent" : "faint",
       role: r.isArmband ? "C" : r.isViceCaptain ? "V" : null,

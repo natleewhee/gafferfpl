@@ -26,7 +26,7 @@ import DeadlineBanner from "./DeadlineBanner";
 import TransferStatus from "./TransferStatus";
 import SinceLastVisit from "./SinceLastVisit";
 import History from "./History";
-import LiveTracker from "./LiveTracker";
+import LiveTracker, { type LiveScore } from "./LiveTracker";
 import LeaguesPage from "./LeaguesPage";
 import RebuildButton from "./RebuildButton";
 import RecapCard from "./RecapCard";
@@ -766,6 +766,7 @@ export default function AppShell({
   const [liveActive, setLiveActive] = useState(false);
   // Whether every match of the live gameweek is over (the Live tab's first poll); null until it answers.
   const [liveWeek, setLiveWeek] = useState<{ gameweek: number; allFinished: boolean } | null>(null);
+  const [liveScore, setLiveScore] = useState<LiveScore | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // A guest forecast can take ~10s on a cold start: after a few seconds say so.
@@ -1076,6 +1077,7 @@ export default function AppShell({
         teamId={isViewingSharedLink ? teamId : null}
         onActive={setLiveActive}
         onWeek={setLiveWeek}
+        onScore={setLiveScore}
         form={recentPoints(forecast.history, 40)}
       />
       {/* keyed by team: its cache and fetch don't see a cookie-only team change ("Change team"
@@ -1163,6 +1165,7 @@ export default function AppShell({
           <HeaderTicker
             gameweek={forecast.targetGameweek}
             history={forecast.history}
+            live={liveScore}
             fallback={
               isGuest
                 ? `GW${forecast.targetGameweek} · ${forecast.teamName ?? `team ${teamId}`}`

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { beforeDeadline } from "./beforeDeadline";
 
 /* Team tab, since 11 Dec: Now is "how am I doing" (live, recap, season, history), Next is "what to
  * do" (the model's pitch first, then the decisions behind it). */
@@ -17,6 +18,7 @@ test.beforeEach(async ({ context, page }) => {
 });
 
 test("Now holds the season and its history; Next opens on the pitch, before the checklist", async ({ page }) => {
+  await page.clock.install({ time: beforeDeadline() }); // the checklist shows only before the deadline
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/?tab=squad");
   const now = page.locator("[data-team-half='now']");

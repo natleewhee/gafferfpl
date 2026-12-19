@@ -1,6 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { compactRank } from "../../src/lib/rankChart";
 
 /* Smoke tests for the screens that have broken before. They use the app's own
  * team (the cookie below) and replay recorded /api/live payloads, so nothing
@@ -138,6 +139,33 @@ async function rowSizes(scene: Locator, selector: string): Promise<number[]> {
 }
 
 test.describe("Live tab", () => {
+  test("during a live week the score and the pitch come first, and the header carries the score", async ({ page }) => {
+    // Nat, 19 Dec: "during live game week I want the pitch and score to be on top"
+    await mockLive(page, { current: "a" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    const panel = page.locator("[data-team-half='now'] .panel").filter({ has: page.getByText(/^score( ·|$)/) }).first();
+    const y = async (l: Locator) => (await l.boundingBox())!.y;
+    const score = await y(panel.getByText(/^score( ·|$)/));
+    const pitch = await y(panel.getByRole("button", { name: /^Van Dijk,/ }).first());
+    // (this fixture has no Top 1k data, so no Vs the field card: the safety line is next)
+    const field = await y(panel.getByText(/and you.re in the clear/));
+    expect(pitch, "the pitch sits right under the score").toBeGreaterThan(score);
+    // the score, projection and rank share one row, so the pitch starts high on a phone
+    const tops = await panel.getByTestId("live-scoreboard").locator(".stat").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(tops.length).toBe(3);
+    expect(new Set(tops).size, "one row").toBe(1);
+    expect(field, "the safety line follows the pitch").toBeGreaterThan(pitch);
+    expect(await y(panel.locator("details", { hasText: /How .* worked out/ })), "the method note is last").toBeGreaterThan(field);
+    // the live score rides in the sticky header, on one line
+    const ticker = page.getByTestId("header-ticker");
+    await expect(ticker).toHaveAttribute("data-live", "true");
+    const pts = (await panel.getByText(/^score( ·|$)/).locator("xpath=..").locator(".stat").first().textContent())!.trim();
+    await expect(ticker).toContainText(`${pts} pts`);
+    await expect(ticker.locator(".sr-only")).toHaveText(new RegExp(`live: ${pts} points`));
+    expect(await ticker.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= window.innerWidth)).toBe(true);
+  });
+
   test("shows the eleven in formation, with live and finished players marked", async ({ page }) => {
     await mockLive(page, { current: "a" });
     await open(page);
@@ -155,14 +183,14 @@ test.describe("Live tab", () => {
     await mockLive(page, { current: "a" });
     await open(page);
     const scene = await visibleScene(page);
-    await expect(scene.getByRole("button", { name: /^Porro/ })).toContainText("Tmr 23:30");
+    await expect(scene.getByRole("button", { name: /^Porro/ })).toContainText("Sun 23:30");
     // on the day itself it is the time alone
     await page.clock.setSystemTime(Date.parse("2026-10-11T13:48:00Z"));
     await page.reload();
     await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
     const porro = (await visibleScene(page)).getByRole("button", { name: /^Porro/ });
     await expect(porro).toContainText("23:30");
-    await expect(porro).not.toContainText("Tmr");
+    await expect(porro).not.toContainText("Sun");
   });
 
   test("lists what is still to come and who is due bonus", async ({ page }) => {
@@ -1870,7 +1898,8 @@ test.describe("Rolling rank", () => {
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect.poll(async () => Number(await rank.getAttribute("data-value"))).toBeLessThan(before);
     const after = Number(await rank.getAttribute("data-value"));
-    await expect(rank).toHaveText(`~${after.toLocaleString("en-US")}`, { timeout: 4000 }); // it lands on the new number
+    // it lands on the new number, written compact so the scoreboard stays on one row (19 Dec)
+    await expect(rank).toHaveText(`~${compactRank(after)}`, { timeout: 4000 });
   });
 });
 

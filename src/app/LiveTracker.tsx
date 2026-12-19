@@ -17,6 +17,7 @@ import DuelMini from "./DuelMini";
 import LivePitch from "./LivePitch";
 import { NextUpLines } from "./LiveUpdates";
 import RollingNumber from "./RollingNumber";
+import { compactRank } from "@/lib/rankChart";
 import VsFieldCard from "./VsFieldCard";
 import { useVsFieldGroup } from "./useVsFieldGroup";
 import { beforeWeek } from "@/lib/form";
@@ -48,12 +49,23 @@ function subscribeOnline(cb: () => void) {
 const useOnline = () =>
   useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
 
+/** Points so far from the side that counts: the XI after auto-subs, or all 15 on Bench Boost (before any hit). */
+export function scoreSoFar(view: TrackerView): number {
+  return view.rows.filter((r) => !r.isBench || r.subbedIn || view.benchBoost).reduce((sum, r) => sum + r.pointsSoFar, 0);
+}
+
+/** The live score the header shows: points net of any hit, and the estimated overall rank. */
+export type LiveScore = { gameweek: number; points: number; rank: number | null };
+
 export default function LiveTracker({
   teamId,
   onActive,
   onWeek,
+  onScore,
   form = [],
 }: {
+  // Told the live score after each poll, so the header can carry it while you scroll (Nat, 19 Dec).
+  onScore?: (score: LiveScore | null) => void;
   /** the manager's gameweek points from their history; the card keeps the last 7 before the live week */
   form?: { gameweek: number; points: number }[];
   // Told whenever matches go live or stop, so other cards can make way.
@@ -177,6 +189,20 @@ export default function LiveTracker({
     [polls],
   );
 
+  // the header carries the score only while matches are on and one has kicked off: a 0 before
+  // kickoff says nothing, and once the week is done the header goes back to rank and season points
+  // ...and only while polls are landing: offline or failing, the panel says how old it is, so a
+  // pulsing header score would claim to be live when it isn't
+  const shown = Boolean(polls.cur && view && active && !error && online && polls.cur.fixtures.some((f) => f.started));
+  const points = shown && view ? Math.round(scoreSoFar(view) - view.hit) : null;
+  const rank = shown && view ? (view.estimatedRank?.rank ?? null) : null;
+  const gw = polls.cur?.gameweek ?? null;
+  useEffect(() => {
+    onScore?.(points != null && gw != null ? { gameweek: gw, points, rank } : null);
+  }, [points, rank, gw, onScore]);
+  // a tracker that goes away (team change, sign-out) must not leave its score in the header
+  useEffect(() => () => onScore?.(null), [onScore]);
+
   if (loading) return <TrackerSkeleton />;
   // First load failed outright (no live payload at all) -- still show
   // whatever we have (last result, and the deadline once a payload lands).
@@ -284,8 +310,7 @@ function TrackerPanel({
   // Still to play keeps only your own lines; without the card, it still carries them.
   const vsCardShown = Boolean(payload.eoGroups?.top1k || payload.eoGroups?.overall) && vs.chosen != null;
   const stillToPlayLines = vsCardShown ? threatLines.filter((l) => l.kind === "yours") : threatLines;
-  const starters = view.rows.filter((r) => !r.isBench || r.subbedIn || view.benchBoost);
-  const currentScore = starters.reduce((sum, r) => sum + r.pointsSoFar, 0);
+  const currentScore = scoreSoFar(view);
 
   // Safety score: score above this and you're in the clear (green) --
   // reframed from the raw par/gap numbers, which read as unexplained jargon
@@ -326,39 +351,51 @@ function TrackerPanel({
         </p>
       )}
 
-      <DuelMini refreshKey={lastOk} />
-
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+      {/* one scoreboard row, so the pitch starts higher (Nat, 19 Dec): the rank is written
+          compact ("~92k"), with the full figure for screen readers and on hover */}
+      <div className={`grid gap-x-3 gap-y-3 ${view.estimatedRank ? "grid-cols-3" : "grid-cols-2"}`} data-testid="live-scoreboard">
         <div>
-          <div className="stat text-4xl leading-none">{(currentScore - view.hit).toFixed(0)}</div>
+          <div className="stat text-3xl leading-none">{(currentScore - view.hit).toFixed(0)}</div>
           <div className="eyebrow mt-1">
-            current score{view.hit > 0 ? ` · ${currentScore.toFixed(0)} − ${view.hit} hit` : ""}
+            score{view.hit > 0 ? ` · ${currentScore.toFixed(0)} − ${view.hit} hit` : ""}
           </div>
         </div>
         <div>
-          <div className="stat stat-glow text-4xl leading-none">
+          <div className="stat stat-glow text-3xl leading-none">
             {(view.projectedTotal - view.hit).toFixed(1)}
           </div>
-          <div className="eyebrow mt-1">projected GW total{view.hit > 0 ? " · net of hit" : ""}</div>
+          <div className="eyebrow mt-1">projected{view.hit > 0 ? " · net of hit" : ""}</div>
         </div>
         {view.estimatedRank && (
-          <div>
-            <div className="stat text-4xl leading-none text-ink">
-              <RollingNumber value={view.estimatedRank.rank} prefix="~" lowerIsBetter />
+          <div title={`Estimated overall rank ~${view.estimatedRank.rank.toLocaleString("en-GB")}`}>
+            <div className="stat text-3xl leading-none text-ink" aria-hidden="true">
+              <RollingNumber value={view.estimatedRank.rank} prefix="~" lowerIsBetter format={compactRank} />
             </div>
+            <span className="sr-only">about {view.estimatedRank.rank.toLocaleString("en-GB")}</span>
             <div className="eyebrow mt-1">
-              est. overall rank
+              est. rank
               {payload.provisional && <span className="chip ml-1">provisional</span>}
             </div>
           </div>
         )}
       </div>
 
+      <DuelMini refreshKey={lastOk} />
+
       {!payload.dataChecked && view.rows.some((r) => r.subbedIn || r.subbedOut) && (
         <p className="text-xs text-ink-faint" data-testid="autosub-note">
           Auto-subs shown here are provisional: FPL confirms them when the gameweek ends.
         </p>
       )}
+
+      {/* the score and the pitch come first during a live week: the two things checked every few
+          minutes (Nat, 19 Dec). The safety line, Vs the field and the schedule follow. */}
+      <LivePitch
+        rows={view.rows}
+        gameweek={payload.gameweek}
+        cover={view.benchCover}
+        polledAt={lastOk ? Date.parse(lastOk) : 0}
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <span className={BAND_CLASS[view.band]}>{bandStatus[view.band]}</span>
@@ -378,8 +415,10 @@ function TrackerPanel({
         </p>
       )}
 
-      {/* the live answer people look for first sits right under the score, above the method note */}
+      {/* the live answer people look for next: am I gaining or losing on the field */}
       <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} form={beforeWeek(form, payload.gameweek)} />
+
+      <StillToPlayCard view={view} lines={stillToPlayLines} />
 
       <details className="text-xs text-ink-faint">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-ink-soft hover:text-ink">
@@ -422,14 +461,6 @@ function TrackerPanel({
         </div>
       </details>
 
-      <StillToPlayCard view={view} lines={stillToPlayLines} />
-
-      <LivePitch
-        rows={view.rows}
-        gameweek={payload.gameweek}
-        cover={view.benchCover}
-        polledAt={lastOk ? Date.parse(lastOk) : 0}
-      />
     </div>
   );
 }
