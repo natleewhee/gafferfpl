@@ -57,7 +57,7 @@ test("a benched player counts 0, and a subbed-in one counts 1", () => {
   assert.equal(m[starter.id], 0);
 });
 
-test("my live points from multipliers match the tracker's current score", () => {
+test("my live points from multipliers match the tracker's score", () => {
   const payload = live("live-a.json");
   const view = buildTracker(payload, null);
   const mine = myLivePoints(myMultipliers(view, null), payload.liveByElement);

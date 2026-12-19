@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { beforeDeadline } from "./beforeDeadline";
 
 /* The fixture ticker and the captain shortlist on the Squad tab. The owner's view reads the committed
  * forecast; the guest view is served the same payload from a mocked /api/forecast, edited to hold a blank
@@ -299,6 +300,7 @@ for (const tab of ["leagues", "live", "squad"]) {
 }
 
 test("switching from deep in Squad to another tab starts at the top of that tab", async ({ page }) => {
+  await page.clock.install({ time: beforeDeadline() }); // before the deadline the checklist makes Squad long enough to scroll deep
   await openSquad(page);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1200);

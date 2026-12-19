@@ -67,7 +67,7 @@ test("a player's timing: full time, playing now, or his kickoff", () => {
   const now = Date.parse("2026-10-11T13:48:00Z"); // 21:48 in Singapore
   assert.equal(playsText(p, 102, now), "full time");
   assert.equal(playsText(p, 101, now), "plays 23:30");
-  assert.equal(playsText(p, 101, Date.parse("2026-10-10T13:48:00Z")), "plays Tmr 23:30");
+  assert.equal(playsText(p, 101, Date.parse("2026-10-10T13:48:00Z")), "plays Sun 23:30");
   assert.equal(playsText(p, 5, now), "playing now"); // Van Dijk, mid-match in the fixture
   assert.equal(playsText(p, 12345, now), null); // nothing known
 });

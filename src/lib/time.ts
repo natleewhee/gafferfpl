@@ -69,15 +69,15 @@ function sgDayNumber(ms: number): number {
 }
 
 /** A kickoff short enough for a pitch tag, with the day when it isn't today (SGT):
- * "22:05" today, "Tmr 00:30" tomorrow, "Mon 01:30" later this week, "6 Dec 20:00" beyond.
- * A 00:30 kickoff is after midnight, so it reads as tomorrow, which is what it is. */
+ * "22:05" today, "Sun 00:30" later this week, "6 Dec 20:00" beyond. Tomorrow is named by its
+ * weekday too, as the "still to play" list above the pitch does, so one match never reads as
+ * "Tmr 01:30" on a tag and "Sun 01:30" in the list (Nat's screenshot, 19 Dec). */
 export function kickoffShort(iso: string | null, nowMs: number): string {
   const d = valid(iso);
   if (!d) return "—";
   const days = sgDayNumber(d.getTime()) - sgDayNumber(nowMs);
   const time = clockTime(iso);
   if (days <= 0) return time;
-  if (days === 1) return `Tmr ${time}`;
   if (days < 7) return `${d.toLocaleDateString("en-GB", { weekday: "short", timeZone: SGT })} ${time}`;
   return `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: SGT })} ${time}`;
 }
