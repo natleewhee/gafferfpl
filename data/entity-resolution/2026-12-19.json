@@ -1,6 +1,6 @@
 {
-  "bootstrapDate": "2026-12-05",
-  "generatedAt": "2026-12-05T11:39:56.801513+00:00",
+  "bootstrapDate": "2026-12-19",
+  "generatedAt": "2026-12-19T08:59:10.830661+00:00",
   "resolved": {
     "1": {
       "bySeason": {
@@ -3428,6 +3428,12 @@
       },
       "webName": "Jones"
     },
+    "678": {
+      "bySeason": {
+        "2023-24": 726
+      },
+      "webName": "Chambers"
+    },
     "68": {
       "bySeason": {
         "2023-24": 86,
@@ -3435,6 +3441,12 @@
         "2025-26": 84
       },
       "webName": "Tavernier"
+    },
+    "682": {
+      "bySeason": {
+        "2025-26": 832
+      },
+      "webName": "Ndiaye"
     },
     "69": {
       "bySeason": {
@@ -3675,13 +3687,13 @@
       "webName": "Milambo"
     }
   },
-  "resolvedCount": 519,
+  "resolvedCount": 521,
   "seasonsAttempted": [
     "2025-26",
     "2024-25",
     "2023-24"
   ],
-  "totalPlayers": 677,
+  "totalPlayers": 683,
   "unresolved": [
     {
       "ambiguousIn": [],
@@ -4189,6 +4201,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 680,
+      "matchedSeasons": [],
+      "normalizedName": "dan casey",
+      "webName": "Casey"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 273,
       "matchedSeasons": [],
       "normalizedName": "dillon phillips",
@@ -4637,6 +4656,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 683,
+      "matchedSeasons": [],
+      "normalizedName": "daniel armer",
+      "webName": "Armer"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 444,
       "matchedSeasons": [],
       "normalizedName": "ewen jaouen",
@@ -4714,6 +4740,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 681,
+      "matchedSeasons": [],
+      "normalizedName": "afner bernardinho ca",
+      "webName": "Bernardinho C\u00e1"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 479,
       "matchedSeasons": [],
       "normalizedName": "tyler bindon",
@@ -4732,6 +4765,13 @@
       "matchedSeasons": [],
       "normalizedName": "ousmane diomande",
       "webName": "Diomande"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 679,
+      "matchedSeasons": [],
+      "normalizedName": "grady mcdonnell",
+      "webName": "McDonnell"
     },
     {
       "ambiguousIn": [],
@@ -4790,5 +4830,5 @@
       "webName": "Proctor"
     }
   ],
-  "unresolvedCount": 158
+  "unresolvedCount": 162
 }
