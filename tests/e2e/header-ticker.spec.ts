@@ -12,7 +12,7 @@ test("the header shows GW, rank with a coloured change, and season points on one
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/?tab=squad");
   const ticker = page.getByTestId("header-ticker");
-  await expect(ticker).toContainText(/^GW\d+·\d+(\.\d)?[kM]?.*·\d+ pts$/);
+  await expect(ticker).toContainText(/^GW\d+·\d+(\.\d)?[kM]?.*·[\d,]+ pts$/ /* season points pass 1,000 by midseason */);
   // one line, inside the header beside the menu button
   const box = (await ticker.boundingBox())!;
   const lh = await ticker.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || 16);

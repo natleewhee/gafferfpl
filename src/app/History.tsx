@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import type { SeasonHistory } from "@/lib/snapshots";
 import { compactRank, rankSummary, rankY as rankYOf } from "@/lib/rankChart";
 import Delta from "./Delta";
@@ -183,13 +183,25 @@ export default function History({ history }: { history: SeasonHistory }) {
                 <li key={g.gameweek} className="flex items-start gap-3 py-1.5">
                   <span className="w-9 font-mono text-ink-faint">GW{g.gameweek}</span>
                   <span className="stat w-8 text-ink">{g.points}</span>
-                  {g.hit > 0 && <span className="text-[var(--danger)]">−{g.hit}</span>}
-                  <span className="min-w-0 flex-1 text-ink-faint">
-                    bench {g.benchPoints ?? "—"} · GWR {compactRank(g.rank)} · OR{" "}
-                    {compactRank(g.overallRank)} · £{g.teamValue.toFixed(1)}
+                  {/* a hit is a cost, not an error: the amber of every other bad number (red is for errors) */}
+                  {g.hit > 0 && <span className="text-[var(--down)]">−{g.hit}</span>}
+                  {/* each figure keeps its label: at 360px "OR" ended one line and "193k" began the next */}
+                  <span className="min-w-0 flex-1 text-ink-faint" data-testid="history-row-detail">
+                    {[
+                      `bench ${g.benchPoints ?? "—"}`,
+                      `GWR ${compactRank(g.rank)}`,
+                      `OR ${compactRank(g.overallRank)}`,
+                      `£${g.teamValue.toFixed(1)}`,
+                    ].map((part, i) => (
+                      // the separator sits outside the unbreakable part, so lines break between figures
+                      <Fragment key={part}>
+                        {i > 0 && " · "}
+                        <span className="whitespace-nowrap">{part}</span>
+                      </Fragment>
+                    ))}
                   </span>
                   {scored && (
-                    <span className="font-mono text-xs text-ink-soft">
+                    <span className="shrink-0 whitespace-nowrap font-mono text-xs text-ink-soft" data-testid="history-row-mvb">
                       <span aria-hidden>
                         m{mvb.model} b{mvb.baseline}
                       </span>

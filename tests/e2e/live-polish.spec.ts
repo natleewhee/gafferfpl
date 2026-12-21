@@ -113,3 +113,36 @@ test("on the live 3D pitch a double's two clubs hang side by side, clear of the 
   expect(a.top).toBeGreaterThanOrEqual(pts - 1);
   await expect(legs.first()).toHaveCSS("text-decoration-line", "line-through");
 });
+
+test("each hanging chip paints over the row in front, so no club code is hidden at 360px", async ({ page }) => {
+  await openLive(page, "3d", 360);
+  const tags = page.locator("[data-team-half='now'] [data-tag-layer] [data-tag]");
+  await expect(tags).toHaveCount(11, { timeout: 15000 });
+  await page.waitForTimeout(1500);
+  const bad = await tags.evaluateAll((els) => {
+    const z = (e: Element) => Number((e as HTMLElement).style.zIndex || 0);
+    const out: string[] = [];
+    for (const tag of els) {
+      const chip = tag.querySelector("[data-opp-hang]");
+      if (!chip) continue;
+      const c = chip.getBoundingClientRect();
+      for (const other of els) {
+        if (other === tag) continue;
+        const o = other.getBoundingClientRect();
+        const meets = c.left < o.right && o.left < c.right && c.top < o.bottom && o.top < c.bottom;
+        if (meets && z(other) >= z(tag)) out.push(`${tag.textContent} under ${other.textContent}`);
+      }
+    }
+    return out;
+  });
+  expect(bad, "a chip under another tag").toEqual([]);  // a tag with a rising points float goes above every row, so the +6 is never under the tag above
+  const lifted = await tags.last().evaluate((el) => {
+    const f = document.createElement("span");
+    f.className = "fx-float";
+    el.appendChild(f);
+    const z = Number(getComputedStyle(el).zIndex);
+    f.remove();
+    return z;
+  });
+  expect(lifted).toBe(200);
+});
