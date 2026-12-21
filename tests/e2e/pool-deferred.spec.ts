@@ -64,9 +64,14 @@ test("saved transfers show applied before the full pool arrives, and the Replace
   // the committed overrides file holds the transfer to check; skip if a nightly rebuild has cleared it
   const pool = (await (await request.get("/api/pool")).json()).pool as { id: number; webName: string }[];
   const fs = await import("node:fs");
-  const file = JSON.parse(fs.readFileSync("data/overrides/transfers.json", "utf8")) as { transfers: { in: number; out: number }[] };
+  const file = JSON.parse(fs.readFileSync("data/overrides/transfers.json", "utf8")) as { basedOnGw: number; transfers: { in: number; out: number }[] };
   const t = file.transfers[0];
   test.skip(!t, "no saved transfer in the committed data");
+  // the app applies saved transfers only to the forecast they were made against (AppShell: basedOnGw
+  // === basedOnGameweek); once the forecast moves on, the committed one is shown nowhere (from GW17)
+  const forecasts = fs.readdirSync("data/forecast").filter((f) => /^gw\d+\.json$/.test(f)).sort((a, b) => Number(a.slice(2, -5)) - Number(b.slice(2, -5)));
+  const latest = JSON.parse(fs.readFileSync(`data/forecast/${forecasts.at(-1)}`, "utf8")) as { basedOnGameweek: number };
+  test.skip(file.basedOnGw !== latest.basedOnGameweek, `the committed saved transfer is for GW${file.basedOnGw + 1}, the forecast has moved on`);
   const inName = pool.find((p) => p.id === t.in)?.webName;
   const outName = pool.find((p) => p.id === t.out)?.webName;
   test.skip(!inName || !outName, "saved transfer players not in this pool");

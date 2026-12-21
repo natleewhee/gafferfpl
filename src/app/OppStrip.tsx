@@ -26,12 +26,13 @@ export default function OppStrip({ legs, size = "md" }: { legs: OppLeg[]; size?:
       {legs.map((l, i) => (
         <span
           key={i}
-          className={`block whitespace-nowrap rounded-[3px] px-1 text-center font-mono ${text} font-semibold leading-tight`}
+          className={`block whitespace-nowrap rounded-[3px] px-1 text-center font-mono ${text} font-semibold leading-tight ${l.over ? "line-through opacity-75" : ""}`}
           // dark text on every FDR colour: all five are light enough to read it at 4.5:1 or better
           // no rating: an uncoloured block, never FDR 3's grey
           style={l.fdr != null ? { background: fdrColor(l.fdr), color: "#0b1220" } : { background: "rgba(255,255,255,0.1)", color: "var(--ink)" }}
           title={l.fdr != null ? `FPL difficulty ${l.fdr} of 5` : "FPL difficulty not known"}
           data-fdr={l.fdr ?? ""}
+          data-over={l.over ? "true" : undefined}
         >
           {l.label}
           {l.tail && <span className="group-data-[tag-size=xs]:hidden">{l.tail}</span>}

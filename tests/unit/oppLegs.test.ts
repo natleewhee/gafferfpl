@@ -27,3 +27,16 @@ test("the live row gives one leg per fixture, each with its own difficulty", () 
   // an older payload without the second rating still shows the second fixture, uncoloured
   assert.deepEqual(liveLegs({ opponent: "CHE (H)", fdrRating: 4, otherOpponents: ["BOU (A)"] })[1], { label: "BOU (A)", fdr: null });
 });
+
+test("a double's played leg is said as played, and the live row keeps kickoff order when it has legs", () => {
+  assert.equal(
+    spokenLegs([{ label: "ARS (A)", fdr: 4, over: true }, { label: "BOU (H)", fdr: 2 }]),
+    "ARS away, difficulty 4, played and BOU home, difficulty 2",
+  );
+  const legs = [
+    { label: "ARS (A)", fdr: 4, over: true },
+    { label: "BOU (H)", fdr: 2, over: false },
+  ];
+  // the current fixture is now BOU, but the strip still reads ARS then BOU
+  assert.deepEqual(liveLegs({ opponent: "BOU (H)", fdrRating: 2, otherOpponents: ["ARS (A)"], otherFdrRatings: [4], legs }), legs);
+});
