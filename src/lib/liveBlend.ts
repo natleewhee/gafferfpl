@@ -62,6 +62,9 @@ export type LiveSquadPlayer = {
   otherOpponents: string[];
   /** FPL's difficulty for each of otherOpponents, in the same order. */
   otherFdrRatings: (number | null)[];
+  /** Every fixture this gameweek in kickoff order, for the opponent strip: a double's legs stay in
+   * the order they're played, instead of swapping once the first one ends. `over` marks a played leg. */
+  legs?: { label: string; fdr: number | null; over: boolean }[];
   hasComponents: boolean; // false when the snapshot has no baked xP for this pick
   kickoffTime: string | null; // this gameweek's own fixture kickoff, for a not-yet-started player
   fdrRating: number | null; // FPL's 1 (easiest) .. 5 (hardest) for this gameweek's opponent
@@ -388,6 +391,14 @@ export function buildLivePayload(args: {
       otherFdrRatings: list
         .filter((x) => x !== f)
         .map((x) => (x.team_h === teamId ? x.team_h_difficulty : x.team_a_difficulty) ?? null),
+      legs: list.map((x) => {
+        const h = x.team_h === teamId;
+        return {
+          label: `${teamName.get(h ? x.team_a : x.team_h) ?? "???"} (${h ? "H" : "A"})`,
+          fdr: (h ? x.team_h_difficulty : x.team_a_difficulty) ?? null,
+          over: list.length > 1 && isFixtureOver(x),
+        };
+      }),
       hasComponents: Boolean(components[String(p.element)]),
       kickoffTime: f?.kickoff_time ?? null,
       fdrRating,
@@ -532,6 +543,7 @@ export type TrackerRow = {
   opponent: string | null;
   otherOpponents: string[];
   otherFdrRatings: (number | null)[];
+  legs?: { label: string; fdr: number | null; over: boolean }[];
   status: PlayerStatus;
   minutes: number;
   pointsSoFar: number;
@@ -877,6 +889,7 @@ export function buildTracker(payload: LivePayload, prev: LivePayload | null): Tr
       opponent: sp.opponent,
       otherOpponents: sp.otherOpponents,
       otherFdrRatings: sp.otherFdrRatings,
+      legs: sp.legs,
       status: statusById[sp.id],
       minutes: payload.liveByElement[sp.id]?.minutes ?? 0,
       pointsSoFar: proj.pointsSoFar * multiplier,
@@ -918,7 +931,14 @@ export function buildTracker(payload: LivePayload, prev: LivePayload | null): Tr
 
 
 /** A live row's fixtures this gameweek as opponent-strip legs ("CHE (H)" with its difficulty). */
-export function liveLegs(row: { opponent: string | null; fdrRating: number | null; otherOpponents?: string[]; otherFdrRatings?: (number | null)[] }): { label: string; fdr: number | null }[] {
+export function liveLegs(row: {
+  opponent: string | null;
+  fdrRating: number | null;
+  otherOpponents?: string[];
+  otherFdrRatings?: (number | null)[];
+  legs?: { label: string; fdr: number | null; over: boolean }[];
+}): { label: string; fdr: number | null; over?: boolean }[] {
+  if (row.legs?.length) return row.legs;
   if (!row.opponent) return [];
   return [
     { label: row.opponent, fdr: row.fdrRating },

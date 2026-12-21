@@ -318,12 +318,12 @@ export default function Pitch3D({
         </span>
       ));
   // "BOU H", without the brackets the 2D tags use, to keep 3D tags narrow (Nat's option A, 16 Dec);
-  // a number-only tag keeps "BOU" and drops the H, which would not fit
-  const oppStrip = (legs: OppLeg[]) => (
+  // a number-only tag keeps "BOU" and drops the H, which would not fit; the live pitch hangs the club code alone (codeOnly)
+  const oppStrip = (legs: OppLeg[], codeOnly = false) => (
     <OppStrip
       legs={legs.map((l) => {
         const m = /^(.+) \(([HA])\)$/.exec(l.label);
-        return m ? { ...l, label: m[1], tail: ` ${m[2]}` } : l;
+        return m ? { ...l, label: m[1], tail: codeOnly ? undefined : ` ${m[2]}` } : l;
       })}
       size="sm"
     />
@@ -331,7 +331,7 @@ export default function Pitch3D({
   const floating = (p: Pitch3DPlayer) =>
     tagEl(
       p,
-      `group pointer-events-auto absolute left-0 top-0 flex flex-col items-center rounded-md border border-white/15 bg-[rgba(8,16,24,0.82)] leading-tight text-ink will-change-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] data-[tag-size=sm]:max-w-[3.6rem] data-[tag-size=xs]:max-w-[2.6rem] ${compact ? "max-w-[4.4rem] px-1 py-0" : "max-w-[9rem] px-1.5 py-px"}`,
+      `group pointer-events-auto absolute left-0 top-0 flex flex-col items-center rounded-md border ${oppBelow && p.opp ? "pb-1.5" : ""} border-white/15 bg-[rgba(8,16,24,0.82)] leading-tight text-ink will-change-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] data-[tag-size=sm]:max-w-[3.6rem] data-[tag-size=xs]:max-w-[2.6rem] ${compact ? "max-w-[4.4rem] px-1 py-0" : "max-w-[9rem] px-1.5 py-px"}`,
       <>
         {floatsFor(p.id)}
         <span className={`flex max-w-full items-center ${compact ? "gap-0.5" : "gap-1"} group-data-[tag-size=xs]:hidden`}>
@@ -348,7 +348,14 @@ export default function Pitch3D({
           {!compact && badges(p, "text-[10px] leading-none")}
           {p.opp && !oppBelow && <span className="shrink-0 [&>span]:mt-0">{oppStrip(p.opp)}</span>}
         </span>
-        {p.opp && oppBelow && <span className="block w-full pb-px">{oppStrip(p.opp)}</span>}
+        {/* live: the opponent hangs off the tag's bottom edge, over the player's head, so it adds
+            nothing to the tag's size. As a third line it made every phone tag shrink to
+            number-only and lose its name (19 Dec). */}
+        {p.opp && oppBelow && (
+          <span className="pointer-events-none absolute left-1/2 top-full z-[1] -translate-x-1/2 -translate-y-[45%] [&>span]:mt-0 [&>span]:flex-row [&>span]:gap-0.5" data-opp-hang>
+            {oppStrip(p.opp, true)}
+          </span>
+        )}
       </>,
     );
 

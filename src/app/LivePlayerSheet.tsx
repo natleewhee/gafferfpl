@@ -1,8 +1,9 @@
 "use client";
 
 import type { TrackerRow } from "@/lib/liveBlend";
-import { fdrColor } from "@/lib/teamColors";
-import { parseOpponent, sgKickoff, statLabel, visibleBreakdown } from "@/lib/liveLabels";
+import { liveLegs } from "@/lib/liveBlend";
+import OppStrip from "./OppStrip";
+import { sgKickoff, statLabel, visibleBreakdown } from "@/lib/liveLabels";
 import BottomSheet from "./BottomSheet";
 
 export function statusText(row: TrackerRow): string {
@@ -34,7 +35,6 @@ export default function LivePlayerSheet({
   /** Open as a short card first (used with the 3D pitch). */
   peek?: boolean;
 }) {
-  const opp = parseOpponent(row.opponent);
   const lines = visibleBreakdown(row.breakdown);
   const stillToCome = row.status === "notStarted" || row.status === "playing";
 
@@ -46,22 +46,16 @@ export default function LivePlayerSheet({
             {row.position} · GW{gameweek}
           </p>
           <h3 className="truncate text-lg font-semibold text-ink">{row.webName}</h3>
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-soft">
-            {opp ? (
-              <>
-                {row.fdrRating != null && (
-                  <span className="h-2 w-2 rounded-full" style={{ background: fdrColor(row.fdrRating) }} />
-                )}
-                {opp.home ? "v" : "@"} {opp.team} ·{" "}
-              </>
-            ) : null}
-            {statusText(row)}
-          </p>
-          {(row.otherOpponents?.length ?? 0) > 0 && (
-            <p className="mt-0.5 text-xs text-ink-faint">
-              Double gameweek · also {row.otherOpponents!.join(", ")}
-            </p>
-          )}
+          {/* the same opponent blocks as the pitch tag (Nat's option A, 16 Dec), side by side in a double */}
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
+            {liveLegs(row).length > 0 && (
+              <span className="flex gap-1 [&>span]:mt-0 [&>span]:w-auto [&>span]:flex-row">
+                <OppStrip legs={liveLegs(row)} />
+              </span>
+            )}
+            <span>{statusText(row)}</span>
+          </div>
+          {liveLegs(row).length > 1 && <p className="mt-0.5 text-xs text-ink-faint">Double gameweek: two matches</p>}
         </div>
         <div className="shrink-0 text-right">
           <div className="stat stat-glow text-3xl leading-none">{row.pointsSoFar.toFixed(0)}</div>

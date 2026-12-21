@@ -356,15 +356,13 @@ function TrackerPanel({
       <div className={`grid gap-x-3 gap-y-3 ${view.estimatedRank ? "grid-cols-3" : "grid-cols-2"}`} data-testid="live-scoreboard">
         <div>
           <div className="stat text-3xl leading-none">{(currentScore - view.hit).toFixed(0)}</div>
-          <div className="eyebrow mt-1">
-            score{view.hit > 0 ? ` · ${currentScore.toFixed(0)} − ${view.hit} hit` : ""}
-          </div>
+          <div className="eyebrow mt-1">score</div>
         </div>
         <div>
           <div className="stat stat-glow text-3xl leading-none">
             {(view.projectedTotal - view.hit).toFixed(1)}
           </div>
-          <div className="eyebrow mt-1">projected{view.hit > 0 ? " · net of hit" : ""}</div>
+          <div className="eyebrow mt-1">projected</div>
         </div>
         {view.estimatedRank && (
           <div title={`Estimated overall rank ~${view.estimatedRank.rank.toLocaleString("en-GB")}`}>
@@ -379,6 +377,12 @@ function TrackerPanel({
           </div>
         )}
       </div>
+      {view.hit > 0 && (
+        // its own line: in a three-column row "score · 52 − 4 hit" wrapped to three lines at 360px
+        <p className="-mt-1 text-xs text-ink-faint" data-testid="hit-note">
+          Score and projection are after your −{view.hit} hit ({currentScore.toFixed(0)} before it).
+        </p>
+      )}
 
       <DuelMini refreshKey={lastOk} />
 

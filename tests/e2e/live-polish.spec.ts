@@ -1,0 +1,115 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/* Live week polish, 21 Dec: names stay on the live 3D pitch on a phone, a hit gets its own line
+ * under the scoreboard, and a double gameweek's two fixtures stay in kickoff order. */
+
+const OWNER = "1168513";
+const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
+const LIVE = JSON.parse(readFileSync(join(__dirname, "fixtures", "live-a.json"), "utf8"));
+
+async function openLive(page: Page, view: "2d" | "3d", width: number, edit?: (d: typeof LIVE) => void) {
+  const body = structuredClone(LIVE);
+  edit?.(body);
+  await page.context().addCookies([{ name: "fpl_team_id", value: OWNER, url: ORIGIN }]);
+  await page.addInitScript((v) => {
+    try { localStorage.setItem("fpl-pitch-view", v); } catch {}
+    (window as Window & { __gafferSkipFrameCheck?: boolean }).__gafferSkipFrameCheck = true;
+  }, view);
+  await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/live*", (r) =>
+    r.request().url().includes("squad=1")
+      ? r.fulfill({ status: 503, contentType: "application/json", body: "{}" })
+      : r.fulfill({ contentType: "application/json", body: JSON.stringify(body) }),
+  );
+  await page.setViewportSize({ width, height: 844 });
+  await page.goto("/?tab=live");
+}
+
+for (const width of [360, 390]) {
+  test(`the live 3D pitch keeps every name at ${width}px, with the opponent under each tag`, async ({ page }) => {
+    await openLive(page, "3d", width);
+    const now = page.locator("[data-team-half='now']");
+    const tags = now.getByTestId("pitch3d").first().locator("[data-tag-layer] [data-tag]");
+    await expect(tags).toHaveCount(11, { timeout: 15000 });
+    await page.waitForTimeout(1500); // let the tag layout settle
+    const info = await tags.evaluateAll((els) =>
+      els.map((e) => {
+        const chip = e.querySelector("[data-opp-hang]");
+        return {
+          size: (e as HTMLElement).dataset.tagSize ?? "full",
+          chip: chip ? chip.getBoundingClientRect().toJSON() : null,
+          fdr: chip?.querySelector("[data-fdr]") != null,
+        };
+      }),
+    );
+    for (const t of info) {
+      expect(t.size, "names are not dropped to number-only").not.toBe("xs");
+      expect(t.chip, "each tag carries its opponent").not.toBeNull();
+      expect(t.fdr).toBe(true);
+    }
+    // the hanging chips never sit on each other
+    const boxes = info.map((t) => t.chip as DOMRect);
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], b = boxes[j];
+        expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `chips ${i} and ${j} overlap`).toBe(true);
+      }
+  });
+}
+
+test("a hit is written once, under the scoreboard, instead of wrapping the score label", async ({ page }) => {
+  await openLive(page, "2d", 360, (d) => {
+    d.picks.hit = 4;
+  });
+  const note = page.getByTestId("hit-note");
+  await expect(note).toBeVisible({ timeout: 15000 });
+  await expect(note).toContainText("after your −4 hit");
+  const board = page.getByTestId("live-scoreboard");
+  const labels = await board.locator(".eyebrow").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+  for (const h of labels) expect(h, "each label stays on one line").toBeLessThan(20);
+});
+
+test("a double gameweek keeps its fixtures in kickoff order, the played one faded", async ({ page }) => {
+  await openLive(page, "2d", 390, (d) => {
+    const konsa = d.squad.find((s: { id: number }) => s.id === 2);
+    konsa.legs = [
+      { label: "ARS (A)", fdr: 4, over: true },
+      { label: "BOU (H)", fdr: 2, over: false },
+    ];
+  });
+  const token = page.locator("[data-team-half='now']").getByRole("button", { name: /^Konsa,/ }).first();
+  await token.waitFor({ timeout: 15000 });
+  const legs = token.getByTestId("opp-strip").locator("[data-fdr]");
+  await expect(legs).toHaveText(["ARS (A)", "BOU (H)"]);
+  await expect(legs.first()).toHaveAttribute("data-over", "true");
+  await expect(legs.nth(1)).not.toHaveAttribute("data-over", "true");
+  expect(await token.getAttribute("aria-label")).toMatch(/ARS away, difficulty 4, played and BOU home, difficulty 2/);
+  // the player sheet shows the same two blocks
+  await token.click();
+  const sheet = page.getByRole("dialog", { name: /Konsa live points/ });
+  await expect(sheet.getByTestId("opp-strip").locator("[data-fdr]")).toHaveText(["ARS (A)", "BOU (H)"]);
+  await expect(sheet).toContainText("Double gameweek");
+});
+
+test("on the live 3D pitch a double's two clubs hang side by side, clear of the tag's own text", async ({ page }) => {
+  await openLive(page, "3d", 390, (d) => {
+    const konsa = d.squad.find((s: { id: number }) => s.id === 2);
+    konsa.legs = [
+      { label: "ARS (A)", fdr: 4, over: true },
+      { label: "BOU (H)", fdr: 2, over: false },
+    ];
+  });
+  const tag = page.locator("[data-team-half='now'] [data-tag-layer] [data-tag]").filter({ hasText: "Konsa" }).first();
+  await tag.waitFor({ timeout: 15000 });
+  await page.waitForTimeout(1500);
+  const legs = tag.locator("[data-opp-hang] [data-fdr]");
+  await expect(legs).toHaveText(["ARS", "BOU"]);
+  const [a, b] = await legs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+  expect(Math.abs(a.top - b.top), "one row, not stacked").toBeLessThan(2);
+  // the chip may sit on the tag's bottom edge, never on its points line
+  const pts = await tag.locator("span.font-mono").first().evaluate((e) => e.getBoundingClientRect().bottom);
+  expect(a.top).toBeGreaterThanOrEqual(pts - 1);
+  await expect(legs.first()).toHaveCSS("text-decoration-line", "line-through");
+});
