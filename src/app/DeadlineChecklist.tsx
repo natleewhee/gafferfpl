@@ -6,7 +6,8 @@ import { chipChecklist } from "@/lib/chips";
 import { availabilityFlag, hasRiskData, risksForGameweek } from "@/lib/availability";
 import { NO_PRICE_DATA, priceRow } from "@/lib/priceWatch";
 import { countdown, sgDateTime } from "@/lib/time";
-import { lineupFor, resolveSwaps, type PendingSwap } from "@/lib/squadView";
+import type { PendingSwap } from "@/lib/squadView";
+import { bestTransfer, captainPick, transferSentence } from "@/lib/weekDigest";
 
 type RowStatus = "ok" | "amber" | "red" | "info";
 
@@ -196,28 +197,10 @@ export default function DeadlineChecklist({
   const priceMoved = forecast.squad.players.some((p) => Number.isFinite(p.priceWatch?.changeThisGw) && p.priceWatch!.changeThisGw !== 0);
   const priceFold = price.status === "ok" && priceCovered === forecast.squad.players.length && !priceMoved;
 
-  const topScenario = forecast.scenarios.byHorizon["1"]?.[0] ?? null;
-  const transferDetail = !topScenario
-    ? "No transfer scenario available yet."
-    : topScenario.transfersIn.length === 0
-      ? "Rolling your transfer is the best move this week — no swap clears the gap."
-      : `Best move: ${topScenario.transfersOut.map((p) => p.webName).join(", ")} → ${topScenario.transfersIn
-          .map((p) => p.webName)
-          .join(", ")} (${topScenario.netPoints >= 0 ? "+" : ""}${topScenario.netPoints.toFixed(1)} net pts)`;
+  const transferDetail = transferSentence(bestTransfer(forecast));
 
-  // The captain the pitch shows: the model's, unless saved or made transfers moved the armband.
-  const resolved = resolveSwaps(forecast, liveSquad, pending, pool);
-  const lineup = lineupFor(forecast, resolved);
-  const byPlayerId = new Map(forecast.squad.players.map((p) => [p.id, p]));
-  const nameOf = (id: number | null | undefined) =>
-    id == null ? null : (resolved.swaps.get(id)?.webName ?? byPlayerId.get(id)?.webName ?? null);
-  const swapped = resolved.swaps.size > 0;
-  const capMoved = !!lineup && swapped && lineup.captainChanged;
-  const viceMoved = !!lineup && swapped && !capMoved && lineup.viceChanged;
-  const moved = capMoved || viceMoved;
-  const captainName = moved ? nameOf(lineup!.captain) : (forecast.captain?.webName ?? null);
-  const viceName = moved ? nameOf(lineup!.vice) : (forecast.viceCaptain?.webName ?? null);
-  const edge = moved ? null : forecast.captainEdge; // the edge was the model's captain over the model's vice
+  // The captain the pitch shows (shared with the "at a glance" digest).
+  const { name: captainName, viceName, edge, capMoved, viceMoved } = captainPick(forecast, liveSquad, pending, pool);
   const captainStatus: RowStatus = !captainName ? "amber" : capMoved || edge?.label === "coin-flip" ? "amber" : "ok";
   const captainDetail = !captainName
     ? "No captain picked yet."
@@ -248,7 +231,7 @@ export default function DeadlineChecklist({
   if (benchStatus === "ok") clear.push({ label: "Bench order", short: "bench order looks fine", detail: benchDetail });
 
   return (
-    <div className="panel rise space-y-1 p-3 sm:p-4">
+    <div className="panel rise space-y-1 p-3 sm:p-4" data-testid="decisions">
       <div className="mb-1 flex items-center justify-between gap-2">
         <h2 className="font-mono text-[13px] font-bold tracking-[0.12em] text-ink">
           THIS WEEK&rsquo;S DECISIONS

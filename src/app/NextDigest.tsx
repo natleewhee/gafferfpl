@@ -1,0 +1,200 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Forecast } from "@/lib/snapshots";
+import type { PendingSwap } from "@/lib/squadView";
+import { availabilityFlag, hasRiskData, risksForGameweek } from "@/lib/availability";
+import { countdown } from "@/lib/time";
+import { bestTransfer, captainPick } from "@/lib/weekDigest";
+
+/* "GW17 at a glance": the Next half's three answers above the pitch, each a tap from its section.
+ * Nat (11 Dec) skipped the pitch and decisions as "too long to scroll to"; at 360px the decisions
+ * started ~1,100px down. The pitch stays first below this card, as he chose. */
+
+function jumpTo(...selectors: string[]) {
+  // the first section that is on the page (the captain shortlist can be absent)
+  const el = selectors.map((s) => document.querySelector<HTMLElement>(s)).find((x) => x != null) ?? null;
+  const target = el?.closest<HTMLElement>(".panel") ?? el;
+  if (!target) return;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  // clear of the sticky header, whatever its height
+  const header = document.querySelector("header");
+  const top = target.getBoundingClientRect().top + window.scrollY - (header?.getBoundingClientRect().bottom ?? 0) - 8;
+  window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  // keyboard and screen-reader users land there too
+  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+}
+
+function Row({
+  label,
+  tone,
+  onClick,
+  testId,
+  goesTo,
+  children,
+}: {
+  label: string;
+  tone: "ok" | "warn" | "info";
+  onClick: () => void;
+  testId: string;
+  /** said to screen readers after the row: where the tap goes */
+  goesTo: string;
+  children: React.ReactNode;
+}) {
+  const dot = tone === "ok" ? "var(--accent)" : tone === "warn" ? "var(--warn)" : "var(--ink-soft)";
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onClick}
+        data-testid={testId}
+        className="flex min-h-11 w-full items-start gap-2 rounded-lg px-1 py-1.5 text-left hover:bg-white/[0.03]"
+      >
+        <span className="mt-[5px] h-2 w-2 shrink-0 rounded-full" style={{ background: dot }} aria-hidden />
+        <span className="w-[4.6rem] shrink-0 text-xs font-medium text-ink-soft">{label}</span>
+        <span className="min-w-0 flex-1 text-xs text-ink">{children}</span>
+        <span className="sr-only">, go to {goesTo}</span>
+        <span className="shrink-0 text-xs text-ink-faint" aria-hidden>
+          ↓
+        </span>
+      </button>
+    </li>
+  );
+}
+
+export default function NextDigest({
+  forecast,
+  liveSquad,
+  pending,
+  pool,
+}: {
+  forecast: Forecast;
+  liveSquad?: { id: number; position: string }[] | null;
+  pending?: PendingSwap[];
+  pool?: Forecast["pool"];
+}) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const deadline = forecast.deadlineTime;
+  // like the decisions card: after the deadline these answers are about a week already locked
+  if (!deadline || Date.parse(deadline) <= nowMs) return null;
+
+  const cap = captainPick(forecast, liveSquad, pending, pool);
+  const move = bestTransfer(forecast);
+
+  const xi = new Set(forecast.squad.startingXi);
+  const flagged = forecast.squad.players
+    .filter((p) => xi.has(p.id))
+    .map((p) => ({ name: p.webName, flag: availabilityFlag(p.availability) }))
+    .filter((d) => d.flag != null);
+  // FPL's i/s/u/n are out, not doubts (the checklist's red), so they're named apart
+  const out = flagged.filter((d) => d.flag!.color === "var(--danger)").map((d) => d.name);
+  const doubts = flagged.filter((d) => d.flag!.color !== "var(--danger)").map((d) => d.name);
+  // FPL's risk data may be missing from a build, or cover only some players: say so, never "none"
+  const riskKnown = hasRiskData(forecast.squad.players);
+  const riskCovered = forecast.squad.players.filter((p) => Array.isArray(p.availability?.risks)).length;
+  const riskComplete = riskKnown && riskCovered === forecast.squad.players.length;
+  const banRisk = forecast.squad.players
+    .filter((p) => risksForGameweek(p.availability, forecast.targetGameweek).some((r) => r.kind === "suspension_risk"))
+    .map((p) => p.webName);
+  const loanRisk = forecast.squad.players
+    .filter((p) => risksForGameweek(p.availability, forecast.targetGameweek).some((r) => r.kind === "loan_ineligible"))
+    .map((p) => p.webName);
+  const watch = [
+    out.length ? `${out.join(", ")} ${out.length === 1 ? "is" : "are"} out` : null,
+    doubts.length ? `${doubts.join(", ")} ${doubts.length === 1 ? "is a doubt" : "are doubts"}` : null,
+    banRisk.length ? `${banRisk.join(", ")}: one yellow from a ban` : null,
+    loanRisk.length ? `${loanRisk.join(", ")}: can't face their parent club` : null,
+  ].filter((x): x is string => x != null);
+
+  const hoursLeft = (Date.parse(deadline) - nowMs) / 3_600_000;
+  const chipTone = hoursLeft < 3 ? "var(--danger)" : hoursLeft < 24 ? "var(--warn)" : "var(--ink-faint)";
+
+  return (
+    <section className="panel rise p-3" aria-labelledby="next-digest-title" data-testid="next-digest">
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <h2 id="next-digest-title" className="font-mono text-[13px] font-bold tracking-[0.12em] text-ink">
+          GW{forecast.targetGameweek} AT A GLANCE
+        </h2>
+        <span className="chip" style={{ color: chipTone, borderColor: chipTone }}>
+          {countdown(deadline, nowMs)}
+        </span>
+      </div>
+      <ul className="divide-y divide-[var(--line)]">
+        <Row
+          label="Captain"
+          tone={!cap.name || cap.capMoved || cap.edge?.label === "coin-flip" ? "warn" : "ok"}
+          onClick={() => jumpTo("[data-testid='captain-shortlist']", "[data-testid='decisions']")}
+          testId="digest-captain"
+          goesTo="the captain shortlist"
+        >
+          {cap.name ? (
+            <>
+              <span className="font-semibold">{cap.name}</span>
+              {cap.viceName && <span className="text-ink-soft"> · vice {cap.viceName}</span>}
+              {cap.edge && (
+                <span className="text-ink-soft">
+                  {" "}
+                  · {cap.edge.label} +{cap.edge.points.toFixed(1)}
+                </span>
+              )}
+              {cap.capMoved && <span className="text-[var(--warn)]"> · moved for your transfers</span>}
+            </>
+          ) : (
+            "No captain picked yet"
+          )}
+        </Row>
+        <Row
+          label="Transfer"
+          tone="info"
+          onClick={() => jumpTo("[data-testid='decisions']")}
+          testId="digest-transfer"
+          goesTo="this week's decisions"
+        >
+          {move.kind === "none" ? (
+            "No transfer scenario yet"
+          ) : move.kind === "roll" ? (
+            <>Roll it: no swap beats keeping your team</>
+          ) : (
+            <>
+              {move.out.join(", ")} → <span className="font-semibold">{move.in.join(", ")}</span>
+              {move.gain != null ? (
+                <span className="text-ink-soft">
+                  {" "}
+                  · <span className="font-mono">{move.gain >= 0 ? "+" : "−"}{Math.abs(move.gain).toFixed(1)}</span> pts vs rolling
+                </span>
+              ) : (
+                // rolling wasn't among the scenarios kept, so there is no gain to claim
+                <span className="text-ink-soft">
+                  {" "}
+                  · <span className="font-mono">{move.projected.toFixed(1)}</span> projected
+                </span>
+              )}
+              {move.hit > 0 && <span className="text-[var(--warn)]"> · −{move.hit} hit</span>}
+            </>
+          )}
+        </Row>
+        <Row
+          label="Watch"
+          tone={watch.length ? "warn" : riskComplete ? "ok" : "info"}
+          onClick={() => jumpTo("[data-testid='decisions']")}
+          testId="digest-watch"
+          goesTo="this week's decisions"
+        >
+          {watch.length
+            ? watch.join(" · ")
+            : !riskKnown
+              ? "No doubts in your XI · FPL ban-risk data not in this build yet"
+              : !riskComplete
+                ? `No doubts in your XI · no ban risks among the ${riskCovered} of ${forecast.squad.players.length} players FPL covers`
+                : "No doubts in your XI, no ban risks in your squad"}
+        </Row>
+      </ul>
+    </section>
+  );
+}

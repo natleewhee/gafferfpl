@@ -1,0 +1,82 @@
+/* The Next half's answers in one place: the captain the pitch shows and the week's best transfer.
+ * Shared by the "at a glance" digest and This week's decisions, so the two never disagree. */
+
+import type { Forecast } from "./snapshots";
+import { lineupFor, resolveSwaps, type PendingSwap } from "./squadView";
+
+export type CaptainPick = {
+  name: string | null;
+  viceName: string | null;
+  /** the model's captain over its vice; dropped once transfers move the armband */
+  edge: Forecast["captainEdge"] | null;
+  /** saved or made transfers moved the armband (capMoved) or only the vice (viceMoved) */
+  capMoved: boolean;
+  viceMoved: boolean;
+};
+
+/** The captain the pitch shows: the model's, unless saved or made transfers moved the armband. */
+export function captainPick(
+  forecast: Forecast,
+  liveSquad?: { id: number; position: string }[] | null,
+  pending?: PendingSwap[],
+  pool?: Forecast["pool"],
+): CaptainPick {
+  const resolved = resolveSwaps(forecast, liveSquad, pending, pool);
+  const lineup = lineupFor(forecast, resolved);
+  const byId = new Map(forecast.squad.players.map((p) => [p.id, p]));
+  const nameOf = (id: number | null | undefined) =>
+    id == null ? null : (resolved.swaps.get(id)?.webName ?? byId.get(id)?.webName ?? null);
+  const swapped = resolved.swaps.size > 0;
+  const capMoved = !!lineup && swapped && lineup.captainChanged;
+  const viceMoved = !!lineup && swapped && !capMoved && lineup.viceChanged;
+  const moved = capMoved || viceMoved;
+  return {
+    name: moved ? nameOf(lineup!.captain) : (forecast.captain?.webName ?? null),
+    viceName: moved ? nameOf(lineup!.vice) : (forecast.viceCaptain?.webName ?? null),
+    edge: moved ? null : (forecast.captainEdge ?? null),
+    capMoved,
+    viceMoved,
+  };
+}
+
+export type BestTransfer =
+  | { kind: "none" }
+  | { kind: "roll" }
+  | {
+      kind: "move";
+      out: string[];
+      in: string[];
+      /** the XI's projected points this week with the move, net of any hit */
+      projected: number;
+      /** what the move adds over rolling the transfer, when the roll is among the scenarios; else null */
+      gain: number | null;
+      hit: number;
+    };
+
+/** This week's best transfer. A scenario's netPoints is the whole XI's projected total, not a gain:
+ * the gain is measured against the no-transfer scenario of the same week (until 21 Dec the checklist
+ * printed the total, "+60.3 net pts", as if it were the gain). */
+export function bestTransfer(forecast: Forecast): BestTransfer {
+  const week = forecast.scenarios?.byHorizon["1"] ?? [];
+  const top = week[0];
+  if (!top) return { kind: "none" };
+  if (top.transfersIn.length === 0) return { kind: "roll" };
+  const roll = week.find((s) => s.transfersIn.length === 0);
+  return {
+    kind: "move",
+    out: top.transfersOut.map((p) => p.webName ?? "?"),
+    in: top.transfersIn.map((p) => p.webName ?? "?"),
+    projected: top.netPoints,
+    gain: roll ? top.netPoints - roll.netPoints : null,
+    hit: top.hitCost ?? 0,
+  };
+}
+
+/** "+2.2 pts on rolling it · 60.3 projected", or just the projection when the roll isn't listed. */
+export function transferSentence(t: BestTransfer): string {
+  if (t.kind === "none") return "No transfer scenario available yet.";
+  if (t.kind === "roll") return "Rolling your transfer is the best move this week — no swap clears the gap.";
+  const gain = t.gain == null ? "" : `${t.gain >= 0 ? "+" : "−"}${Math.abs(t.gain).toFixed(1)} pts on rolling it · `;
+  const hit = t.hit > 0 ? `, after a −${t.hit} hit` : "";
+  return `Best move: ${t.out.join(", ")} → ${t.in.join(", ")} (${gain}${t.projected.toFixed(1)} projected${hit})`;
+}
