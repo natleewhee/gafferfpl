@@ -1559,8 +1559,11 @@ test.describe("Opens on the right view for the week", () => {
     await mockLive(page, { current: "a" });
     await page.goto("/");
     const thumb = page.getByTestId("team-mode").locator(".team-mode-thumb");
-    await teamHalf(page, "Now").click();
-    await expect(thumb).toHaveAttribute("data-at", "now");
+    // a tap on the server-rendered buttons before hydration does nothing, so tap until it lands
+    await expect(async () => {
+      await teamHalf(page, "Now").click();
+      await expect(thumb).toHaveAttribute("data-at", "now", { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
     await teamHalf(page, "Next").click();
     await expect(thumb).toHaveAttribute("data-at", "next");
     const pitch = page.locator("[data-team-half='next'] [data-testid=pitch3d]");

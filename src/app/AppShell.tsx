@@ -27,6 +27,7 @@ import TransferStatus from "./TransferStatus";
 import SinceLastVisit from "./SinceLastVisit";
 import History from "./History";
 import LiveTracker, { type LiveScore } from "./LiveTracker";
+import NextDigest from "./NextDigest";
 import LeaguesPage from "./LeaguesPage";
 import RebuildButton from "./RebuildButton";
 import RecapCard from "./RecapCard";
@@ -1092,7 +1093,8 @@ export default function AppShell({
 
   const squadTab = (
     <>
-      {/* Next is "what to do": the model's XI first, then the checks behind it */}
+      {/* Next is "what to do": three answers at a glance, the model's XI, then the checks behind them */}
+      <NextDigest forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} />
       <Pitch forecast={forecast} transferTools={transferTools} liveSquad={liveSquad} />
       <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} phonePlan={isGuest} />
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />

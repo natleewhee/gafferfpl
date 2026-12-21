@@ -61,6 +61,9 @@ export default function TeamTab({
   useEffect(() => {
     const start = initialTeamMode(window.location.search, deadline, Date.now(), liveWeekLastKickoff);
     const startTimer = setTimeout(() => {
+      // a tap that landed first wins: this runs a tick after hydration, and overwrote a quick choice
+      // (the half-switch e2e test caught it, clicking Now in that tick and seeing Next)
+      if (chosen.current) return;
       modeRef.current = start;
       setMode(start);
     }, 0);
