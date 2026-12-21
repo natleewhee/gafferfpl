@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
+import { priceSignal, type PriceSignal } from "@/lib/priceWatch";
 import { recordError } from "@/lib/errorLog";
 import Carousel from "./Carousel";
 import type {
@@ -117,23 +118,56 @@ function pairTransfers(transfers: {
   return pairs;
 }
 
-function SwapPlayer({ player, direction }: { player: ScenarioPlayerRef; direction: "out" | "in" }) {
+/** FPL's price signal per player id (squad and pool), for the transfer pairs. */
+const PriceSignals = createContext<Map<number, PriceSignal>>(new Map());
+
+function SwapPlayer({
+  player,
+  direction,
+  priceMarks = true,
+}: {
+  player: ScenarioPlayerRef;
+  direction: "out" | "in";
+  /** off for a later week's plan row: "do it before the price moves" is advice for this week only */
+  priceMarks?: boolean;
+}) {
   const doubt = availabilityFlag(player.availability);
+  // the move worth making before FPL's overnight update: sell a faller, buy a riser (21 Dec)
+  const signal = useContext(PriceSignals).get(player.id) ?? null;
+  const act = priceMarks && (direction === "out" ? signal === "fall" : signal === "rise");
+  // name over price: side by side, "Branthwaite £5.5" shortened to "Branth…" in the 360px card
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-      {doubt && (
-        <span
-          className="h-1.5 w-1.5 shrink-0 rounded-full"
-          style={{ background: doubt.color }}
-          title={doubt.label}
-        />
-      )}
-      <span className={direction === "out" ? "text-ink-soft line-through" : "font-medium text-ink"}>
-        {player.webName ?? "?"}
+    <span className="flex min-w-0 flex-col leading-tight" title={player.webName ?? undefined}>
+      <span className="flex min-w-0 items-center gap-1">
+        {doubt && (
+          <span
+            className="h-1.5 w-1.5 shrink-0 rounded-full"
+            style={{ background: doubt.color }}
+            title={doubt.label}
+          />
+        )}
+        <span className={`min-w-0 truncate ${direction === "out" ? "text-ink-soft line-through" : "font-medium text-ink"}`}>
+          {player.webName ?? "?"}
+        </span>
       </span>
       {player.price != null && (
         <span className="font-mono text-xs tabular-nums text-ink-faint">
           £{player.price.toFixed(1)}
+          {act && (
+            // an action, not a good/bad move, so a label in the accent rather than a ▲/▼ in the delta colours
+            <span
+              className="block text-[var(--accent)]"
+              title={
+                direction === "out"
+                  ? "FPL's data says his price may fall soon. If you're selling him, doing it first can save up to £0.1m."
+                  : "FPL's data says his price may rise soon. Buying first saves the £0.1m."
+              }
+              data-testid="price-soon"
+            >
+              <span aria-hidden>{direction === "out" ? "sell first" : "buy first"}</span>
+              <span className="sr-only">{direction === "out" ? ", price may fall soon: sell first" : ", price may rise soon: buy first"}</span>
+            </span>
+          )}
         </span>
       )}
     </span>
@@ -149,9 +183,11 @@ function TransferPairs({
   transfersIn,
   transfersOut,
   why,
+  priceMarks = true,
 }: {
   transfersIn: ScenarioPlayerRef[];
   transfersOut: ScenarioPlayerRef[];
+  priceMarks?: boolean;
   /** With these, a collapsed "Why?" lists up to 3 reasons per swap (see whyThisPick.ts). */
   why?: { poolById: Map<number, PoolPlayer>; weeks: number[]; span?: string };
 }) {
@@ -166,10 +202,15 @@ function TransferPairs({
     <div className="space-y-1.5">
       {pairs.map(({ out, in_ }, i) => (
         <div key={`${out.id}-${in_.id}`} className="space-y-0.5">
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <SwapPlayer player={out} direction="out" />
-            <span className="text-ink-faint">→</span>
-            <SwapPlayer player={in_} direction="in" />
+          {/* out → in in three columns: the arrows line up down the card, and at 360px a long
+              name shortens instead of the pair breaking across two lines (21 Dec audit) */}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1.5 text-xs" data-testid="transfer-pair">
+            <SwapPlayer player={out} direction="out" priceMarks={priceMarks} />
+            <span className="leading-tight text-ink-faint">
+              <span aria-hidden>→</span>
+              <span className="sr-only">replaced by</span>
+            </span>
+            <SwapPlayer player={in_} direction="in" priceMarks={priceMarks} />
           </div>
           {open && reasons[i]?.length > 0 && (
             <ul className="list-disc pl-5 text-xs leading-snug text-ink-soft" data-testid="transfer-why">
@@ -660,6 +701,7 @@ function PlanWeekRow({
               transfersOut={week.transfersOut}
               // a plan week is the transfer for that week alone: name it, it may not be the next one
               why={{ poolById, weeks: [week.targetGw - forecastGw], span: `in GW${week.targetGw}` }}
+              priceMarks={week.targetGw === forecastGw}
             />
           )}
           <XiPitch
@@ -1059,8 +1101,17 @@ export default function Scenarios({
   const scenariosForHorizon = scenarios.byHorizon[horizon] ?? [];
   const roll = scenariosForHorizon.find((s) => s.transfersOut.length === 0) ?? null;
   const baselineFor1Gw = (scenarios.byHorizon["1"] ?? []).find((s) => s.transfersOut.length === 0);
+  const priceSignals = useMemo(() => {
+    const m = new Map<number, PriceSignal>();
+    for (const p of [...pool, ...squad]) {
+      const sig = priceSignal(p.priceWatch);
+      if (sig) m.set(p.id, sig);
+    }
+    return m;
+  }, [pool, squad]);
 
   return (
+    <PriceSignals.Provider value={priceSignals}>
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <h2 className="eyebrow">Transfer scenarios</h2>
@@ -1114,5 +1165,6 @@ export default function Scenarios({
 
       <ChipTimingCard upcoming={upcoming} squad={squad} chips={chips} forecastGw={forecastGw} freeHitWeeks={scenarios.freeHitWeeks} />
     </section>
+    </PriceSignals.Provider>
   );
 }
