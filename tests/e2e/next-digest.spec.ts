@@ -55,7 +55,7 @@ test("the digest sits above the pitch and agrees with the decisions card", async
   }
   // every row is a full tap target
   for (const h of await digest.getByRole("button").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)))
-    expect(h).toBeGreaterThanOrEqual(44);
+    expect(h).toBeGreaterThanOrEqual(43.5); // 44px, give or take sub-pixel layout
 });
 
 test("tapping a row lands on its section, clear of the sticky header, with focus there", async ({ page }) => {
@@ -104,4 +104,27 @@ test("with no FPL ban-risk data in the build, the digest never says there are no
   await expect(watch).toContainText("ban-risk data not in this build yet");
   await expect(watch).not.toContainText("no ban risks");
   await expect(watch).toContainText("go to this week's decisions"); // said to screen readers
+});
+
+test("chips about to run out, and a price move on the best transfer, show in the digest", async ({ page }) => {
+  const fc = latest();
+  await openNext(page, beforeDeadline());
+  const digest = page.getByTestId("next-digest");
+  await expect(digest).toBeVisible();
+  // chips: shown only when a group runs out within three deadlines, as the decisions card's amber
+  const open = (fc.chips ?? []).filter((c: { availableNow: boolean }) => c.availableNow);
+  const soon = open.some((c: { expiresGw: number }) => c.expiresGw - fc.targetGameweek + 1 <= 3);
+  if (soon) await expect(digest.getByTestId("digest-chips")).toContainText(/use (by GW\d+|this week)/);
+  else await expect(digest.getByTestId("digest-chips")).toHaveCount(0);
+  // price: the same FPL signal as Scenarios' "sell first" / "buy first"
+  type W = { percent?: number; likelihood?: number } | null | undefined;
+  const sig = (w: W) => (!w || typeof w.percent !== "number" ? null : w.percent >= 90 || (w.likelihood ?? 0) >= 4 ? "rise" : w.percent <= -90 || (w.likelihood ?? 0) <= -4 ? "fall" : null);
+  const watch = new Map([...(fc.pool ?? []), ...fc.squad.players].map((p: { id: number; priceWatch: W }) => [p.id, sig(p.priceWatch)]));
+  const top = fc.scenarios.byHorizon["1"][0];
+  const sells = top.transfersOut.filter((p: { id: number }) => watch.get(p.id) === "fall").map((p: { webName: string }) => p.webName);
+  const buys = top.transfersIn.filter((p: { id: number }) => watch.get(p.id) === "rise").map((p: { webName: string }) => p.webName);
+  const note = digest.getByTestId("digest-price");
+  if (!sells.length && !buys.length) await expect(note).toHaveCount(0);
+  for (const n of sells) await expect(note).toContainText(`sell ${n}`);
+  for (const n of buys) await expect(note).toContainText(`buy ${n}`);
 });

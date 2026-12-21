@@ -6,6 +6,8 @@ import type { PendingSwap } from "@/lib/squadView";
 import { availabilityFlag, hasRiskData, risksForGameweek } from "@/lib/availability";
 import { countdown } from "@/lib/time";
 import { bestTransfer, captainPick } from "@/lib/weekDigest";
+import { priceSignal } from "@/lib/priceWatch";
+import { chipChecklist } from "@/lib/chips";
 
 /* "GW17 at a glance": the Next half's three answers above the pitch, each a tap from its section.
  * Nat (11 Dec) skipped the pitch and decisions as "too long to scroll to"; at 360px the decisions
@@ -112,6 +114,18 @@ export default function NextDigest({
     loanRisk.length ? `${loanRisk.join(", ")}: can't face their parent club` : null,
   ].filter((x): x is string => x != null);
 
+  // FPL's price signal on the move's players: sell a faller first, buy a riser first (as on Scenarios)
+  // only real signals, so a squad copy without price data never hides the pool's (as on Scenarios)
+  const watchOf = new Map(
+    [...(forecast.pool ?? []), ...forecast.squad.players].filter((p) => p.priceWatch != null).map((p) => [p.id, p.priceWatch]),
+  );
+  const pricey = (ids: number[], names: string[], want: "rise" | "fall") =>
+    names.filter((_, i) => priceSignal(watchOf.get(ids[i])) === want);
+  const sellFirst = move.kind === "move" ? pricey(move.outIds, move.out, "fall") : [];
+  const buyFirst = move.kind === "move" ? pricey(move.inIds, move.in, "rise") : [];
+  // chips: only when one runs out within three deadlines (the decisions card's amber), else it's noise here
+  const chips = chipChecklist(forecast.chips, forecast.targetGameweek);
+
   const hoursLeft = (Date.parse(deadline) - nowMs) / 3_600_000;
   const chipTone = hoursLeft < 3 ? "var(--danger)" : hoursLeft < 24 ? "var(--warn)" : "var(--ink-faint)";
 
@@ -176,9 +190,31 @@ export default function NextDigest({
                 </span>
               )}
               {move.hit > 0 && <span className="text-[var(--warn)]"> · −{move.hit} hit</span>}
+              {(sellFirst.length > 0 || buyFirst.length > 0) && (
+                <span className="block text-[var(--accent)]" data-testid="digest-price">
+                  <span className="sr-only">. </span>
+                  {[
+                    sellFirst.length ? `sell ${sellFirst.join(", ")} first: price may fall soon` : null,
+                    buyFirst.length ? `buy ${buyFirst.join(", ")} first: price may rise soon` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              )}
             </>
           )}
         </Row>
+        {chips.soonest && (
+          <Row
+            label="Chips"
+            tone="warn"
+            onClick={() => jumpTo("[data-testid='decisions']")}
+            testId="digest-chips"
+            goesTo="this week's decisions"
+          >
+            {chips.soonest}
+          </Row>
+        )}
         <Row
           label="Watch"
           tone={watch.length ? "warn" : riskComplete ? "ok" : "info"}
