@@ -35,7 +35,7 @@ export default function SeasonStats({ history, captainWeeks }: { history: Season
           value={`${s.average} pts`}
           note={s.best && s.worst ? `best GW${s.best.gameweek} ${s.best.points} · worst GW${s.worst.gameweek} ${s.worst.points}` : undefined}
         />
-        <Tile testId="season-bench" label="Left on the bench" value={`${s.benchPoints} pts`} note={`over ${s.weeks} GW`} />
+        <Tile testId="season-bench" label="On the bench" value={`${s.benchPoints} pts`} note={`over ${s.weeks} GW`} />
         <Tile
           testId="season-transfers"
           label="Transfers"

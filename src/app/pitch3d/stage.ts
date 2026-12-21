@@ -1031,6 +1031,14 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
       it.el.style.transform = `translate(${Math.round(it.x)}px,${Math.round(it.y)}px) translate(-50%,-100%)`;
       it.el.dataset.placed = "";
     }
+    // Paint order: a tag higher on screen paints over the ones below it. Tags never overlap once
+    // placed; only the live pitch's opponent chip hangs below its tag, and in page order the next
+    // row painted over it, hiding part of the club code at 360px (#222).
+    // A tag with a points float rising out of it, the selected one and the focused one go above all
+    // of them (Pitch3D's !z-[200] classes): the +6 must clear the row above, the ring and outline the edge.
+    [...items]
+      .sort((a, b) => b.y - a.y)
+      .forEach((it, i) => (it.el.style.zIndex = String(i + 1)));
   }
 
   function resize() {

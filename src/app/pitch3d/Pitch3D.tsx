@@ -293,7 +293,9 @@ export default function Pitch3D({
     "data-tag": p.id,
     "aria-label": p.ariaLabel,
     title: p.title,
-    className: `${className} ${p.id === selectedId ? "ring-1 ring-white/70" : ""}`,
+    // above the stage's paint order (an inline z-index, hence the !): a rising +6, the focus outline
+    // and the selected ring must not go under the row above
+    className: `${className} focus-visible:!z-[200] has-[.fx-float]:!z-[200] ${p.id === selectedId ? "!z-[200] ring-1 ring-white/70" : ""}`,
   });
   const tagEl = (p: Pitch3DPlayer, className: string, children: ReactNode) =>
     onSelect ? (
