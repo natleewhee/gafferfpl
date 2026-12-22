@@ -8,6 +8,7 @@ import {
 import { loadPitchData } from "@/lib/appearanceData";
 import AppShell from "./AppShell";
 import { loadFieldNext } from "@/lib/fieldNextLoad";
+import { loadModelRecord } from "@/lib/modelRecordLoad";
 import { Header, Panel, PositionBadge, Shell } from "./PageChrome";
 
 export const dynamic = "force-static";
@@ -74,6 +75,7 @@ export default function Home() {
         build={process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null}
         lastKickoffs={loadLastKickoffs()}
         fieldNext={loadFieldNext(forecast)}
+        modelRecord={loadModelRecord()}
       />
     );
   }
