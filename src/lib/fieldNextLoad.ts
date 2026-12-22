@@ -1,4 +1,4 @@
-import { loadEo } from "./eoSnapshot";
+import { loadEoKind, type EoKind } from "./eoSnapshot";
 import type { FieldNext } from "./fieldEdge";
 import type { Forecast } from "./snapshots";
 
@@ -6,11 +6,11 @@ import type { Forecast } from "./snapshots";
  * (normally last week's), with each field player's xP this week from the pool. Built here because the
  * page sends the pool after the first paint; this list is small (~100 players) and the same for
  * every team, guests included. */
-export function loadFieldNext(forecast: Forecast, lookBack = 3): FieldNext | null {
+export function loadFieldNext(forecast: Forecast, lookBack = 3, kind: EoKind = "top1k"): FieldNext | null {
   const gw = forecast.targetGameweek;
   const pool = new Map((forecast.pool ?? []).map((p) => [p.id, p]));
   for (let eoGw = gw - 1; eoGw >= Math.max(1, gw - lookBack); eoGw--) {
-    const snap = loadEo(eoGw);
+    const snap = loadEoKind(eoGw, kind);
     if (!snap || snap.n <= 0) continue;
     // Take last week's chips out of its EO: a Triple Captain went on the most-captained player
     // (his third multiplier), and Bench Boosts added benched players; scale the rest back to an
