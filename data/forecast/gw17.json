@@ -256,7 +256,7 @@
   "deadlineTime": "2026-12-26T11:00:00Z",
   "earlySeason": false,
   "effectiveGap": 5.0,
-  "generatedAt": "2026-12-22T15:10:39.777937+00:00",
+  "generatedAt": "2026-12-22T15:12:19.501247+00:00",
   "history": {
     "gameweeks": [
       {
@@ -654,10 +654,10 @@
       "price": 6.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 79,
+        "hourlyRate": 76,
         "likelihood": -1,
         "netTransfers": 6866,
-        "percent": -8.0
+        "percent": -7.9
       },
       "recentExpected": [
         1.8,
@@ -772,10 +772,10 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": -1,
         "netTransfers": -181,
-        "percent": -3.3
+        "percent": -3.4
       },
       "recentExpected": [
         0.3,
@@ -1008,10 +1008,10 @@
       "price": 8.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 590,
+        "hourlyRate": 626,
         "likelihood": 3,
         "netTransfers": 47968,
-        "percent": 59.3
+        "percent": 59.4
       },
       "recentExpected": [
         4.8,
@@ -1126,7 +1126,7 @@
       "price": 6.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -64,
+        "hourlyRate": -90,
         "likelihood": 3,
         "netTransfers": -4332,
         "percent": 89.5
@@ -1244,7 +1244,7 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -16,
+        "hourlyRate": -11,
         "likelihood": 3,
         "netTransfers": 2177,
         "percent": 82.8
@@ -1362,10 +1362,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -8,
         "likelihood": -2,
         "netTransfers": -426,
-        "percent": -22.8
+        "percent": -22.9
       },
       "recentExpected": [
         1.8,
@@ -1480,7 +1480,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -1866,
+        "hourlyRate": -2037,
         "likelihood": -1,
         "netTransfers": -144684,
         "percent": -3.4
@@ -1598,7 +1598,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 52,
+        "hourlyRate": 70,
         "likelihood": 1,
         "netTransfers": 4694,
         "percent": 0.7
@@ -1716,10 +1716,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 465,
+        "hourlyRate": 507,
         "likelihood": 1,
         "netTransfers": 27840,
-        "percent": 14.6
+        "percent": 14.8
       },
       "recentExpected": [
         1.6,
@@ -1834,10 +1834,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -5,
         "likelihood": -1,
         "netTransfers": -708,
-        "percent": -18.6
+        "percent": -18.7
       },
       "recentExpected": [
         -0.1,
@@ -1952,7 +1952,7 @@
       "price": 9.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -36,
+        "hourlyRate": -37,
         "likelihood": -3,
         "netTransfers": -3437,
         "percent": -50.5
@@ -2070,7 +2070,7 @@
       "price": 7.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -104,
+        "hourlyRate": -100,
         "likelihood": -1,
         "netTransfers": -11489,
         "percent": -17.0
@@ -2188,7 +2188,7 @@
       "price": 6.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -53,
+        "hourlyRate": -54,
         "likelihood": 1,
         "netTransfers": -4586,
         "percent": 3.0
@@ -2306,7 +2306,7 @@
       "price": 6.8,
       "priceWatch": {
         "changeThisGw": 1,
-        "hourlyRate": 493,
+        "hourlyRate": 515,
         "likelihood": 1,
         "netTransfers": 58885,
         "percent": 4.4
@@ -2424,7 +2424,7 @@
       "price": 6.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -53,
+        "hourlyRate": -61,
         "likelihood": 3,
         "netTransfers": -4940,
         "percent": 42.6
@@ -2542,7 +2542,7 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -3,
         "netTransfers": -299,
         "percent": -42.8
@@ -2660,7 +2660,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": 1,
         "likelihood": -1,
         "netTransfers": -159,
         "percent": -2.7
@@ -2899,7 +2899,7 @@
         "hourlyRate": -20,
         "likelihood": -1,
         "netTransfers": -2100,
-        "percent": -13.4
+        "percent": -13.5
       },
       "recentExpected": [
         2.0,
@@ -3014,10 +3014,10 @@
       "price": 7.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 936,
+        "hourlyRate": 1105,
         "likelihood": 5,
         "netTransfers": 51447,
-        "percent": 109.5
+        "percent": 109.8
       },
       "recentExpected": [
         3.5,
@@ -3132,10 +3132,10 @@
       "price": 4.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -463,
+        "hourlyRate": -466,
         "likelihood": -3,
         "netTransfers": -49652,
-        "percent": -83.6
+        "percent": -83.8
       },
       "recentExpected": [
         4.6,
@@ -3250,7 +3250,7 @@
       "price": 6.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -34,
+        "hourlyRate": -37,
         "likelihood": 1,
         "netTransfers": -2322,
         "percent": 1.7
@@ -3368,7 +3368,7 @@
       "price": 6.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 145,
+        "hourlyRate": 176,
         "likelihood": 1,
         "netTransfers": 9689,
         "percent": 11.3
@@ -3486,10 +3486,10 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -4,
         "likelihood": -4,
         "netTransfers": -68,
-        "percent": -93.4
+        "percent": -93.3
       },
       "recentExpected": [
         0.2,
@@ -3604,7 +3604,7 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": 4,
         "likelihood": -2,
         "netTransfers": -1524,
         "percent": -39.4
@@ -3722,7 +3722,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -1,
         "netTransfers": -52,
         "percent": -10.1
@@ -3840,7 +3840,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 30,
+        "hourlyRate": 42,
         "likelihood": 1,
         "netTransfers": 159,
         "percent": 10.0
@@ -3958,7 +3958,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -2,
         "netTransfers": -31,
         "percent": -34.0
@@ -4076,7 +4076,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 54,
+        "hourlyRate": 84,
         "likelihood": 1,
         "netTransfers": 1690,
         "percent": 13.5
@@ -4194,7 +4194,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -61,
+        "hourlyRate": -64,
         "likelihood": 1,
         "netTransfers": -4814,
         "percent": 5.5
@@ -4312,10 +4312,10 @@
       "price": 5.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -35,
+        "hourlyRate": -41,
         "likelihood": -3,
         "netTransfers": -1573,
-        "percent": -83.8
+        "percent": -84.0
       },
       "recentExpected": [
         2.5,
@@ -4436,10 +4436,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -238,
+        "hourlyRate": -257,
         "likelihood": -2,
         "netTransfers": -15695,
-        "percent": -16.7
+        "percent": -16.9
       },
       "recentExpected": [
         4.5,
@@ -4557,7 +4557,7 @@
         "hourlyRate": 0,
         "likelihood": -2,
         "netTransfers": -220,
-        "percent": -39.4
+        "percent": -39.5
       },
       "recentExpected": [
         2.2,
@@ -4672,7 +4672,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -12,
+        "hourlyRate": -14,
         "likelihood": -1,
         "netTransfers": -842,
         "percent": -2.4
@@ -4793,7 +4793,7 @@
         "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -7,
-        "percent": -63.7
+        "percent": -64.0
       },
       "recentExpected": [
         0.0,
@@ -4908,10 +4908,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -12,
+        "hourlyRate": -9,
         "likelihood": -3,
         "netTransfers": -483,
-        "percent": -62.1
+        "percent": -62.2
       },
       "recentExpected": [
         0.2,
@@ -5026,7 +5026,7 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": 2,
         "likelihood": 1,
         "netTransfers": 854,
         "percent": 1.2
@@ -5150,10 +5150,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2764,
+        "hourlyRate": 3149,
         "likelihood": 5,
         "netTransfers": 110308,
-        "percent": 120.4
+        "percent": 121.2
       },
       "recentExpected": [
         2.9,
@@ -5268,10 +5268,10 @@
       "price": 6.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 997,
+        "hourlyRate": 1123,
         "likelihood": 2,
         "netTransfers": 23704,
-        "percent": 12.6
+        "percent": 12.8
       },
       "recentExpected": [
         3.8,
@@ -5392,7 +5392,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -32,
+        "hourlyRate": -50,
         "likelihood": 1,
         "netTransfers": -1149,
         "percent": 7.2
@@ -5510,7 +5510,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -4,
         "likelihood": 1,
         "netTransfers": 36,
         "percent": 1.5
@@ -5746,10 +5746,10 @@
       "price": 7.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2448,
+        "hourlyRate": -2435,
         "likelihood": -5,
         "netTransfers": -16156,
-        "percent": -101.7
+        "percent": -102.2
       },
       "recentExpected": [
         4.6,
@@ -5864,7 +5864,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -6,
         "likelihood": 1,
         "netTransfers": -1256,
         "percent": 6.1
@@ -6100,7 +6100,7 @@
       "price": 5.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 114,
+        "hourlyRate": 116,
         "likelihood": 2,
         "netTransfers": -552,
         "percent": 29.0
@@ -6572,7 +6572,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 4,
+        "hourlyRate": 8,
         "likelihood": 1,
         "netTransfers": 401,
         "percent": 1.6
@@ -6690,7 +6690,7 @@
       "price": 6.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -12,
+        "hourlyRate": -10,
         "likelihood": 1,
         "netTransfers": -611,
         "percent": 5.4
@@ -6808,10 +6808,10 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -6,
         "likelihood": 1,
         "netTransfers": -200,
-        "percent": 4.0
+        "percent": 3.9
       },
       "recentExpected": [
         0.0,
@@ -7044,7 +7044,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -31,
+        "hourlyRate": -26,
         "likelihood": 3,
         "netTransfers": -1612,
         "percent": 77.3
@@ -7162,7 +7162,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -30,
+        "hourlyRate": -32,
         "likelihood": -3,
         "netTransfers": -2687,
         "percent": -42.8
@@ -7280,10 +7280,10 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 243,
+        "hourlyRate": 254,
         "likelihood": 5,
         "netTransfers": 43654,
-        "percent": 101.6
+        "percent": 101.7
       },
       "recentExpected": [
         4.7,
@@ -7404,10 +7404,10 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -112,
+        "hourlyRate": -122,
         "likelihood": 3,
         "netTransfers": -8297,
-        "percent": 45.4
+        "percent": 45.3
       },
       "recentExpected": [
         3.1,
@@ -7522,10 +7522,10 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 7,
+        "hourlyRate": 4,
         "likelihood": -2,
         "netTransfers": -30,
-        "percent": -29.1
+        "percent": -29.2
       },
       "recentExpected": [
         0.9,
@@ -8000,10 +8000,10 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -4,
         "likelihood": -1,
         "netTransfers": -164,
-        "percent": -12.4
+        "percent": -12.5
       },
       "recentExpected": [
         -0.1,
@@ -8118,10 +8118,10 @@
       "price": 6.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -158,
+        "hourlyRate": -178,
         "likelihood": 2,
         "netTransfers": -12575,
-        "percent": 24.0
+        "percent": 23.9
       },
       "recentExpected": [
         4.3,
@@ -8242,10 +8242,10 @@
       "price": 6.8,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -3680,
+        "hourlyRate": -4011,
         "likelihood": -1,
         "netTransfers": -240894,
-        "percent": -7.4
+        "percent": -7.5
       },
       "recentExpected": [
         5.6,
@@ -8360,10 +8360,10 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -98,
+        "hourlyRate": -142,
         "likelihood": -1,
         "netTransfers": -6698,
-        "percent": -6.0
+        "percent": -6.1
       },
       "recentExpected": [
         0.9,
@@ -8478,7 +8478,7 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -97,
+        "hourlyRate": -117,
         "likelihood": 3,
         "netTransfers": -7371,
         "percent": 51.3
@@ -8596,7 +8596,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -2,
         "likelihood": -2,
         "netTransfers": -175,
         "percent": -36.6
@@ -8838,7 +8838,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -8,
+        "hourlyRate": -9,
         "likelihood": 1,
         "netTransfers": -25,
         "percent": 2.1
@@ -9080,7 +9080,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -6,
+        "hourlyRate": -9,
         "likelihood": 1,
         "netTransfers": -227,
         "percent": 1.1
@@ -9434,10 +9434,10 @@
       "price": 7.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -112,
+        "hourlyRate": -130,
         "likelihood": 2,
         "netTransfers": -8157,
-        "percent": 34.0
+        "percent": 33.9
       },
       "recentExpected": [
         1.5,
@@ -9552,10 +9552,10 @@
       "price": 6.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4901,
+        "hourlyRate": -5485,
         "likelihood": -5,
         "netTransfers": -299556,
-        "percent": -144.5
+        "percent": -145.8
       },
       "recentExpected": [
         5.6,
@@ -9670,7 +9670,7 @@
       "price": 6.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -10,
         "likelihood": 1,
         "netTransfers": 64,
         "percent": 2.8
@@ -9794,10 +9794,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 1,
-        "hourlyRate": 207,
+        "hourlyRate": 214,
         "likelihood": 1,
         "netTransfers": 28068,
-        "percent": 5.2
+        "percent": 5.3
       },
       "recentExpected": [
         3.5,
@@ -9912,7 +9912,7 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -1,
         "netTransfers": -97,
         "percent": -10.4
@@ -10030,10 +10030,10 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 3,
+        "hourlyRate": 5,
         "likelihood": -2,
         "netTransfers": -20,
-        "percent": -25.2
+        "percent": -25.0
       },
       "recentExpected": [
         0.2,
@@ -10148,7 +10148,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": 1,
         "likelihood": -1,
         "netTransfers": -43,
         "percent": -6.0
@@ -10266,10 +10266,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -585,
+        "hourlyRate": -740,
         "likelihood": 2,
         "netTransfers": -58538,
-        "percent": 35.4
+        "percent": 35.2
       },
       "recentExpected": [
         3.2,
@@ -10384,7 +10384,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 34,
+        "hourlyRate": 46,
         "likelihood": 1,
         "netTransfers": 3449,
         "percent": 1.9
@@ -10502,7 +10502,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -7,
+        "hourlyRate": -8,
         "likelihood": -3,
         "netTransfers": -656,
         "percent": -67.5
@@ -10620,7 +10620,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 69,
+        "hourlyRate": 71,
         "likelihood": 2,
         "netTransfers": 5072,
         "percent": 31.3
@@ -10738,7 +10738,7 @@
       "price": 5.7,
       "priceWatch": {
         "changeThisGw": 1,
-        "hourlyRate": 329,
+        "hourlyRate": 336,
         "likelihood": 1,
         "netTransfers": 34664,
         "percent": 6.6
@@ -10856,10 +10856,10 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 672,
+        "hourlyRate": 686,
         "likelihood": 2,
         "netTransfers": 41987,
-        "percent": 20.2
+        "percent": 20.4
       },
       "recentExpected": [
         3.1,
@@ -10974,7 +10974,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 275,
+        "hourlyRate": 297,
         "likelihood": 3,
         "netTransfers": 18288,
         "percent": 57.2
@@ -11092,10 +11092,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -7,
         "likelihood": -2,
         "netTransfers": -103,
-        "percent": -31.2
+        "percent": -31.3
       },
       "recentExpected": [
         -0.0,
@@ -11213,7 +11213,7 @@
         "hourlyRate": 0,
         "likelihood": -2,
         "netTransfers": -70,
-        "percent": -30.6
+        "percent": -30.7
       },
       "recentExpected": [
         0.0,
@@ -11328,8 +11328,8 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
-        "likelihood": -2,
+        "hourlyRate": 0,
+        "likelihood": -1,
         "netTransfers": 2,
         "percent": -16.9
       },
@@ -11446,7 +11446,7 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -11,
+        "hourlyRate": -13,
         "likelihood": -3,
         "netTransfers": -861,
         "percent": -45.9
@@ -11564,10 +11564,10 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -431,
+        "hourlyRate": -479,
         "likelihood": -3,
         "netTransfers": -38149,
-        "percent": -73.3
+        "percent": -73.5
       },
       "recentExpected": [
         3.1,
@@ -11682,10 +11682,10 @@
       "price": 6.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1616,
+        "hourlyRate": 1821,
         "likelihood": 5,
         "netTransfers": 106615,
-        "percent": 96.6
+        "percent": 97.0
       },
       "recentExpected": [
         3.9,
@@ -11800,7 +11800,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 6,
+        "hourlyRate": 5,
         "likelihood": 1,
         "netTransfers": 226,
         "percent": 3.7
@@ -11918,7 +11918,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -3,
         "likelihood": -2,
         "netTransfers": -7,
         "percent": -18.3
@@ -12042,7 +12042,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -33,
+        "hourlyRate": -30,
         "likelihood": 1,
         "netTransfers": -2321,
         "percent": 13.2
@@ -12399,7 +12399,7 @@
         "hourlyRate": -3,
         "likelihood": -3,
         "netTransfers": -71,
-        "percent": -54.4
+        "percent": -54.3
       },
       "recentExpected": [
         2.0,
@@ -12632,10 +12632,10 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 71,
+        "hourlyRate": 68,
         "likelihood": 2,
         "netTransfers": 4828,
-        "percent": 26.4
+        "percent": 26.5
       },
       "recentExpected": [
         2.7,
@@ -12756,10 +12756,10 @@
       "price": 7.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2723,
+        "hourlyRate": 2845,
         "likelihood": 5,
         "netTransfers": 112266,
-        "percent": 87.4
+        "percent": 88.0
       },
       "recentExpected": [
         0.0,
@@ -12874,7 +12874,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -3,
+        "hourlyRate": -4,
         "likelihood": -1,
         "netTransfers": -641,
         "percent": -3.6
@@ -12992,10 +12992,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -4,
         "likelihood": -3,
         "netTransfers": -536,
-        "percent": -58.2
+        "percent": -58.3
       },
       "recentExpected": [
         2.1,
@@ -13110,7 +13110,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -69,
+        "hourlyRate": -85,
         "likelihood": -2,
         "netTransfers": -5739,
         "percent": -33.7
@@ -13228,10 +13228,10 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -6,
         "likelihood": -3,
         "netTransfers": 60,
-        "percent": -39.2
+        "percent": -39.4
       },
       "recentExpected": [
         0.8,
@@ -13346,7 +13346,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": 1,
         "likelihood": 1,
         "netTransfers": -2,
         "percent": 0.4
@@ -13464,7 +13464,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 3,
+        "hourlyRate": 2,
         "likelihood": 1,
         "netTransfers": 27,
         "percent": 0.8
@@ -13582,7 +13582,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": 0,
         "likelihood": 1,
         "netTransfers": 30,
         "percent": 1.0
@@ -13700,10 +13700,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 1,
-        "hourlyRate": 626,
+        "hourlyRate": 647,
         "likelihood": 1,
         "netTransfers": 49824,
-        "percent": 2.7
+        "percent": 2.8
       },
       "recentExpected": [
         3.7,
@@ -13818,7 +13818,7 @@
       "price": 3.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -34,
+        "hourlyRate": -25,
         "likelihood": -2,
         "netTransfers": -3023,
         "percent": -30.1
@@ -13936,7 +13936,7 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 47,
+        "hourlyRate": 62,
         "likelihood": 1,
         "netTransfers": 1680,
         "percent": 6.6
@@ -14054,7 +14054,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 34,
+        "hourlyRate": 29,
         "likelihood": 2,
         "netTransfers": 1772,
         "percent": 23.6
@@ -14178,10 +14178,10 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 1,
-        "hourlyRate": 991,
+        "hourlyRate": 1077,
         "likelihood": 2,
         "netTransfers": 77552,
-        "percent": 19.4
+        "percent": 19.5
       },
       "recentExpected": [
         4.4,
@@ -14296,10 +14296,10 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -41,
-        "likelihood": -4,
+        "hourlyRate": -53,
+        "likelihood": -5,
         "netTransfers": -3722,
-        "percent": -98.5
+        "percent": -98.6
       },
       "recentExpected": [
         2.8,
@@ -14532,7 +14532,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -6,
+        "hourlyRate": -4,
         "likelihood": 1,
         "netTransfers": -177,
         "percent": 1.5
@@ -14650,7 +14650,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 4,
+        "hourlyRate": 2,
         "likelihood": 1,
         "netTransfers": -53,
         "percent": 1.1
@@ -14886,7 +14886,7 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 7,
+        "hourlyRate": 6,
         "likelihood": 1,
         "netTransfers": 250,
         "percent": 1.4
@@ -15004,7 +15004,7 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 5,
+        "hourlyRate": 3,
         "likelihood": 1,
         "netTransfers": -484,
         "percent": 4.1
@@ -15128,10 +15128,10 @@
       "price": 6.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 410,
+        "hourlyRate": 424,
         "likelihood": 2,
         "netTransfers": 32379,
-        "percent": 35.5
+        "percent": 35.6
       },
       "recentExpected": [
         5.1,
@@ -15364,10 +15364,10 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -6,
+        "hourlyRate": -4,
         "likelihood": -1,
         "netTransfers": -10,
-        "percent": -1.2
+        "percent": -1.1
       },
       "recentExpected": [
         1.1,
@@ -15482,10 +15482,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1145,
+        "hourlyRate": 1329,
         "likelihood": 3,
         "netTransfers": 86974,
-        "percent": 80.6
+        "percent": 80.9
       },
       "recentExpected": [
         4.6,
@@ -15600,10 +15600,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -152,
+        "hourlyRate": -187,
         "likelihood": -4,
         "netTransfers": -12908,
-        "percent": -87.8
+        "percent": -88.2
       },
       "recentExpected": [
         4.8,
@@ -15836,10 +15836,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 5,
+        "hourlyRate": 4,
         "likelihood": -3,
         "netTransfers": -199,
-        "percent": -74.5
+        "percent": -74.6
       },
       "recentExpected": [
         0.0,
@@ -16190,10 +16190,10 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -209,
+        "hourlyRate": -233,
         "likelihood": 1,
         "netTransfers": -17142,
-        "percent": 8.4
+        "percent": 8.3
       },
       "recentExpected": [
         4.4,
@@ -16426,7 +16426,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 10,
+        "hourlyRate": 13,
         "likelihood": 1,
         "netTransfers": 475,
         "percent": 2.3
@@ -16544,10 +16544,10 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 414,
+        "hourlyRate": 442,
         "likelihood": 2,
         "netTransfers": 32501,
-        "percent": 31.2
+        "percent": 31.3
       },
       "recentExpected": [
         3.6,
@@ -16898,10 +16898,10 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -66,
+        "hourlyRate": -68,
         "likelihood": -1,
         "netTransfers": -5609,
-        "percent": -1.0
+        "percent": -1.1
       },
       "recentExpected": [
         0.0,
@@ -17016,7 +17016,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -6,
         "likelihood": -1,
         "netTransfers": -65,
         "percent": 0.0
@@ -17134,10 +17134,10 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 5,
+        "hourlyRate": 8,
         "likelihood": 1,
         "netTransfers": 102,
-        "percent": 2.1
+        "percent": 2.2
       },
       "recentExpected": [
         2.2,
@@ -17488,7 +17488,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 80,
+        "hourlyRate": 72,
         "likelihood": 1,
         "netTransfers": 8371,
         "percent": 5.7
@@ -17606,7 +17606,7 @@
       "price": 8.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -39,
+        "hourlyRate": -68,
         "likelihood": 3,
         "netTransfers": 28523,
         "percent": 57.0
@@ -17960,7 +17960,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -14,
+        "hourlyRate": -15,
         "likelihood": -3,
         "netTransfers": -1865,
         "percent": -69.2
@@ -18078,7 +18078,7 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 4,
+        "hourlyRate": 6,
         "likelihood": -1,
         "netTransfers": 20,
         "percent": -10.2
@@ -18196,7 +18196,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -7,
+        "hourlyRate": -6,
         "likelihood": 1,
         "netTransfers": -190,
         "percent": 5.6
@@ -18314,7 +18314,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -5,
         "likelihood": -3,
         "netTransfers": -616,
         "percent": -75.7
@@ -18432,7 +18432,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -135,
+        "hourlyRate": -170,
         "likelihood": 1,
         "netTransfers": 1826,
         "percent": 6.3
@@ -18550,10 +18550,10 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 49,
+        "hourlyRate": 68,
         "likelihood": 1,
         "netTransfers": 3935,
-        "percent": 15.3
+        "percent": 15.4
       },
       "recentExpected": [
         2.6,
@@ -18668,7 +18668,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 7,
+        "hourlyRate": -1,
         "likelihood": 1,
         "netTransfers": 806,
         "percent": 2.1
@@ -18786,10 +18786,10 @@
       "price": 9.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -345,
+        "hourlyRate": -389,
         "likelihood": -1,
         "netTransfers": -4848,
-        "percent": -13.7
+        "percent": -13.8
       },
       "recentExpected": [
         3.9,
@@ -18910,7 +18910,7 @@
       "price": 6.6,
       "priceWatch": {
         "changeThisGw": 1,
-        "hourlyRate": 250,
+        "hourlyRate": 261,
         "likelihood": 1,
         "netTransfers": 31186,
         "percent": 2.2
@@ -19028,7 +19028,7 @@
       "price": 6.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -17,
+        "hourlyRate": -21,
         "likelihood": 2,
         "netTransfers": -986,
         "percent": 20.9
@@ -19146,7 +19146,7 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -1,
         "likelihood": 0,
         "netTransfers": 10,
         "percent": 0.0
@@ -19264,7 +19264,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 23,
+        "hourlyRate": 40,
         "likelihood": 2,
         "netTransfers": 2911,
         "percent": 20.1
@@ -19382,7 +19382,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 5,
+        "hourlyRate": 1,
         "likelihood": 1,
         "netTransfers": -190,
         "percent": 3.1
@@ -19730,10 +19730,10 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -159,
-        "percent": -46.7
+        "percent": -46.8
       },
       "recentExpected": [
         0.0,
@@ -19848,7 +19848,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -138,
+        "hourlyRate": -158,
         "likelihood": 3,
         "netTransfers": -14623,
         "percent": 41.6
@@ -19966,7 +19966,7 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 6,
+        "hourlyRate": -18,
         "likelihood": 1,
         "netTransfers": 338,
         "percent": 0.4
@@ -20084,7 +20084,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -8,
         "likelihood": 1,
         "netTransfers": -575,
         "percent": 4.3
@@ -20320,10 +20320,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -42,
-        "percent": -45.2
+        "percent": -45.3
       },
       "recentExpected": [
         0.6,
@@ -20556,7 +20556,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": 0,
         "likelihood": 1,
         "netTransfers": 6,
         "percent": 0.2
@@ -20677,7 +20677,7 @@
         "hourlyRate": -4,
         "likelihood": -1,
         "netTransfers": 58,
-        "percent": -4.5
+        "percent": -4.6
       },
       "recentExpected": [
         0.1,
@@ -21146,7 +21146,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": 7,
         "likelihood": 1,
         "netTransfers": 919,
         "percent": 0.5
@@ -21264,7 +21264,7 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": 1,
+        "hourlyRate": -2,
         "likelihood": -1,
         "netTransfers": -155,
         "percent": -1.2
@@ -21382,7 +21382,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -45,
+        "hourlyRate": -40,
         "likelihood": -1,
         "netTransfers": -4279,
         "percent": -13.2
@@ -21500,7 +21500,7 @@
       "price": 3.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -10,
+        "hourlyRate": -6,
         "likelihood": -1,
         "netTransfers": -1652,
         "percent": -6.0
@@ -21618,10 +21618,10 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -25,
+        "hourlyRate": -24,
         "likelihood": -2,
         "netTransfers": -2269,
-        "percent": -37.6
+        "percent": -37.7
       },
       "recentExpected": [
         1.9,
@@ -21736,7 +21736,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -3,
+        "hourlyRate": 0,
         "likelihood": -2,
         "netTransfers": -72,
         "percent": -33.2
@@ -21854,7 +21854,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -4,
         "netTransfers": -65,
         "percent": -97.7
@@ -22208,7 +22208,7 @@
       "price": 3.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 11,
+        "hourlyRate": 12,
         "likelihood": 1,
         "netTransfers": 821,
         "percent": 0.5
@@ -22326,10 +22326,10 @@
       "price": 5.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -365,
+        "hourlyRate": -396,
         "likelihood": -3,
         "netTransfers": -26352,
-        "percent": -52.1
+        "percent": -52.4
       },
       "recentExpected": [
         3.6,
@@ -22444,10 +22444,10 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -152,
-        "percent": -43.1
+        "percent": -43.2
       },
       "recentExpected": [
         1.9,
@@ -22562,7 +22562,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 4,
+        "hourlyRate": 6,
         "likelihood": 1,
         "netTransfers": 266,
         "percent": 2.6
@@ -22680,10 +22680,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
-        "likelihood": -2,
+        "hourlyRate": -5,
+        "likelihood": -3,
         "netTransfers": -65,
-        "percent": -33.1
+        "percent": -33.2
       },
       "recentExpected": [
         0.5,
@@ -22798,7 +22798,7 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": 0,
         "likelihood": 0,
         "netTransfers": -8,
         "percent": 0.0
@@ -22916,7 +22916,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 2,
         "likelihood": 1,
         "netTransfers": 44,
         "percent": 0.1
@@ -23037,7 +23037,7 @@
         "hourlyRate": 0,
         "likelihood": -5,
         "netTransfers": -321,
-        "percent": -100.7
+        "percent": -100.8
       },
       "recentExpected": [
         0.2,
@@ -23388,7 +23388,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -35,
+        "hourlyRate": -34,
         "likelihood": 1,
         "netTransfers": 290,
         "percent": 9.8
@@ -23506,7 +23506,7 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 8,
         "likelihood": -1,
         "netTransfers": -16,
         "percent": -13.2
@@ -23624,7 +23624,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -3,
+        "hourlyRate": -4,
         "likelihood": -4,
         "netTransfers": -361,
         "percent": -96.5
@@ -23748,10 +23748,10 @@
       "price": 4.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -3,
         "likelihood": -1,
         "netTransfers": -68,
-        "percent": -6.3
+        "percent": -6.4
       },
       "recentExpected": [
         1.3,
@@ -23866,10 +23866,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": -2,
         "netTransfers": 13,
-        "percent": -37.5
+        "percent": -37.6
       },
       "recentExpected": [
         1.1,
@@ -23984,7 +23984,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -7,
         "likelihood": 1,
         "netTransfers": -570,
         "percent": 2.9
@@ -24102,10 +24102,10 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -7,
+        "hourlyRate": -13,
         "likelihood": -2,
         "netTransfers": -290,
-        "percent": -26.4
+        "percent": -26.5
       },
       "recentExpected": [
         0.1,
@@ -24344,7 +24344,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -1,
         "likelihood": 1,
         "netTransfers": 222,
         "percent": 4.9
@@ -24468,7 +24468,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -1,
         "netTransfers": -5,
         "percent": -5.9
@@ -24592,7 +24592,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -6,
+        "hourlyRate": 1,
         "likelihood": 1,
         "netTransfers": 96,
         "percent": 0.8
@@ -24710,7 +24710,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -8,
+        "hourlyRate": -10,
         "likelihood": -2,
         "netTransfers": -480,
         "percent": -20.1
@@ -24946,10 +24946,10 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -7,
+        "hourlyRate": -6,
         "likelihood": -2,
         "netTransfers": -579,
-        "percent": -29.3
+        "percent": -29.2
       },
       "recentExpected": [
         3.7,
@@ -25064,10 +25064,10 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -9,
+        "hourlyRate": -13,
         "likelihood": -2,
         "netTransfers": -322,
-        "percent": -31.5
+        "percent": -31.6
       },
       "recentExpected": [
         2.2,
@@ -25182,10 +25182,10 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -165,
+        "hourlyRate": -202,
         "likelihood": -3,
         "netTransfers": -15554,
-        "percent": -37.5
+        "percent": -37.7
       },
       "recentExpected": [
         3.4,
@@ -25303,7 +25303,7 @@
         "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -4,
-        "percent": -64.2
+        "percent": -64.3
       },
       "recentExpected": [
         -0.0,
@@ -25421,7 +25421,7 @@
         "hourlyRate": 0,
         "likelihood": -1,
         "netTransfers": 70,
-        "percent": -19.8
+        "percent": -19.4
       },
       "recentExpected": [
         0.6,
@@ -25536,7 +25536,7 @@
       "price": 6.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -3,
+        "hourlyRate": -4,
         "likelihood": -1,
         "netTransfers": -320,
         "percent": -2.1
@@ -25654,10 +25654,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -9,
-        "likelihood": -4,
+        "hourlyRate": -15,
+        "likelihood": -5,
         "netTransfers": -763,
-        "percent": -98.4
+        "percent": -98.6
       },
       "recentExpected": [
         3.5,
@@ -25893,7 +25893,7 @@
         "hourlyRate": -82,
         "likelihood": -3,
         "netTransfers": -7475,
-        "percent": -76.4
+        "percent": -76.5
       },
       "recentExpected": [
         1.1,
@@ -26008,7 +26008,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": 0,
         "likelihood": 1,
         "netTransfers": -57,
         "percent": 0.1
@@ -26250,10 +26250,10 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -101,
-        "percent": -52.8
+        "percent": -53.1
       },
       "recentExpected": [
         0.2,
@@ -26371,7 +26371,7 @@
         "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -78,
-        "percent": -55.8
+        "percent": -55.9
       },
       "recentExpected": [
         0.1,
@@ -26486,7 +26486,7 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -15,
+        "hourlyRate": -12,
         "likelihood": -3,
         "netTransfers": -1102,
         "percent": -66.0
@@ -26604,10 +26604,10 @@
       "price": 6.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -706,
+        "hourlyRate": -708,
         "likelihood": -1,
         "netTransfers": -36975,
-        "percent": -6.9
+        "percent": -7.2
       },
       "recentExpected": [
         0.0,
@@ -26722,10 +26722,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -6,
         "likelihood": -3,
         "netTransfers": -332,
-        "percent": -93.1
+        "percent": -93.2
       },
       "recentExpected": [
         3.2,
@@ -26843,7 +26843,7 @@
         "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -76,
-        "percent": -43.0
+        "percent": -43.1
       },
       "recentExpected": [
         2.7,
@@ -26958,7 +26958,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -16,
+        "hourlyRate": -20,
         "likelihood": -1,
         "netTransfers": -969,
         "percent": -7.2
@@ -27200,7 +27200,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -3,
         "likelihood": -2,
         "netTransfers": -318,
         "percent": -24.7
@@ -27436,10 +27436,10 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -74,
-        "percent": -60.1
+        "percent": -60.4
       },
       "recentExpected": [
         0.3,
@@ -27557,7 +27557,7 @@
         "hourlyRate": -4,
         "likelihood": -2,
         "netTransfers": -351,
-        "percent": -35.2
+        "percent": -35.3
       },
       "recentExpected": [
         -0.0,
@@ -27672,10 +27672,10 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -7,
+        "hourlyRate": -4,
         "likelihood": -3,
         "netTransfers": -235,
-        "percent": -58.3
+        "percent": -58.4
       },
       "recentExpected": [
         1.2,
@@ -27790,7 +27790,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 33,
+        "hourlyRate": 42,
         "likelihood": 1,
         "netTransfers": 4501,
         "percent": 5.3
@@ -28023,7 +28023,7 @@
         "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -70,
-        "percent": -55.0
+        "percent": -55.1
       },
       "recentExpected": [
         1.1,
@@ -28138,10 +28138,10 @@
       "price": 5.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
-        "likelihood": -2,
+        "hourlyRate": -3,
+        "likelihood": -3,
         "netTransfers": -81,
-        "percent": -37.4
+        "percent": -37.5
       },
       "recentExpected": [
         1.7,
@@ -28374,10 +28374,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": 1,
         "likelihood": -2,
         "netTransfers": 82,
-        "percent": -27.5
+        "percent": -27.3
       },
       "recentExpected": [
         0.1,
@@ -28610,7 +28610,7 @@
       "price": 6.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 4,
+        "hourlyRate": 6,
         "likelihood": -1,
         "netTransfers": -4392,
         "percent": -9.6
@@ -28728,7 +28728,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 90,
+        "hourlyRate": 103,
         "likelihood": 2,
         "netTransfers": 2833,
         "percent": 37.6
@@ -28964,7 +28964,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": 1,
         "likelihood": 1,
         "netTransfers": -225,
         "percent": 1.3
@@ -29088,7 +29088,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -23,
+        "hourlyRate": -18,
         "likelihood": -3,
         "netTransfers": -3391,
         "percent": -87.5
@@ -29206,10 +29206,10 @@
       "price": 6.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -254,
+        "hourlyRate": -265,
         "likelihood": -3,
         "netTransfers": -20816,
-        "percent": -54.0
+        "percent": -54.1
       },
       "recentExpected": [
         4.1,
@@ -29335,7 +29335,7 @@
       "price": 6.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -6,
+        "hourlyRate": -9,
         "likelihood": 1,
         "netTransfers": -407,
         "percent": 0.6
@@ -29453,7 +29453,7 @@
       "price": 6.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -20,
+        "hourlyRate": -25,
         "likelihood": 1,
         "netTransfers": -1275,
         "percent": 2.1
@@ -29692,7 +29692,7 @@
         "hourlyRate": 0,
         "likelihood": -1,
         "netTransfers": -8,
-        "percent": -4.8
+        "percent": -4.7
       },
       "recentExpected": [
         1.4,
@@ -29813,7 +29813,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": 5,
         "likelihood": 1,
         "netTransfers": -199,
         "percent": 1.2
@@ -29931,7 +29931,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 2,
         "likelihood": 1,
         "netTransfers": 38,
         "percent": 0.2
@@ -30167,10 +30167,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": 0,
         "likelihood": -2,
         "netTransfers": -151,
-        "percent": -30.9
+        "percent": -30.8
       },
       "recentExpected": [
         1.0,
@@ -30285,7 +30285,7 @@
       "price": 5.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 66,
+        "hourlyRate": 91,
         "likelihood": 2,
         "netTransfers": -3978,
         "percent": 19.7
@@ -30403,10 +30403,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -16,
+        "hourlyRate": -24,
         "likelihood": -2,
         "netTransfers": -1679,
-        "percent": -19.8
+        "percent": -19.9
       },
       "recentExpected": [
         0.3,
@@ -30524,7 +30524,7 @@
         "hourlyRate": -1,
         "likelihood": -1,
         "netTransfers": -60,
-        "percent": -0.6
+        "percent": -0.7
       },
       "recentExpected": [
         0.2,
@@ -30639,7 +30639,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 17,
+        "hourlyRate": 27,
         "likelihood": 1,
         "netTransfers": 1195,
         "percent": 1.4
@@ -30757,7 +30757,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 6,
         "likelihood": -1,
         "netTransfers": -1717,
         "percent": -7.9
@@ -30875,10 +30875,10 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -11,
+        "hourlyRate": -15,
         "likelihood": -1,
         "netTransfers": -1339,
-        "percent": -7.0
+        "percent": -7.1
       },
       "recentExpected": [
         0.0,
@@ -31111,10 +31111,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -92,
+        "hourlyRate": -113,
         "likelihood": -2,
         "netTransfers": -8641,
-        "percent": -35.0
+        "percent": -35.1
       },
       "recentExpected": [
         2.9,
@@ -31347,7 +31347,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": -2,
         "likelihood": -1,
         "netTransfers": 8,
         "percent": -4.4
@@ -31465,7 +31465,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": 7,
         "likelihood": -1,
         "netTransfers": -556,
         "percent": -2.4
@@ -31583,10 +31583,10 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -24,
+        "hourlyRate": -19,
         "likelihood": -3,
         "netTransfers": -2169,
-        "percent": -46.6
+        "percent": -46.7
       },
       "recentExpected": [
         3.0,
@@ -31701,10 +31701,10 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -36,
+        "hourlyRate": -35,
         "likelihood": -1,
         "netTransfers": -3183,
-        "percent": -1.5
+        "percent": -1.6
       },
       "recentExpected": [
         4.4,
@@ -32167,10 +32167,10 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -307,
-        "percent": -51.5
+        "percent": -51.4
       },
       "recentExpected": [
         3.1,
@@ -32403,10 +32403,10 @@
       "price": 5.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -130,
+        "hourlyRate": -148,
         "likelihood": -2,
         "netTransfers": -8926,
-        "percent": -28.6
+        "percent": -28.7
       },
       "recentExpected": [
         3.4,
@@ -32639,7 +32639,7 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -7,
         "likelihood": 1,
         "netTransfers": 233,
         "percent": 0.1
@@ -32757,7 +32757,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -73,
+        "hourlyRate": -88,
         "likelihood": 3,
         "netTransfers": -4239,
         "percent": 46.9
@@ -32875,10 +32875,10 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 9,
+        "hourlyRate": 16,
         "likelihood": -1,
         "netTransfers": 1339,
-        "percent": -18.4
+        "percent": -18.3
       },
       "recentExpected": [
         0.4,
@@ -32993,10 +32993,10 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -39,
+        "hourlyRate": -45,
         "likelihood": -3,
         "netTransfers": -3225,
-        "percent": -65.9
+        "percent": -66.0
       },
       "recentExpected": [
         2.8,
@@ -33114,7 +33114,7 @@
         "hourlyRate": -4,
         "likelihood": -3,
         "netTransfers": -100,
-        "percent": -68.1
+        "percent": -68.2
       },
       "recentExpected": [
         1.3,
@@ -33229,7 +33229,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -12,
+        "hourlyRate": -14,
         "likelihood": 1,
         "netTransfers": -647,
         "percent": 0.3
@@ -33350,7 +33350,7 @@
         "hourlyRate": -3,
         "likelihood": -3,
         "netTransfers": -491,
-        "percent": -82.2
+        "percent": -82.3
       },
       "recentExpected": [
         0.2,
@@ -33695,10 +33695,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -10,
+        "hourlyRate": -15,
         "likelihood": -1,
         "netTransfers": -1007,
-        "percent": -8.7
+        "percent": -8.8
       },
       "recentExpected": [
         3.2,
@@ -33813,7 +33813,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -3,
+        "hourlyRate": -2,
         "likelihood": 1,
         "netTransfers": 41,
         "percent": 0.3
@@ -34043,10 +34043,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -97,
-        "percent": -85.6
+        "percent": -85.7
       },
       "recentExpected": [
         0.0,
@@ -34161,7 +34161,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -10,
+        "hourlyRate": -15,
         "likelihood": -3,
         "netTransfers": -923,
         "percent": -51.3
@@ -34403,7 +34403,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -46,
+        "hourlyRate": -66,
         "likelihood": -3,
         "netTransfers": -4992,
         "percent": -58.3
@@ -34521,7 +34521,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": 3,
         "likelihood": 0,
         "netTransfers": -23,
         "percent": 0.0
@@ -34639,7 +34639,7 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -16,
+        "hourlyRate": -2,
         "likelihood": -2,
         "netTransfers": 2628,
         "percent": -38.7
@@ -34757,7 +34757,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": 1,
         "likelihood": -3,
         "netTransfers": 41,
         "percent": -85.1
@@ -34875,7 +34875,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -114,
+        "hourlyRate": -122,
         "likelihood": -2,
         "netTransfers": -10106,
         "percent": -19.2
@@ -34993,10 +34993,10 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
-        "likelihood": 0,
+        "hourlyRate": 0,
+        "likelihood": -1,
         "netTransfers": 8,
-        "percent": -1.3
+        "percent": -1.4
       },
       "recentExpected": [
         -0.0,
@@ -35111,10 +35111,10 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 3,
+        "hourlyRate": 4,
         "likelihood": -1,
         "netTransfers": -19,
-        "percent": -17.5
+        "percent": -17.4
       },
       "recentExpected": [
         -0.0,
@@ -35229,10 +35229,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -540,
+        "hourlyRate": -590,
         "likelihood": -2,
         "netTransfers": -39515,
-        "percent": -21.0
+        "percent": -21.1
       },
       "recentExpected": [
         3.1,
@@ -35465,7 +35465,7 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 14,
+        "hourlyRate": 9,
         "likelihood": 1,
         "netTransfers": 1245,
         "percent": 1.3
@@ -35583,10 +35583,10 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -57,
+        "hourlyRate": -50,
         "likelihood": -3,
         "netTransfers": -4661,
-        "percent": -61.2
+        "percent": -61.3
       },
       "recentExpected": [
         2.8,
@@ -35819,8 +35819,8 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
-        "likelihood": -2,
+        "hourlyRate": 1,
+        "likelihood": -3,
         "netTransfers": -3,
         "percent": -46.5
       },
@@ -35937,7 +35937,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -1,
         "likelihood": -3,
         "netTransfers": -27,
         "percent": -47.4
@@ -36055,10 +36055,10 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -452,
+        "hourlyRate": -526,
         "likelihood": -1,
         "netTransfers": -44126,
-        "percent": -11.2
+        "percent": -11.3
       },
       "recentExpected": [
         3.6,
@@ -36409,7 +36409,7 @@
       "price": 3.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -6,
         "likelihood": -1,
         "netTransfers": -509,
         "percent": -5.9
@@ -36645,7 +36645,7 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 80,
+        "hourlyRate": 76,
         "likelihood": 3,
         "netTransfers": 20156,
         "percent": 74.3
@@ -36881,10 +36881,10 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": 0,
+        "hourlyRate": -3,
         "likelihood": -1,
         "netTransfers": -145,
-        "percent": -1.9
+        "percent": -2.0
       },
       "recentExpected": [
         1.9,
@@ -37123,10 +37123,10 @@
       "price": 4.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 18,
+        "hourlyRate": 24,
         "likelihood": -3,
         "netTransfers": 4172,
-        "percent": -45.2
+        "percent": -45.1
       },
       "recentExpected": [
         2.2,
@@ -37247,7 +37247,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -4,
         "likelihood": 1,
         "netTransfers": 19,
         "percent": 0.5
@@ -37601,10 +37601,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": 0,
         "likelihood": -2,
         "netTransfers": 41,
-        "percent": -36.0
+        "percent": -36.2
       },
       "recentExpected": [
         0.6,
@@ -37725,7 +37725,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -4,
         "likelihood": 1,
         "netTransfers": -212,
         "percent": 3.8
@@ -37843,7 +37843,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": 0,
         "likelihood": 1,
         "netTransfers": -110,
         "percent": 1.6
@@ -37961,7 +37961,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -2,
         "netTransfers": -13,
         "percent": -23.3
@@ -38085,7 +38085,7 @@
       "price": 3.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -98,
+        "hourlyRate": -86,
         "likelihood": -3,
         "netTransfers": -8441,
         "percent": -71.9
@@ -38327,7 +38327,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 9,
+        "hourlyRate": 8,
         "likelihood": 1,
         "netTransfers": -56,
         "percent": 4.3
@@ -38445,7 +38445,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -22,
+        "hourlyRate": -30,
         "likelihood": -3,
         "netTransfers": -3232,
         "percent": -86.6
@@ -38563,7 +38563,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -333,
         "percent": -45.6
@@ -38681,7 +38681,7 @@
       "price": 3.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": 2,
         "likelihood": 1,
         "netTransfers": 75,
         "percent": 0.6
@@ -38799,7 +38799,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -17,
+        "hourlyRate": -16,
         "likelihood": -3,
         "netTransfers": -2964,
         "percent": -70.4
@@ -38917,7 +38917,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -249,
+        "hourlyRate": -256,
         "likelihood": -1,
         "netTransfers": -17475,
         "percent": -17.6
@@ -39035,7 +39035,7 @@
       "price": 3.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": 4,
         "likelihood": 1,
         "netTransfers": 1067,
         "percent": 4.7
@@ -39153,10 +39153,10 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -10,
+        "hourlyRate": -13,
         "likelihood": -3,
         "netTransfers": -924,
-        "percent": -87.0
+        "percent": -87.1
       },
       "recentExpected": [
         0.5,
@@ -39507,10 +39507,10 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -3,
+        "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -15,
-        "percent": -73.0
+        "percent": -72.5
       },
       "recentExpected": [
         0.2,
@@ -39625,10 +39625,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -131,
-        "percent": -81.1
+        "percent": -81.5
       },
       "recentExpected": [
         1.7,
@@ -39743,7 +39743,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 0,
         "likelihood": -1,
         "netTransfers": -87,
         "percent": -10.0
@@ -39861,7 +39861,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -54,
+        "hourlyRate": -59,
         "likelihood": -3,
         "netTransfers": -4816,
         "percent": -80.3
@@ -39979,7 +39979,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": 0,
         "likelihood": -1,
         "netTransfers": -48,
         "percent": -3.7
@@ -40097,7 +40097,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -4,
         "likelihood": -2,
         "netTransfers": -633,
         "percent": -36.5
@@ -40215,10 +40215,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -22,
+        "hourlyRate": -21,
         "likelihood": -3,
         "netTransfers": -2326,
-        "percent": -72.9
+        "percent": -73.0
       },
       "recentExpected": [
         0.2,
@@ -40333,7 +40333,7 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 6,
+        "hourlyRate": 13,
         "likelihood": 1,
         "netTransfers": 1275,
         "percent": 0.9
@@ -40569,10 +40569,10 @@
       "price": 5.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -178,
-        "percent": -42.0
+        "percent": -42.1
       },
       "recentExpected": [
         2.0,
@@ -40805,7 +40805,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 6,
+        "hourlyRate": 5,
         "likelihood": 1,
         "netTransfers": -8,
         "percent": 0.6
@@ -40929,7 +40929,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -52,
+        "hourlyRate": -53,
         "likelihood": 1,
         "netTransfers": -4517,
         "percent": 9.9
@@ -41047,10 +41047,10 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -15,
+        "hourlyRate": -23,
         "likelihood": -3,
         "netTransfers": -1293,
-        "percent": -44.3
+        "percent": -44.4
       },
       "recentExpected": [
         2.2,
@@ -41165,7 +41165,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -7,
+        "hourlyRate": -8,
         "likelihood": -1,
         "netTransfers": -241,
         "percent": -3.7
@@ -41283,10 +41283,10 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": 0,
         "likelihood": -1,
         "netTransfers": -13,
-        "percent": -13.2
+        "percent": -13.1
       },
       "recentExpected": [
         2.3,
@@ -41401,7 +41401,7 @@
       "price": 6.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 7,
+        "hourlyRate": 10,
         "likelihood": -2,
         "netTransfers": -313,
         "percent": -33.9
@@ -41519,7 +41519,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -8,
         "likelihood": -3,
         "netTransfers": -710,
         "percent": -78.5
@@ -41637,7 +41637,7 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -258,
         "percent": -44.0
@@ -41755,10 +41755,10 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 141,
+        "hourlyRate": 165,
         "likelihood": 3,
         "netTransfers": 19367,
-        "percent": 52.5
+        "percent": 52.6
       },
       "recentExpected": [
         3.7,
@@ -41873,7 +41873,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 27,
+        "hourlyRate": 25,
         "likelihood": 1,
         "netTransfers": 2480,
         "percent": 11.8
@@ -41991,7 +41991,7 @@
       "price": 4.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 66,
+        "hourlyRate": 70,
         "likelihood": 1,
         "netTransfers": 4920,
         "percent": 12.0
@@ -42109,10 +42109,10 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 982,
+        "hourlyRate": 1018,
         "likelihood": 5,
         "netTransfers": 89987,
-        "percent": 105.0
+        "percent": 105.3
       },
       "recentExpected": [
         3.7,
@@ -42227,10 +42227,10 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -14,
+        "hourlyRate": -19,
         "likelihood": -3,
         "netTransfers": -1732,
-        "percent": -43.3
+        "percent": -43.4
       },
       "recentExpected": [
         2.1,
@@ -42345,10 +42345,10 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -139,
+        "hourlyRate": -160,
         "likelihood": -3,
         "netTransfers": -14257,
-        "percent": -75.8
+        "percent": -76.1
       },
       "recentExpected": [
         2.7,
@@ -42581,10 +42581,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -98,
+        "hourlyRate": -111,
         "likelihood": -1,
         "netTransfers": -7315,
-        "percent": -7.9
+        "percent": -8.1
       },
       "recentExpected": [
         3.5,
@@ -42705,7 +42705,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -38,
+        "hourlyRate": -35,
         "likelihood": 1,
         "netTransfers": -679,
         "percent": 17.4
@@ -42823,7 +42823,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 3,
         "likelihood": 1,
         "netTransfers": 398,
         "percent": 0.3
@@ -43059,10 +43059,10 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": 5,
         "likelihood": 1,
         "netTransfers": -187,
-        "percent": 2.3
+        "percent": 2.4
       },
       "recentExpected": [
         4.2,
@@ -43177,10 +43177,10 @@
       "price": 6.5,
       "priceWatch": {
         "changeThisGw": 1,
-        "hourlyRate": 2390,
+        "hourlyRate": 2476,
         "likelihood": 2,
         "netTransfers": 287673,
-        "percent": 27.8
+        "percent": 28.1
       },
       "recentExpected": [
         4.7,
@@ -43416,7 +43416,7 @@
         "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -19,
-        "percent": -41.0
+        "percent": -40.8
       },
       "recentExpected": [
         0.0,
@@ -43531,7 +43531,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 208,
+        "hourlyRate": 242,
         "likelihood": 3,
         "netTransfers": 30702,
         "percent": 69.5
@@ -43652,7 +43652,7 @@
         "hourlyRate": 38,
         "likelihood": 3,
         "netTransfers": 5367,
-        "percent": 39.9
+        "percent": 40.0
       },
       "recentExpected": [
         2.9,
@@ -43767,8 +43767,8 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -3,
-        "likelihood": -4,
+        "hourlyRate": -2,
+        "likelihood": -3,
         "netTransfers": -58,
         "percent": -92.6
       },
@@ -43885,10 +43885,10 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
-        "likelihood": -2,
+        "hourlyRate": -2,
+        "likelihood": -3,
         "netTransfers": -90,
-        "percent": -38.9
+        "percent": -39.1
       },
       "recentExpected": [
         0.2,
@@ -44003,7 +44003,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -1,
         "likelihood": -1,
         "netTransfers": -6,
         "percent": -3.2
@@ -44239,7 +44239,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -3,
         "likelihood": 1,
         "netTransfers": 24,
         "percent": 0.4
@@ -44357,10 +44357,10 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
-        "likelihood": -4,
+        "hourlyRate": -3,
+        "likelihood": -5,
         "netTransfers": -5,
-        "percent": -97.8
+        "percent": -98.8
       },
       "recentExpected": [
         0.5,
@@ -44475,7 +44475,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 21,
+        "hourlyRate": 18,
         "likelihood": 3,
         "netTransfers": 3191,
         "percent": 56.6
@@ -44593,7 +44593,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -22,
         "percent": -83.7
@@ -44714,7 +44714,7 @@
         "hourlyRate": -5,
         "likelihood": -3,
         "netTransfers": -692,
-        "percent": -59.8
+        "percent": -59.9
       },
       "recentExpected": [
         0.2,
@@ -44947,10 +44947,10 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 4,
+        "hourlyRate": -3,
         "likelihood": -1,
         "netTransfers": -66,
-        "percent": -4.9
+        "percent": -5.0
       },
       "recentExpected": [
         0.0,
@@ -45065,10 +45065,10 @@
       "price": 6.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -748,
+        "hourlyRate": -774,
         "likelihood": -2,
         "netTransfers": -65691,
-        "percent": -28.0
+        "percent": -28.1
       },
       "recentExpected": [
         4.0,
@@ -45307,7 +45307,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -8,
+        "hourlyRate": -9,
         "likelihood": -2,
         "netTransfers": -537,
         "percent": -25.8
@@ -45425,7 +45425,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 3,
+        "hourlyRate": 4,
         "likelihood": 1,
         "netTransfers": 218,
         "percent": 1.2
@@ -45661,10 +45661,10 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -47,
-        "percent": -62.2
+        "percent": -62.3
       },
       "recentExpected": [
         -0.0,
@@ -45779,7 +45779,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 1,
-        "hourlyRate": 476,
+        "hourlyRate": 503,
         "likelihood": 1,
         "netTransfers": 35496,
         "percent": 7.3
@@ -46015,10 +46015,10 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 3,
+        "hourlyRate": 5,
         "likelihood": -2,
         "netTransfers": -3,
-        "percent": -38.7
+        "percent": -38.5
       },
       "recentExpected": [
         0.4,
@@ -46133,10 +46133,10 @@
       "price": 8.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 400,
+        "hourlyRate": 462,
         "likelihood": 3,
         "netTransfers": 41112,
-        "percent": 42.0
+        "percent": 42.1
       },
       "recentExpected": [
         5.2,
@@ -46251,10 +46251,10 @@
       "price": 7.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 639,
+        "hourlyRate": 745,
         "likelihood": 3,
         "netTransfers": 59127,
-        "percent": 43.7
+        "percent": 43.9
       },
       "recentExpected": [
         0.0,
@@ -46369,10 +46369,10 @@
       "price": 6.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -602,
+        "hourlyRate": -649,
         "likelihood": -3,
         "netTransfers": -51562,
-        "percent": -56.3
+        "percent": -56.4
       },
       "recentExpected": [
         3.4,
@@ -46487,7 +46487,7 @@
       "price": 5.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -46,
+        "hourlyRate": -56,
         "likelihood": 1,
         "netTransfers": -4304,
         "percent": 18.4
@@ -46605,7 +46605,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -2,
         "netTransfers": -14,
         "percent": -27.7
@@ -46723,7 +46723,7 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -7,
+        "hourlyRate": -8,
         "likelihood": -1,
         "netTransfers": -637,
         "percent": -14.6
@@ -46841,7 +46841,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 11,
+        "hourlyRate": 18,
         "likelihood": 1,
         "netTransfers": -51,
         "percent": -0.1
@@ -47077,7 +47077,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 18,
+        "hourlyRate": 17,
         "likelihood": 1,
         "netTransfers": 1386,
         "percent": 4.1
@@ -47195,10 +47195,10 @@
       "price": 6.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -12,
+        "hourlyRate": -9,
         "likelihood": 1,
         "netTransfers": -342,
-        "percent": 1.6
+        "percent": 1.5
       },
       "recentExpected": [
         1.3,
@@ -47316,7 +47316,7 @@
         "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -64,
-        "percent": -73.9
+        "percent": -74.0
       },
       "recentExpected": [
         0.2,
@@ -47431,10 +47431,10 @@
       "price": 9.2,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -2085,
+        "hourlyRate": -2182,
         "likelihood": -2,
         "netTransfers": -178367,
-        "percent": -26.0
+        "percent": -26.1
       },
       "recentExpected": [
         5.7,
@@ -47670,7 +47670,7 @@
         "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -76,
-        "percent": -86.5
+        "percent": -86.7
       },
       "recentExpected": [
         1.3,
@@ -47785,7 +47785,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": 2,
         "likelihood": 1,
         "netTransfers": -110,
         "percent": 0.4
@@ -47903,10 +47903,10 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -703,
+        "hourlyRate": -897,
         "likelihood": 2,
         "netTransfers": -59435,
-        "percent": 27.5
+        "percent": 27.2
       },
       "recentExpected": [
         3.4,
@@ -48027,10 +48027,10 @@
       "price": 8.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -37,
+        "hourlyRate": -67,
         "likelihood": -1,
         "netTransfers": -4486,
-        "percent": -9.1
+        "percent": -9.2
       },
       "recentExpected": [
         3.8,
@@ -48375,10 +48375,10 @@
       "price": 6.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -50,
+        "hourlyRate": -22,
         "likelihood": 3,
         "netTransfers": 1784,
-        "percent": 76.0
+        "percent": 76.1
       },
       "recentExpected": [
         2.9,
@@ -48493,10 +48493,10 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -128,
+        "hourlyRate": -127,
         "likelihood": 1,
         "netTransfers": -9529,
-        "percent": 1.6
+        "percent": 1.5
       },
       "recentExpected": [
         3.7,
@@ -48611,10 +48611,10 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -123,
+        "hourlyRate": -142,
         "likelihood": -5,
         "netTransfers": -10844,
-        "percent": -99.6
+        "percent": -99.7
       },
       "recentExpected": [
         3.0,
@@ -48730,9 +48730,9 @@
       "priceWatch": {
         "changeThisGw": 0,
         "hourlyRate": 0,
-        "likelihood": -2,
+        "likelihood": -3,
         "netTransfers": -11,
-        "percent": -39.7
+        "percent": -40.0
       },
       "recentExpected": [
         0.1,
@@ -48847,7 +48847,7 @@
       "price": 6.1,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -101,
+        "hourlyRate": -117,
         "likelihood": -1,
         "netTransfers": -8835,
         "percent": -3.7
@@ -48965,7 +48965,7 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -197,
+        "hourlyRate": -212,
         "likelihood": -3,
         "netTransfers": -16473,
         "percent": -89.6
@@ -49083,10 +49083,10 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -12,
+        "hourlyRate": -13,
         "likelihood": -2,
         "netTransfers": -1252,
-        "percent": -21.0
+        "percent": -21.1
       },
       "recentExpected": [
         1.4,
@@ -49201,7 +49201,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -7,
+        "hourlyRate": -3,
         "likelihood": -1,
         "netTransfers": -956,
         "percent": -1.1
@@ -49319,7 +49319,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -20,
+        "hourlyRate": -70,
         "likelihood": -3,
         "netTransfers": 4188,
         "percent": -41.5
@@ -49437,7 +49437,7 @@
       "price": 5.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": 2,
         "likelihood": -3,
         "netTransfers": -149,
         "percent": -43.2
@@ -49555,7 +49555,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -6,
+        "hourlyRate": -8,
         "likelihood": 1,
         "netTransfers": -373,
         "percent": 1.1
@@ -49791,10 +49791,10 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -1,
         "likelihood": -3,
         "netTransfers": -5,
-        "percent": -47.1
+        "percent": -47.0
       },
       "recentExpected": [
         -0.1,
@@ -49909,7 +49909,7 @@
       "price": 8.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -99,
+        "hourlyRate": -89,
         "likelihood": 1,
         "netTransfers": -9546,
         "percent": 7.6
@@ -50027,7 +50027,7 @@
       "price": 6.7,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -29,
+        "hourlyRate": -31,
         "likelihood": -1,
         "netTransfers": -2533,
         "percent": -3.0
@@ -50145,10 +50145,10 @@
       "price": 7.4,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -620,
+        "hourlyRate": -628,
         "likelihood": -1,
         "netTransfers": -55505,
-        "percent": -6.1
+        "percent": -6.2
       },
       "recentExpected": [
         2.6,
@@ -50263,10 +50263,10 @@
       "price": 7.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -210,
+        "hourlyRate": -215,
         "likelihood": -1,
         "netTransfers": -15355,
-        "percent": -1.8
+        "percent": -2.0
       },
       "recentExpected": [
         4.1,
@@ -50499,7 +50499,7 @@
       "price": 15.9,
       "priceWatch": {
         "changeThisGw": 1,
-        "hourlyRate": 270,
+        "hourlyRate": 272,
         "likelihood": 1,
         "netTransfers": 39148,
         "percent": 7.2
@@ -50617,7 +50617,7 @@
       "price": 6.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -19,
+        "hourlyRate": -32,
         "likelihood": 1,
         "netTransfers": -366,
         "percent": 6.0
@@ -50738,7 +50738,7 @@
         "hourlyRate": 0,
         "likelihood": -2,
         "netTransfers": -11,
-        "percent": -24.6
+        "percent": -24.2
       },
       "recentExpected": [
         0.1,
@@ -50853,7 +50853,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -12,
+        "hourlyRate": -16,
         "likelihood": 1,
         "netTransfers": -787,
         "percent": 6.1
@@ -50971,10 +50971,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -5,
         "likelihood": -1,
         "netTransfers": -97,
-        "percent": -0.8
+        "percent": -1.0
       },
       "recentExpected": [
         0.4,
@@ -51089,7 +51089,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -9,
         "likelihood": 1,
         "netTransfers": -136,
         "percent": 0.1
@@ -51443,10 +51443,10 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -17,
+        "hourlyRate": -18,
         "likelihood": -5,
         "netTransfers": -1728,
-        "percent": -102.6
+        "percent": -102.8
       },
       "recentExpected": [
         3.2,
@@ -51685,7 +51685,7 @@
       "price": 4.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1,
+        "hourlyRate": -5,
         "likelihood": -3,
         "netTransfers": -263,
         "percent": -52.6
@@ -51921,10 +51921,10 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -69,
+        "hourlyRate": -74,
         "likelihood": -3,
         "netTransfers": -6853,
-        "percent": -82.4
+        "percent": -82.5
       },
       "recentExpected": [
         3.4,
@@ -52039,7 +52039,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": 0,
         "likelihood": -1,
         "netTransfers": 46,
         "percent": -9.2
@@ -52393,7 +52393,7 @@
       "price": 4.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 10,
+        "hourlyRate": 0,
         "likelihood": -1,
         "netTransfers": -467,
         "percent": -4.6
@@ -52511,7 +52511,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -8,
+        "hourlyRate": -13,
         "likelihood": -2,
         "netTransfers": -1423,
         "percent": -28.8
@@ -52629,7 +52629,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -9,
+        "hourlyRate": -14,
         "likelihood": -3,
         "netTransfers": -1012,
         "percent": -54.5
@@ -52747,7 +52747,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -6,
         "likelihood": -3,
         "netTransfers": -625,
         "percent": -39.9
@@ -52865,7 +52865,7 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -4,
         "likelihood": -3,
         "netTransfers": -143,
         "percent": -49.8
@@ -52983,7 +52983,7 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -3,
+        "hourlyRate": -2,
         "likelihood": -2,
         "netTransfers": -137,
         "percent": -30.4
@@ -53101,7 +53101,7 @@
       "price": 4.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -7,
+        "hourlyRate": -10,
         "likelihood": -2,
         "netTransfers": -991,
         "percent": -21.0
@@ -53219,7 +53219,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": -1,
         "likelihood": -3,
         "netTransfers": -108,
         "percent": -50.2
@@ -53337,10 +53337,10 @@
       "price": 11.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 657,
+        "hourlyRate": 701,
         "likelihood": -1,
         "netTransfers": 30045,
-        "percent": -9.1
+        "percent": -9.0
       },
       "recentExpected": [
         4.2,
@@ -53455,10 +53455,10 @@
       "price": 7.5,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -371,
+        "hourlyRate": -394,
         "likelihood": -1,
         "netTransfers": -31753,
-        "percent": -6.0
+        "percent": -6.1
       },
       "recentExpected": [
         4.2,
@@ -53573,10 +53573,10 @@
       "price": 7.7,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -231,
+        "hourlyRate": -233,
         "likelihood": -1,
         "netTransfers": -25619,
-        "percent": -14.7
+        "percent": -14.8
       },
       "recentExpected": [
         3.2,
@@ -53691,10 +53691,10 @@
       "price": 6.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 64,
+        "hourlyRate": 67,
         "likelihood": 1,
         "netTransfers": 4827,
-        "percent": 5.0
+        "percent": 5.1
       },
       "recentExpected": [
         0.0,
@@ -53809,7 +53809,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -9,
         "likelihood": 1,
         "netTransfers": -140,
         "percent": 1.5
@@ -53930,7 +53930,7 @@
         "hourlyRate": -8,
         "likelihood": -5,
         "netTransfers": -470,
-        "percent": -102.6
+        "percent": -102.7
       },
       "recentExpected": [
         3.5,
@@ -54045,10 +54045,10 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -11,
+        "hourlyRate": -20,
         "likelihood": -3,
         "netTransfers": -762,
-        "percent": -86.7
+        "percent": -86.8
       },
       "recentExpected": [
         2.6,
@@ -54635,10 +54635,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -8,
         "likelihood": -3,
         "netTransfers": -341,
-        "percent": -44.7
+        "percent": -44.8
       },
       "recentExpected": [
         0.1,
@@ -54871,7 +54871,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -5,
         "likelihood": -3,
         "netTransfers": -511,
         "percent": -62.0
@@ -55219,7 +55219,7 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -3,
         "likelihood": -3,
         "netTransfers": -307,
         "percent": -66.9
@@ -55337,10 +55337,10 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -8,
         "likelihood": -3,
         "netTransfers": -662,
-        "percent": -55.7
+        "percent": -55.8
       },
       "recentExpected": [
         0.2,
@@ -55573,7 +55573,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -3,
         "netTransfers": -7,
         "percent": -42.0
@@ -55691,10 +55691,10 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -60,
+        "hourlyRate": -57,
         "likelihood": 3,
         "netTransfers": -4191,
-        "percent": 45.8
+        "percent": 45.7
       },
       "recentExpected": [
         1.8,
@@ -55809,10 +55809,10 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -2,
         "likelihood": -2,
         "netTransfers": -204,
-        "percent": -32.5
+        "percent": -32.4
       },
       "recentExpected": [
         1.4,
@@ -55927,10 +55927,10 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -41,
+        "hourlyRate": -38,
         "likelihood": -3,
         "netTransfers": -2353,
-        "percent": -38.2
+        "percent": -38.3
       },
       "recentExpected": [
         0.8,
@@ -56051,7 +56051,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -54,
+        "hourlyRate": -70,
         "likelihood": 1,
         "netTransfers": -3693,
         "percent": 13.1
@@ -56169,10 +56169,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 217,
+        "hourlyRate": 231,
         "likelihood": 3,
         "netTransfers": 27344,
-        "percent": 40.8
+        "percent": 40.9
       },
       "recentExpected": [
         2.2,
@@ -56287,7 +56287,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": 1,
         "netTransfers": -253,
         "percent": 0.2
@@ -56405,10 +56405,10 @@
       "price": 6.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 1562,
+        "hourlyRate": 1601,
         "likelihood": 5,
         "netTransfers": 179981,
-        "percent": 102.6
+        "percent": 103.2
       },
       "recentExpected": [
         4.2,
@@ -56523,7 +56523,7 @@
       "price": 6.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -28,
+        "hourlyRate": -27,
         "likelihood": -3,
         "netTransfers": -2549,
         "percent": -91.5
@@ -56647,7 +56647,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -2,
         "likelihood": 1,
         "netTransfers": 237,
         "percent": 0.4
@@ -56765,7 +56765,7 @@
       "price": 5.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -12,
+        "hourlyRate": -13,
         "likelihood": 1,
         "netTransfers": -194,
         "percent": 2.3
@@ -56883,7 +56883,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 3,
+        "hourlyRate": 6,
         "likelihood": 1,
         "netTransfers": 294,
         "percent": 0.5
@@ -57119,7 +57119,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -19,
+        "hourlyRate": -18,
         "likelihood": 1,
         "netTransfers": -1427,
         "percent": 2.1
@@ -57237,10 +57237,10 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -3,
         "likelihood": -2,
         "netTransfers": -101,
-        "percent": -29.9
+        "percent": -30.0
       },
       "recentExpected": [
         0.7,
@@ -57473,7 +57473,7 @@
       "price": 5.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -210,
+        "hourlyRate": -236,
         "likelihood": -1,
         "netTransfers": -21443,
         "percent": -13.2
@@ -57591,7 +57591,7 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -29,
+        "hourlyRate": -35,
         "likelihood": 1,
         "netTransfers": -2448,
         "percent": 9.6
@@ -57712,7 +57712,7 @@
         "hourlyRate": 0,
         "likelihood": -2,
         "netTransfers": -23,
-        "percent": -25.4
+        "percent": -25.3
       },
       "recentExpected": [
         0.2,
@@ -57827,7 +57827,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -55,
+        "hourlyRate": -50,
         "likelihood": 1,
         "netTransfers": -2472,
         "percent": 12.1
@@ -57945,10 +57945,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -39,
+        "hourlyRate": -43,
         "likelihood": -1,
         "netTransfers": -3284,
-        "percent": -11.3
+        "percent": -11.4
       },
       "recentExpected": [
         1.6,
@@ -58063,10 +58063,10 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 167,
+        "hourlyRate": 215,
         "likelihood": 2,
         "netTransfers": 14326,
-        "percent": 24.0
+        "percent": 24.1
       },
       "recentExpected": [
         0.7,
@@ -58181,7 +58181,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": -1,
         "likelihood": 1,
         "netTransfers": -65,
         "percent": 1.3
@@ -58417,7 +58417,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -3,
+        "hourlyRate": -4,
         "likelihood": 1,
         "netTransfers": -173,
         "percent": 3.2
@@ -58883,10 +58883,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 380,
+        "hourlyRate": 458,
         "likelihood": 2,
         "netTransfers": 24715,
-        "percent": 28.8
+        "percent": 28.9
       },
       "recentExpected": [
         4.0,
@@ -59001,7 +59001,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -39,
+        "hourlyRate": -48,
         "likelihood": -3,
         "netTransfers": -3476,
         "percent": -61.7
@@ -59240,7 +59240,7 @@
         "hourlyRate": -2,
         "likelihood": -3,
         "netTransfers": -30,
-        "percent": -62.7
+        "percent": -62.6
       },
       "recentExpected": [
         0.2,
@@ -59355,10 +59355,10 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -92,
+        "hourlyRate": -123,
         "likelihood": -3,
         "netTransfers": -9072,
-        "percent": -79.2
+        "percent": -79.3
       },
       "recentExpected": [
         3.1,
@@ -59473,7 +59473,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 4,
+        "hourlyRate": 3,
         "likelihood": -3,
         "netTransfers": 132,
         "percent": -45.9
@@ -59703,7 +59703,7 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -6,
+        "hourlyRate": -15,
         "likelihood": -1,
         "netTransfers": -1413,
         "percent": -4.2
@@ -59821,7 +59821,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -8,
+        "hourlyRate": -4,
         "likelihood": 1,
         "netTransfers": -35,
         "percent": 10.8
@@ -60057,7 +60057,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -2,
         "likelihood": 1,
         "netTransfers": -184,
         "percent": 0.5
@@ -60293,10 +60293,10 @@
       "price": 8.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -860,
+        "hourlyRate": -876,
         "likelihood": -2,
         "netTransfers": -67520,
-        "percent": -20.2
+        "percent": -20.3
       },
       "recentExpected": [
         3.8,
@@ -60411,10 +60411,10 @@
       "price": 5.7,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
-        "likelihood": -1,
+        "hourlyRate": -7,
+        "likelihood": -2,
         "netTransfers": -62,
-        "percent": -18.2
+        "percent": -18.3
       },
       "recentExpected": [
         1.3,
@@ -60529,7 +60529,7 @@
       "price": 5.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 37,
+        "hourlyRate": 54,
         "likelihood": 1,
         "netTransfers": 2891,
         "percent": 1.9
@@ -60653,10 +60653,10 @@
       "price": 5.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -1,
+        "hourlyRate": -2,
         "likelihood": -2,
         "netTransfers": -214,
-        "percent": -24.2
+        "percent": -24.3
       },
       "recentExpected": [
         4.5,
@@ -60892,7 +60892,7 @@
         "hourlyRate": 4,
         "likelihood": -3,
         "netTransfers": 227,
-        "percent": -54.8
+        "percent": -54.7
       },
       "recentExpected": [
         1.3,
@@ -61125,7 +61125,7 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -21,
+        "hourlyRate": -22,
         "likelihood": -2,
         "netTransfers": -1839,
         "percent": -26.9
@@ -61243,7 +61243,7 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 4,
+        "hourlyRate": 10,
         "likelihood": 1,
         "netTransfers": 239,
         "percent": 0.8
@@ -61361,10 +61361,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -5,
         "likelihood": -2,
         "netTransfers": -15,
-        "percent": -26.1
+        "percent": -26.5
       },
       "recentExpected": [
         1.2,
@@ -61479,7 +61479,7 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 4,
+        "hourlyRate": 7,
         "likelihood": 1,
         "netTransfers": 161,
         "percent": 3.3
@@ -61600,7 +61600,7 @@
         "hourlyRate": 3,
         "likelihood": -3,
         "netTransfers": -92,
-        "percent": -74.7
+        "percent": -74.6
       },
       "recentExpected": [
         0.6,
@@ -61951,10 +61951,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -554,
+        "hourlyRate": -552,
         "likelihood": -3,
         "netTransfers": -46671,
-        "percent": -48.8
+        "percent": -48.9
       },
       "recentExpected": [
         4.3,
@@ -62198,7 +62198,7 @@
       "price": 7.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -54,
+        "hourlyRate": -56,
         "likelihood": -1,
         "netTransfers": -4989,
         "percent": 0.2
@@ -62434,10 +62434,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -38,
+        "hourlyRate": -31,
         "likelihood": -4,
         "netTransfers": -2836,
-        "percent": -93.9
+        "percent": -94.0
       },
       "recentExpected": [
         3.1,
@@ -62552,10 +62552,10 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -8,
+        "hourlyRate": -11,
         "likelihood": -3,
         "netTransfers": -651,
-        "percent": -85.2
+        "percent": -85.3
       },
       "recentExpected": [
         0.0,
@@ -62670,7 +62670,7 @@
       "price": 4.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -84,
+        "hourlyRate": -96,
         "likelihood": -1,
         "netTransfers": -10614,
         "percent": -8.7
@@ -62788,7 +62788,7 @@
       "price": 3.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -51,
+        "hourlyRate": -52,
         "likelihood": -2,
         "netTransfers": -3200,
         "percent": -28.2
@@ -62906,10 +62906,10 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -28,
+        "hourlyRate": -29,
         "likelihood": -2,
         "netTransfers": -2872,
-        "percent": -29.8
+        "percent": -29.9
       },
       "recentExpected": [
         0.6,
@@ -63024,7 +63024,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -33,
+        "hourlyRate": -50,
         "likelihood": 2,
         "netTransfers": -4327,
         "percent": 25.9
@@ -63142,7 +63142,7 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 27,
+        "hourlyRate": 18,
         "likelihood": 3,
         "netTransfers": 1081,
         "percent": 74.8
@@ -63266,7 +63266,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -29,
+        "hourlyRate": -24,
         "likelihood": -3,
         "netTransfers": -1768,
         "percent": -60.1
@@ -63384,7 +63384,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": -1,
         "likelihood": -3,
         "netTransfers": -133,
         "percent": -61.7
@@ -63502,10 +63502,10 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -10,
+        "hourlyRate": -16,
         "likelihood": -4,
         "netTransfers": -1107,
-        "percent": -97.1
+        "percent": -97.2
       },
       "recentExpected": [
         0.5,
@@ -63738,7 +63738,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": 1,
         "likelihood": 1,
         "netTransfers": 41,
         "percent": 0.2
@@ -63856,10 +63856,10 @@
       "price": 6.4,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": -121,
+        "hourlyRate": -113,
         "likelihood": -2,
         "netTransfers": -7246,
-        "percent": -19.1
+        "percent": -19.2
       },
       "recentExpected": [
         4.1,
@@ -64210,7 +64210,7 @@
       "price": 6.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 53,
+        "hourlyRate": 55,
         "likelihood": 3,
         "netTransfers": 7526,
         "percent": 83.4
@@ -64331,7 +64331,7 @@
         "hourlyRate": 0,
         "likelihood": -1,
         "netTransfers": -91,
-        "percent": -16.9
+        "percent": -16.8
       },
       "recentExpected": [
         1.0,
@@ -64564,7 +64564,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -2,
+        "hourlyRate": 0,
         "likelihood": -3,
         "netTransfers": -195,
         "percent": -45.5
@@ -64800,10 +64800,10 @@
       "price": 6.5,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": -5,
         "likelihood": -3,
         "netTransfers": -148,
-        "percent": -61.0
+        "percent": -61.2
       },
       "recentExpected": [
         1.1,
@@ -65036,10 +65036,10 @@
       "price": 4.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -7,
+        "hourlyRate": -10,
         "likelihood": -3,
         "netTransfers": -913,
-        "percent": -50.4
+        "percent": -50.5
       },
       "recentExpected": [
         0.1,
@@ -65163,7 +65163,7 @@
         "hourlyRate": -10,
         "likelihood": -1,
         "netTransfers": -1017,
-        "percent": -6.1
+        "percent": -6.2
       },
       "recentExpected": [
         2.7,
@@ -65278,7 +65278,7 @@
       "price": 5.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -29,
+        "hourlyRate": -23,
         "likelihood": 1,
         "netTransfers": -1347,
         "percent": 5.7
@@ -65520,7 +65520,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -61,
+        "hourlyRate": -69,
         "likelihood": 2,
         "netTransfers": -6280,
         "percent": 34.8
@@ -65638,10 +65638,10 @@
       "price": 4.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": 1,
         "likelihood": -3,
         "netTransfers": -13,
-        "percent": -93.6
+        "percent": -93.5
       },
       "recentExpected": [
         0.1,
@@ -65762,7 +65762,7 @@
       "price": 5.0,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 9,
+        "hourlyRate": 13,
         "likelihood": 1,
         "netTransfers": 803,
         "percent": 1.5
@@ -65880,7 +65880,7 @@
       "price": 4.8,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -14,
+        "hourlyRate": -10,
         "likelihood": 1,
         "netTransfers": -2178,
         "percent": 7.3
@@ -66119,7 +66119,7 @@
         "hourlyRate": -8,
         "likelihood": -3,
         "netTransfers": -843,
-        "percent": -90.8
+        "percent": -90.9
       },
       "recentExpected": [
         -0.0,
@@ -66234,7 +66234,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 13,
+        "hourlyRate": 7,
         "likelihood": 1,
         "netTransfers": 1708,
         "percent": 14.2
@@ -66352,10 +66352,10 @@
       "price": 4.1,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 362,
+        "hourlyRate": 402,
         "likelihood": 3,
         "netTransfers": 20896,
-        "percent": 55.8
+        "percent": 55.9
       },
       "recentExpected": [
         3.2,
@@ -66706,7 +66706,7 @@
       "price": 3.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 10,
+        "hourlyRate": 16,
         "likelihood": 2,
         "netTransfers": 2672,
         "percent": 37.4
@@ -66824,7 +66824,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": -1,
         "likelihood": -1,
         "netTransfers": -74,
         "percent": -0.9
@@ -67054,7 +67054,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 2,
+        "hourlyRate": 7,
         "likelihood": 1,
         "netTransfers": 60,
         "percent": 0.1
@@ -67172,7 +67172,7 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -39,
+        "hourlyRate": -52,
         "likelihood": -2,
         "netTransfers": -2940,
         "percent": -37.0
@@ -67290,7 +67290,7 @@
       "price": 4.7,
       "priceWatch": {
         "changeThisGw": -1,
-        "hourlyRate": 14,
+        "hourlyRate": 12,
         "likelihood": 1,
         "netTransfers": -13,
         "percent": 0.1
@@ -67644,10 +67644,10 @@
       "price": 5.2,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -5,
+        "hourlyRate": -7,
         "likelihood": -2,
         "netTransfers": -291,
-        "percent": -33.2
+        "percent": -33.3
       },
       "recentExpected": [
         2.4,
@@ -67886,10 +67886,10 @@
       "price": 4.9,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 6,
+        "hourlyRate": 7,
         "likelihood": -3,
         "netTransfers": -5,
-        "percent": -79.2
+        "percent": -78.8
       },
       "recentExpected": [
         1.4,
@@ -68004,10 +68004,10 @@
       "price": 5.6,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -72,
+        "hourlyRate": -123,
         "likelihood": -1,
         "netTransfers": -5349,
-        "percent": -7.9
+        "percent": -8.0
       },
       "recentExpected": [
         0.0,
@@ -68122,10 +68122,10 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -33,
+        "hourlyRate": -42,
         "likelihood": -1,
         "netTransfers": -2161,
-        "percent": -7.1
+        "percent": -7.2
       },
       "recentExpected": [
         2.0,
@@ -68358,7 +68358,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 32,
+        "hourlyRate": 33,
         "likelihood": 1,
         "netTransfers": 1530,
         "percent": 7.8
@@ -68476,7 +68476,7 @@
       "price": 5.3,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": 0,
+        "hourlyRate": 1,
         "likelihood": -3,
         "netTransfers": -24,
         "percent": -67.1
@@ -68594,7 +68594,7 @@
       "price": 4.4,
       "priceWatch": {
         "changeThisGw": 0,
-        "hourlyRate": -4,
+        "hourlyRate": 2,
         "likelihood": -3,
         "netTransfers": 233,
         "percent": -80.9
@@ -76196,7 +76196,7 @@
         "ftBefore": 1,
         "hitCost": 0,
         "squad": [
-          68,
+          15,
           112,
           115,
           124,
@@ -76233,14 +76233,20 @@
             "availability": {
               "chance": null,
               "news": null,
-              "risks": [],
+              "risks": [
+                {
+                  "gameweek": null,
+                  "kind": "suspension_risk",
+                  "notes": "This player currently has 4 Premier League yellow cards and will face a 1-match suspension on receiving their next."
+                }
+              ],
               "status": "a"
             },
-            "id": 15,
+            "id": 68,
             "position": "MID",
             "price": 6.8,
-            "team": "ARS",
-            "webName": "\u00d8degaard"
+            "team": "BOU",
+            "webName": "Tavernier"
           }
         ],
         "weekXp": 62.62,
@@ -76419,7 +76425,7 @@
         "ftBefore": 1,
         "hitCost": 0,
         "squad": [
-          68,
+          15,
           112,
           115,
           124,
@@ -76472,23 +76478,8 @@
             "webName": "Muharemovi\u0107"
           }
         ],
-        "weekXp": 66.98,
+        "weekXp": 66.78,
         "xi": [
-          {
-            "id": 68,
-            "isCaptain": false,
-            "opponents": [
-              {
-                "fdrRating": 2,
-                "team": "IPS",
-                "wasHome": true
-              }
-            ],
-            "position": "MID",
-            "team": "BOU",
-            "webName": "Tavernier",
-            "xp": 4.87
-          },
           {
             "id": 566,
             "isCaptain": false,
@@ -76533,6 +76524,21 @@
             "team": "BHA",
             "webName": "Gro\u00df",
             "xp": 4.87
+          },
+          {
+            "id": 127,
+            "isCaptain": false,
+            "opponents": [
+              {
+                "fdrRating": 4,
+                "team": "BRE",
+                "wasHome": false
+              }
+            ],
+            "position": "MID",
+            "team": "BHA",
+            "webName": "Gomez",
+            "xp": 4.67
           },
           {
             "id": 230,
@@ -76737,10 +76743,10 @@
         "price": 5.0,
         "priceWatch": {
           "changeThisGw": 1,
-          "hourlyRate": 626,
+          "hourlyRate": 647,
           "likelihood": 1,
           "netTransfers": 49824,
-          "percent": 2.7
+          "percent": 2.8
         },
         "projectedPoints": 3.87,
         "provisional": false,
@@ -76837,7 +76843,7 @@
         "price": 5.3,
         "priceWatch": {
           "changeThisGw": 1,
-          "hourlyRate": 476,
+          "hourlyRate": 503,
           "likelihood": 1,
           "netTransfers": 35496,
           "percent": 7.3
@@ -76943,10 +76949,10 @@
         "price": 5.8,
         "priceWatch": {
           "changeThisGw": 1,
-          "hourlyRate": 991,
+          "hourlyRate": 1077,
           "likelihood": 2,
           "netTransfers": 77552,
-          "percent": 19.4
+          "percent": 19.5
         },
         "projectedPoints": 4.59,
         "provisional": false,
@@ -77043,10 +77049,10 @@
         "price": 5.4,
         "priceWatch": {
           "changeThisGw": 0,
-          "hourlyRate": 982,
+          "hourlyRate": 1018,
           "likelihood": 5,
           "netTransfers": 89987,
-          "percent": 105.0
+          "percent": 105.3
         },
         "projectedPoints": 3.14,
         "provisional": true,
@@ -77143,7 +77149,7 @@
         "price": 8.0,
         "priceWatch": {
           "changeThisGw": 0,
-          "hourlyRate": -39,
+          "hourlyRate": -68,
           "likelihood": 3,
           "netTransfers": 28523,
           "percent": 57.0
@@ -77249,10 +77255,10 @@
         "price": 6.8,
         "priceWatch": {
           "changeThisGw": -1,
-          "hourlyRate": -3680,
+          "hourlyRate": -4011,
           "likelihood": -1,
           "netTransfers": -240894,
-          "percent": -7.4
+          "percent": -7.5
         },
         "projectedPoints": 4.09,
         "provisional": false,
@@ -77349,10 +77355,10 @@
         "price": 8.1,
         "priceWatch": {
           "changeThisGw": 0,
-          "hourlyRate": 400,
+          "hourlyRate": 462,
           "likelihood": 3,
           "netTransfers": 41112,
-          "percent": 42.0
+          "percent": 42.1
         },
         "projectedPoints": 5.41,
         "provisional": false,
@@ -77449,7 +77455,7 @@
         "price": 6.8,
         "priceWatch": {
           "changeThisGw": 1,
-          "hourlyRate": 493,
+          "hourlyRate": 515,
           "likelihood": 1,
           "netTransfers": 58885,
           "percent": 4.4
@@ -77555,10 +77561,10 @@
         "price": 6.4,
         "priceWatch": {
           "changeThisGw": 0,
-          "hourlyRate": 410,
+          "hourlyRate": 424,
           "likelihood": 2,
           "netTransfers": 32379,
-          "percent": 35.5
+          "percent": 35.6
         },
         "projectedPoints": 4.97,
         "provisional": false,
@@ -77655,7 +77661,7 @@
         "price": 15.9,
         "priceWatch": {
           "changeThisGw": 1,
-          "hourlyRate": 270,
+          "hourlyRate": 272,
           "likelihood": 1,
           "netTransfers": 39148,
           "percent": 7.2
@@ -77755,10 +77761,10 @@
         "price": 9.2,
         "priceWatch": {
           "changeThisGw": -1,
-          "hourlyRate": -2085,
+          "hourlyRate": -2182,
           "likelihood": -2,
           "netTransfers": -178367,
-          "percent": -26.0
+          "percent": -26.1
         },
         "projectedPoints": 4.83,
         "provisional": false,
@@ -77855,7 +77861,7 @@
         "price": 4.5,
         "priceWatch": {
           "changeThisGw": 0,
-          "hourlyRate": -84,
+          "hourlyRate": -96,
           "likelihood": -1,
           "netTransfers": -10614,
           "percent": -8.7
@@ -77955,7 +77961,7 @@
         "price": 5.5,
         "priceWatch": {
           "changeThisGw": -1,
-          "hourlyRate": -1866,
+          "hourlyRate": -2037,
           "likelihood": -1,
           "netTransfers": -144684,
           "percent": -3.4
@@ -78055,10 +78061,10 @@
         "price": 7.1,
         "priceWatch": {
           "changeThisGw": 0,
-          "hourlyRate": -2448,
+          "hourlyRate": -2435,
           "likelihood": -5,
           "netTransfers": -16156,
-          "percent": -101.7
+          "percent": -102.2
         },
         "projectedPoints": 3.84,
         "provisional": false,
@@ -78155,10 +78161,10 @@
         "price": 5.2,
         "priceWatch": {
           "changeThisGw": 0,
-          "hourlyRate": -554,
+          "hourlyRate": -552,
           "likelihood": -3,
           "netTransfers": -46671,
-          "percent": -48.8
+          "percent": -48.9
         },
         "projectedPoints": 2.55,
         "provisional": false,
