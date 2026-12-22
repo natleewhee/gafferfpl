@@ -4,46 +4,46 @@
   "personalPriorHits": 406,
   "predictions": {
     "1": {
-      "expectedMinutes": 87.4,
+      "expectedMinutes": 90.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.77,
+      "per90Points": 2.82,
       "priorSource": "2025-26-personal"
     },
     "10": {
-      "expectedMinutes": 47.9,
+      "expectedMinutes": 57.1,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.4,
-      "pUnused": 0.6,
-      "per90Points": 5.89,
+      "pStart": 0.6,
+      "pUnused": 0.4,
+      "per90Points": 6.59,
       "priorSource": "2025-26-personal"
     },
     "100": {
-      "expectedMinutes": 40.2,
+      "expectedMinutes": 39.1,
       "gamesObserved": 5,
-      "pCameo": 1.0,
+      "pCameo": 0.8,
       "pStart": 0.0,
-      "pUnused": 0.0,
-      "per90Points": 15.33,
+      "pUnused": 0.2,
+      "per90Points": 13.24,
       "priorSource": "2025-26-personal"
     },
     "101": {
-      "expectedMinutes": 62.2,
+      "expectedMinutes": 53.7,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.6,
-      "pUnused": 0.2,
+      "pStart": 0.4,
+      "pUnused": 0.4,
       "per90Points": 2.62,
       "priorSource": "2025-26-personal"
     },
     "102": {
-      "expectedMinutes": 53.9,
+      "expectedMinutes": 48.2,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.2,
+      "pCameo": 0.8,
+      "pStart": 0.0,
       "pUnused": 0.2,
       "per90Points": 3.92,
       "priorSource": "2025-26-personal"
@@ -58,30 +58,30 @@
       "priorSource": "2025-26-personal"
     },
     "104": {
-      "expectedMinutes": 44.8,
+      "expectedMinutes": 48.0,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.2,
       "pUnused": 0.4,
-      "per90Points": 9.38,
+      "per90Points": 8.56,
       "priorSource": "2025-26-personal"
     },
     "105": {
-      "expectedMinutes": 81.8,
+      "expectedMinutes": 83.1,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 5.5,
+      "per90Points": 4.18,
       "priorSource": "2025-26-personal"
     },
     "106": {
-      "expectedMinutes": 55.8,
+      "expectedMinutes": 65.8,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.4,
-      "pUnused": 0.6,
-      "per90Points": 5.23,
+      "pStart": 0.6,
+      "pUnused": 0.4,
+      "per90Points": 5.3,
       "priorSource": "2025-26-personal"
     },
     "107": {
@@ -94,12 +94,12 @@
       "priorSource": "2025-26-personal"
     },
     "108": {
-      "expectedMinutes": 59.8,
+      "expectedMinutes": 48.6,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.2,
-      "pUnused": 0.6,
-      "per90Points": 7.17,
+      "pStart": 0.0,
+      "pUnused": 0.8,
+      "per90Points": 9.18,
       "priorSource": "2025-26-personal"
     },
     "109": {
@@ -108,7 +108,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.55,
+      "per90Points": 5.41,
       "priorSource": "2025-26-personal"
     },
     "11": {
@@ -121,12 +121,12 @@
       "priorSource": "2025-26-personal"
     },
     "110": {
-      "expectedMinutes": 65.1,
+      "expectedMinutes": 65.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.69,
+      "per90Points": 2.9,
       "priorSource": "position"
     },
     "111": {
@@ -135,7 +135,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "112": {
@@ -144,43 +144,43 @@
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 4.24,
+      "per90Points": 3.69,
       "priorSource": "2025-26-personal"
     },
     "113": {
-      "expectedMinutes": 73.5,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
-      "pUnused": 0.0,
-      "per90Points": 4.9,
-      "priorSource": "2025-26-personal"
-    },
-    "114": {
-      "expectedMinutes": 57.2,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.4,
-      "pUnused": 0.4,
-      "per90Points": 4.31,
-      "priorSource": "2025-26-personal"
-    },
-    "115": {
-      "expectedMinutes": 81.7,
+      "expectedMinutes": 83.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.11,
+      "per90Points": 5.19,
+      "priorSource": "2025-26-personal"
+    },
+    "114": {
+      "expectedMinutes": 60.2,
+      "gamesObserved": 5,
+      "pCameo": 0.2,
+      "pStart": 0.4,
+      "pUnused": 0.4,
+      "per90Points": 4.51,
+      "priorSource": "2025-26-personal"
+    },
+    "115": {
+      "expectedMinutes": 81.2,
+      "gamesObserved": 5,
+      "pCameo": 0.0,
+      "pStart": 1.0,
+      "pUnused": 0.0,
+      "per90Points": 6.15,
       "priorSource": "2025-26-personal"
     },
     "116": {
-      "expectedMinutes": 45.6,
+      "expectedMinutes": 34.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.2,
-      "pUnused": 0.8,
-      "per90Points": 2.45,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 3.17,
       "priorSource": "2025-26-personal"
     },
     "117": {
@@ -202,12 +202,12 @@
       "priorSource": "2025-26-personal"
     },
     "119": {
-      "expectedMinutes": 47.5,
+      "expectedMinutes": 36.8,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.6,
+      "pCameo": 0.4,
+      "pStart": 0.4,
       "pUnused": 0.2,
-      "per90Points": 3.56,
+      "per90Points": 5.12,
       "priorSource": "position"
     },
     "12": {
@@ -225,7 +225,7 @@
       "pCameo": 0.2,
       "pStart": 0.2,
       "pUnused": 0.6,
-      "per90Points": 3.36,
+      "per90Points": 3.39,
       "priorSource": "position"
     },
     "121": {
@@ -238,21 +238,21 @@
       "priorSource": "2025-26-personal"
     },
     "122": {
-      "expectedMinutes": 43.0,
+      "expectedMinutes": 41.3,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.0,
       "pUnused": 0.4,
-      "per90Points": 4.29,
+      "per90Points": 6.44,
       "priorSource": "2025-26-personal"
     },
     "123": {
-      "expectedMinutes": 55.7,
+      "expectedMinutes": 61.9,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.4,
+      "pCameo": 0.2,
+      "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 4.05,
+      "per90Points": 3.78,
       "priorSource": "2025-26-personal"
     },
     "124": {
@@ -261,16 +261,16 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.37,
+      "per90Points": 4.94,
       "priorSource": "2025-26-personal"
     },
     "125": {
-      "expectedMinutes": 68.0,
+      "expectedMinutes": 61.0,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.6,
+      "pCameo": 0.6,
+      "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 3.3,
+      "per90Points": 3.54,
       "priorSource": "2025-26-personal"
     },
     "126": {
@@ -288,7 +288,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.76,
+      "per90Points": 6.8,
       "priorSource": "2025-26-personal"
     },
     "128": {
@@ -301,12 +301,12 @@
       "priorSource": "2025-26-personal"
     },
     "129": {
-      "expectedMinutes": 70.1,
+      "expectedMinutes": 63.9,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.6,
+      "pCameo": 0.6,
+      "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 3.81,
+      "per90Points": 3.84,
       "priorSource": "2025-26-personal"
     },
     "13": {
@@ -315,7 +315,7 @@
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 4.45,
+      "per90Points": 4.64,
       "priorSource": "2025-26-personal"
     },
     "130": {
@@ -369,16 +369,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "136": {
-      "expectedMinutes": 55.4,
+      "expectedMinutes": 63.4,
       "gamesObserved": 5,
-      "pCameo": 0.8,
-      "pStart": 0.2,
+      "pCameo": 0.6,
+      "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 3.98,
+      "per90Points": 3.59,
       "priorSource": "2025-26-personal"
     },
     "137": {
@@ -391,30 +391,30 @@
       "priorSource": "2025-26-personal"
     },
     "138": {
-      "expectedMinutes": 89.7,
-      "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
-      "pUnused": 0.0,
-      "per90Points": 7.27,
-      "priorSource": "2025-26-personal"
-    },
-    "139": {
-      "expectedMinutes": 8.5,
-      "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 5.61,
-      "priorSource": "position"
-    },
-    "14": {
-      "expectedMinutes": 68.3,
+      "expectedMinutes": 96.7,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 6.87,
+      "per90Points": 6.52,
+      "priorSource": "2025-26-personal"
+    },
+    "139": {
+      "expectedMinutes": 8.3,
+      "gamesObserved": 5,
+      "pCameo": 0.0,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 5.54,
+      "priorSource": "position"
+    },
+    "14": {
+      "expectedMinutes": 61.5,
+      "gamesObserved": 5,
+      "pCameo": 0.6,
+      "pStart": 0.4,
+      "pUnused": 0.0,
+      "per90Points": 5.81,
       "priorSource": "2025-26-personal"
     },
     "140": {
@@ -454,21 +454,21 @@
       "priorSource": "2025-26-personal"
     },
     "144": {
-      "expectedMinutes": 46.1,
+      "expectedMinutes": 51.6,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.2,
+      "pCameo": 0.4,
+      "pStart": 0.4,
       "pUnused": 0.2,
-      "per90Points": 3.94,
+      "per90Points": 3.42,
       "priorSource": "2025-26-personal"
     },
     "145": {
-      "expectedMinutes": 50.3,
+      "expectedMinutes": 39.1,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.2,
-      "pUnused": 0.6,
-      "per90Points": 2.16,
+      "pStart": 0.0,
+      "pUnused": 0.8,
+      "per90Points": 2.23,
       "priorSource": "2025-26-personal"
     },
     "146": {
@@ -508,12 +508,12 @@
       "priorSource": "2025-26-personal"
     },
     "15": {
-      "expectedMinutes": 80.4,
+      "expectedMinutes": 79.4,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 5.51,
+      "per90Points": 5.11,
       "priorSource": "2025-26-personal"
     },
     "150": {
@@ -526,12 +526,12 @@
       "priorSource": "2025-26-personal"
     },
     "151": {
-      "expectedMinutes": 76.3,
+      "expectedMinutes": 78.5,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.25,
+      "per90Points": 4.11,
       "priorSource": "2025-26-personal"
     },
     "152": {
@@ -540,7 +540,7 @@
       "pCameo": 0.2,
       "pStart": 0.4,
       "pUnused": 0.4,
-      "per90Points": 4.1,
+      "per90Points": 4.12,
       "priorSource": "position"
     },
     "153": {
@@ -549,43 +549,43 @@
       "pCameo": 0.0,
       "pStart": 0.8,
       "pUnused": 0.2,
-      "per90Points": 3.17,
+      "per90Points": 3.51,
       "priorSource": "2025-26-personal"
     },
     "154": {
-      "expectedMinutes": 85.8,
+      "expectedMinutes": 78.0,
+      "gamesObserved": 5,
+      "pCameo": 0.2,
+      "pStart": 0.8,
+      "pUnused": 0.0,
+      "per90Points": 4.42,
+      "priorSource": "2025-26-personal"
+    },
+    "155": {
+      "expectedMinutes": 80.7,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.12,
-      "priorSource": "2025-26-personal"
-    },
-    "155": {
-      "expectedMinutes": 71.7,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
-      "pUnused": 0.0,
-      "per90Points": 6.3,
+      "per90Points": 6.29,
       "priorSource": "2025-26-personal"
     },
     "156": {
-      "expectedMinutes": 80.1,
+      "expectedMinutes": 88.1,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
+      "pCameo": 0.0,
+      "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 6.22,
+      "per90Points": 5.72,
       "priorSource": "2025-26-personal"
     },
     "157": {
-      "expectedMinutes": 40.2,
+      "expectedMinutes": 43.6,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.2,
       "pUnused": 0.2,
-      "per90Points": 10.0,
+      "per90Points": 9.15,
       "priorSource": "2025-26-personal"
     },
     "158": {
@@ -598,21 +598,21 @@
       "priorSource": "2025-26-personal"
     },
     "159": {
-      "expectedMinutes": 78.5,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
-      "pUnused": 0.0,
-      "per90Points": 5.29,
-      "priorSource": "2025-26-personal"
-    },
-    "16": {
-      "expectedMinutes": 76.6,
+      "expectedMinutes": 87.1,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.41,
+      "per90Points": 5.13,
+      "priorSource": "2025-26-personal"
+    },
+    "16": {
+      "expectedMinutes": 74.6,
+      "gamesObserved": 5,
+      "pCameo": 0.0,
+      "pStart": 1.0,
+      "pUnused": 0.0,
+      "per90Points": 3.55,
       "priorSource": "2025-26-personal"
     },
     "160": {
@@ -625,21 +625,21 @@
       "priorSource": "2025-26-personal"
     },
     "161": {
-      "expectedMinutes": 89.4,
+      "expectedMinutes": 85.8,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.96,
+      "per90Points": 3.26,
       "priorSource": "2025-26-personal"
     },
     "162": {
-      "expectedMinutes": 58.3,
+      "expectedMinutes": 66.1,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.4,
+      "pCameo": 0.2,
+      "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 3.46,
+      "per90Points": 2.95,
       "priorSource": "2025-26-personal"
     },
     "163": {
@@ -652,39 +652,39 @@
       "priorSource": "2025-26-personal"
     },
     "164": {
-      "expectedMinutes": 13.4,
+      "expectedMinutes": 11.3,
       "gamesObserved": 5,
-      "pCameo": 0.4,
+      "pCameo": 0.2,
       "pStart": 0.0,
-      "pUnused": 0.6,
-      "per90Points": 4.98,
+      "pUnused": 0.8,
+      "per90Points": 4.95,
       "priorSource": "position"
     },
     "165": {
-      "expectedMinutes": 32.2,
+      "expectedMinutes": 35.7,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 5.99,
+      "pUnused": 0.8,
+      "per90Points": 5.62,
       "priorSource": "2025-26-personal"
     },
     "166": {
-      "expectedMinutes": 55.5,
+      "expectedMinutes": 57.2,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 6.19,
+      "per90Points": 6.0,
       "priorSource": "position"
     },
     "167": {
-      "expectedMinutes": 73.5,
+      "expectedMinutes": 70.6,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 4.26,
+      "per90Points": 5.99,
       "priorSource": "2025-26-personal"
     },
     "168": {
@@ -706,21 +706,21 @@
       "priorSource": "2025-26-personal"
     },
     "17": {
-      "expectedMinutes": 58.9,
+      "expectedMinutes": 59.7,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.2,
       "pUnused": 0.2,
-      "per90Points": 5.17,
+      "per90Points": 5.09,
       "priorSource": "2025-26-personal"
     },
     "170": {
-      "expectedMinutes": 40.0,
+      "expectedMinutes": 31.9,
       "gamesObserved": 5,
       "pCameo": 0.6,
-      "pStart": 0.4,
-      "pUnused": 0.0,
-      "per90Points": 7.96,
+      "pStart": 0.2,
+      "pUnused": 0.2,
+      "per90Points": 7.33,
       "priorSource": "position"
     },
     "171": {
@@ -729,7 +729,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "172": {
@@ -738,16 +738,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "173": {
-      "expectedMinutes": 69.0,
+      "expectedMinutes": 68.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.02,
+      "per90Points": 3.17,
       "priorSource": "position"
     },
     "174": {
@@ -756,16 +756,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "175": {
-      "expectedMinutes": 65.5,
+      "expectedMinutes": 65.4,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.41,
+      "per90Points": 2.57,
       "priorSource": "position"
     },
     "176": {
@@ -774,7 +774,7 @@
       "pCameo": 0.2,
       "pStart": 0.4,
       "pUnused": 0.4,
-      "per90Points": 2.17,
+      "per90Points": 2.19,
       "priorSource": "position"
     },
     "177": {
@@ -783,7 +783,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "178": {
@@ -792,7 +792,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "179": {
@@ -801,7 +801,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "18": {
@@ -819,7 +819,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "181": {
@@ -828,43 +828,43 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "182": {
-      "expectedMinutes": 12.7,
+      "expectedMinutes": 20.7,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 3.57,
+      "pStart": 0.2,
+      "pUnused": 0.8,
+      "per90Points": 3.4,
       "priorSource": "position"
     },
     "183": {
-      "expectedMinutes": 63.4,
+      "expectedMinutes": 60.1,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 6.16,
+      "per90Points": 5.19,
       "priorSource": "position"
     },
     "184": {
-      "expectedMinutes": 40.9,
+      "expectedMinutes": 32.2,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.6,
-      "pUnused": 0.2,
-      "per90Points": 3.45,
+      "pStart": 0.4,
+      "pUnused": 0.4,
+      "per90Points": 3.88,
       "priorSource": "position"
     },
     "185": {
-      "expectedMinutes": 61.3,
+      "expectedMinutes": 53.3,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 1.0,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.87,
+      "per90Points": 4.52,
       "priorSource": "position"
     },
     "186": {
@@ -882,16 +882,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "188": {
-      "expectedMinutes": 50.8,
+      "expectedMinutes": 52.1,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.16,
+      "per90Points": 4.96,
       "priorSource": "position"
     },
     "189": {
@@ -900,16 +900,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "19": {
-      "expectedMinutes": 33.0,
+      "expectedMinutes": 33.9,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 4.0,
+      "pUnused": 0.8,
+      "per90Points": 4.33,
       "priorSource": "2025-26-personal"
     },
     "190": {
@@ -927,7 +927,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "192": {
@@ -936,52 +936,52 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "193": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "194": {
-      "expectedMinutes": 44.3,
+      "expectedMinutes": 52.8,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.6,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 6.42,
+      "per90Points": 5.22,
       "priorSource": "position"
     },
     "195": {
-      "expectedMinutes": 11.9,
+      "expectedMinutes": 11.7,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.0,
       "pUnused": 0.8,
-      "per90Points": 5.31,
+      "per90Points": 5.25,
       "priorSource": "position"
     },
     "196": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "197": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "198": {
@@ -1003,12 +1003,12 @@
       "priorSource": "2025-26-personal"
     },
     "2": {
-      "expectedMinutes": 36.2,
+      "expectedMinutes": 33.8,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.0,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 2.25,
+      "pUnused": 1.0,
+      "per90Points": 2.0,
       "priorSource": "2025-26-personal"
     },
     "20": {
@@ -1030,12 +1030,12 @@
       "priorSource": "2025-26-personal"
     },
     "201": {
-      "expectedMinutes": 86.2,
+      "expectedMinutes": 87.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.65,
+      "per90Points": 4.17,
       "priorSource": "2025-26-personal"
     },
     "202": {
@@ -1048,21 +1048,21 @@
       "priorSource": "2025-26-personal"
     },
     "203": {
-      "expectedMinutes": 71.5,
+      "expectedMinutes": 69.4,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.0,
       "pStart": 0.6,
-      "pUnused": 0.2,
-      "per90Points": 3.42,
+      "pUnused": 0.4,
+      "per90Points": 3.35,
       "priorSource": "2025-26-personal"
     },
     "204": {
-      "expectedMinutes": 62.5,
+      "expectedMinutes": 51.3,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.4,
-      "pUnused": 0.4,
-      "per90Points": 2.3,
+      "pStart": 0.2,
+      "pUnused": 0.6,
+      "per90Points": 2.67,
       "priorSource": "2025-26-personal"
     },
     "205": {
@@ -1084,12 +1084,12 @@
       "priorSource": "2025-26-personal"
     },
     "207": {
-      "expectedMinutes": 41.6,
+      "expectedMinutes": 52.8,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.6,
-      "pUnused": 0.4,
-      "per90Points": 3.31,
+      "pStart": 0.8,
+      "pUnused": 0.2,
+      "per90Points": 3.27,
       "priorSource": "position"
     },
     "208": {
@@ -1102,21 +1102,21 @@
       "priorSource": "2025-26-personal"
     },
     "209": {
-      "expectedMinutes": 37.8,
+      "expectedMinutes": 35.9,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.0,
       "pUnused": 0.2,
-      "per90Points": 4.18,
+      "per90Points": 4.5,
       "priorSource": "2025-26-personal"
     },
     "21": {
-      "expectedMinutes": 38.5,
+      "expectedMinutes": 37.9,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.0,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 6.56,
+      "pUnused": 1.0,
+      "per90Points": 6.24,
       "priorSource": "2025-26-personal"
     },
     "210": {
@@ -1125,16 +1125,16 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.43,
+      "per90Points": 3.86,
       "priorSource": "2025-26-personal"
     },
     "211": {
-      "expectedMinutes": 68.3,
+      "expectedMinutes": 68.4,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.8,
       "pUnused": 0.2,
-      "per90Points": 6.78,
+      "per90Points": 5.47,
       "priorSource": "2025-26-personal"
     },
     "212": {
@@ -1147,12 +1147,12 @@
       "priorSource": "2025-26-personal"
     },
     "213": {
-      "expectedMinutes": 56.8,
+      "expectedMinutes": 65.9,
       "gamesObserved": 5,
-      "pCameo": 0.8,
-      "pStart": 0.2,
+      "pCameo": 0.6,
+      "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 3.95,
+      "per90Points": 4.97,
       "priorSource": "2025-26-personal"
     },
     "214": {
@@ -1161,7 +1161,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.85,
+      "per90Points": 3.0,
       "priorSource": "2025-26-personal"
     },
     "215": {
@@ -1188,7 +1188,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "218": {
@@ -1197,7 +1197,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "219": {
@@ -1206,7 +1206,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "22": {
@@ -1237,30 +1237,30 @@
       "priorSource": "2025-26-personal"
     },
     "222": {
-      "expectedMinutes": 58.3,
+      "expectedMinutes": 48.6,
       "gamesObserved": 5,
       "pCameo": 0.4,
-      "pStart": 0.4,
-      "pUnused": 0.2,
-      "per90Points": 5.4,
+      "pStart": 0.2,
+      "pUnused": 0.4,
+      "per90Points": 3.82,
       "priorSource": "2025-26-personal"
     },
     "223": {
-      "expectedMinutes": 62.5,
+      "expectedMinutes": 73.8,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.6,
-      "pUnused": 0.4,
-      "per90Points": 9.17,
+      "pStart": 0.8,
+      "pUnused": 0.2,
+      "per90Points": 7.89,
       "priorSource": "2025-26-personal"
     },
     "224": {
-      "expectedMinutes": 81.2,
+      "expectedMinutes": 80.0,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.0,
       "pUnused": 0.6,
-      "per90Points": 5.17,
+      "per90Points": 5.43,
       "priorSource": "2025-26-personal"
     },
     "225": {
@@ -1287,7 +1287,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "228": {
@@ -1296,16 +1296,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "229": {
-      "expectedMinutes": 49.9,
+      "expectedMinutes": 56.2,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.2,
+      "pCameo": 0.0,
+      "pStart": 0.4,
       "pUnused": 0.6,
-      "per90Points": 2.39,
+      "per90Points": 3.8,
       "priorSource": "2025-26-personal"
     },
     "23": {
@@ -1314,7 +1314,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "230": {
@@ -1323,34 +1323,34 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.79,
+      "per90Points": 3.93,
       "priorSource": "2025-26-personal"
     },
     "231": {
-      "expectedMinutes": 61.5,
+      "expectedMinutes": 58.8,
       "gamesObserved": 5,
-      "pCameo": 0.4,
+      "pCameo": 0.2,
       "pStart": 0.4,
-      "pUnused": 0.2,
-      "per90Points": 3.14,
+      "pUnused": 0.4,
+      "per90Points": 3.08,
       "priorSource": "2025-26-personal"
     },
     "232": {
-      "expectedMinutes": 66.0,
+      "expectedMinutes": 60.4,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 0.6,
+      "pCameo": 0.2,
+      "pStart": 0.4,
       "pUnused": 0.4,
-      "per90Points": 4.63,
+      "per90Points": 4.93,
       "priorSource": "2025-26-personal"
     },
     "233": {
-      "expectedMinutes": 89.9,
+      "expectedMinutes": 89.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 1.83,
+      "per90Points": 1.85,
       "priorSource": "2025-26-personal"
     },
     "234": {
@@ -1368,16 +1368,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "236": {
-      "expectedMinutes": 86.1,
+      "expectedMinutes": 88.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.65,
+      "per90Points": 4.49,
       "priorSource": "2025-26-personal"
     },
     "237": {
@@ -1386,7 +1386,7 @@
       "pCameo": 0.4,
       "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 4.43,
+      "per90Points": 4.62,
       "priorSource": "2025-26-personal"
     },
     "238": {
@@ -1399,12 +1399,12 @@
       "priorSource": "2025-26-personal"
     },
     "239": {
-      "expectedMinutes": 89.2,
+      "expectedMinutes": 89.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.66,
+      "per90Points": 4.06,
       "priorSource": "2025-26-personal"
     },
     "24": {
@@ -1417,30 +1417,30 @@
       "priorSource": "2025-26-personal"
     },
     "240": {
-      "expectedMinutes": 38.1,
+      "expectedMinutes": 32.6,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.0,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 3.73,
+      "pUnused": 1.0,
+      "per90Points": 4.14,
       "priorSource": "2025-26-personal"
     },
     "241": {
-      "expectedMinutes": 64.7,
+      "expectedMinutes": 59.3,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.6,
+      "pCameo": 0.6,
+      "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 3.05,
+      "per90Points": 3.59,
       "priorSource": "2025-26-personal"
     },
     "242": {
-      "expectedMinutes": 143.5,
+      "expectedMinutes": 149.1,
       "gamesObserved": 5,
-      "pCameo": 1.0,
-      "pStart": 0.0,
+      "pCameo": 0.8,
+      "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 4.32,
+      "per90Points": 4.0,
       "priorSource": "2025-26-personal"
     },
     "243": {
@@ -1453,39 +1453,39 @@
       "priorSource": "2025-26-personal"
     },
     "244": {
-      "expectedMinutes": 52.9,
+      "expectedMinutes": 47.2,
       "gamesObserved": 5,
-      "pCameo": 0.8,
-      "pStart": 0.2,
+      "pCameo": 1.0,
+      "pStart": 0.0,
       "pUnused": 0.0,
-      "per90Points": 3.49,
+      "per90Points": 5.23,
       "priorSource": "2025-26-personal"
     },
     "245": {
-      "expectedMinutes": 63.7,
+      "expectedMinutes": 69.3,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.6,
-      "pUnused": 0.4,
-      "per90Points": 4.69,
+      "pUnused": 0.2,
+      "per90Points": 4.43,
       "priorSource": "2025-26-personal"
     },
     "246": {
-      "expectedMinutes": 83.7,
+      "expectedMinutes": 80.8,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
+      "pCameo": 0.4,
+      "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 3.8,
+      "per90Points": 3.79,
       "priorSource": "2025-26-personal"
     },
     "247": {
-      "expectedMinutes": 48.9,
+      "expectedMinutes": 51.9,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.74,
+      "per90Points": 3.56,
       "priorSource": "position"
     },
     "248": {
@@ -1498,21 +1498,21 @@
       "priorSource": "2025-26-personal"
     },
     "249": {
-      "expectedMinutes": 82.8,
+      "expectedMinutes": 85.5,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.41,
+      "per90Points": 4.25,
       "priorSource": "2025-26-personal"
     },
     "25": {
-      "expectedMinutes": 51.2,
+      "expectedMinutes": 51.1,
       "gamesObserved": 5,
-      "pCameo": 0.8,
+      "pCameo": 0.6,
       "pStart": 0.2,
-      "pUnused": 0.0,
-      "per90Points": 4.15,
+      "pUnused": 0.2,
+      "per90Points": 4.16,
       "priorSource": "2025-26-personal"
     },
     "250": {
@@ -1521,7 +1521,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.06,
+      "per90Points": 2.77,
       "priorSource": "2025-26-personal"
     },
     "251": {
@@ -1530,7 +1530,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "252": {
@@ -1539,25 +1539,25 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "253": {
-      "expectedMinutes": 35.6,
+      "expectedMinutes": 38.4,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 3.85,
+      "pUnused": 0.6,
+      "per90Points": 3.47,
       "priorSource": "2025-26-personal"
     },
     "254": {
-      "expectedMinutes": 72.8,
+      "expectedMinutes": 76.3,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 3.4,
+      "per90Points": 2.53,
       "priorSource": "2025-26-personal"
     },
     "255": {
@@ -1575,7 +1575,7 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.68,
+      "per90Points": 4.18,
       "priorSource": "2025-26-personal"
     },
     "257": {
@@ -1584,16 +1584,16 @@
       "pCameo": 0.0,
       "pStart": 0.8,
       "pUnused": 0.2,
-      "per90Points": 2.22,
+      "per90Points": 2.55,
       "priorSource": "2025-26-personal"
     },
     "258": {
-      "expectedMinutes": 45.2,
+      "expectedMinutes": 55.3,
       "gamesObserved": 5,
       "pCameo": 0.6,
-      "pStart": 0.0,
-      "pUnused": 0.4,
-      "per90Points": 3.04,
+      "pStart": 0.2,
+      "pUnused": 0.2,
+      "per90Points": 2.85,
       "priorSource": "2025-26-personal"
     },
     "259": {
@@ -1602,7 +1602,7 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 1.67,
+      "per90Points": 1.98,
       "priorSource": "2025-26-personal"
     },
     "26": {
@@ -1611,25 +1611,25 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 5.91,
+      "per90Points": 6.44,
       "priorSource": "2025-26-personal"
     },
     "260": {
-      "expectedMinutes": 51.0,
+      "expectedMinutes": 61.7,
       "gamesObserved": 5,
-      "pCameo": 0.8,
-      "pStart": 0.2,
+      "pCameo": 0.6,
+      "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 5.42,
+      "per90Points": 4.75,
       "priorSource": "2025-26-personal"
     },
     "261": {
-      "expectedMinutes": 70.4,
+      "expectedMinutes": 70.2,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 2.86,
+      "per90Points": 3.24,
       "priorSource": "2025-26-personal"
     },
     "262": {
@@ -1642,21 +1642,21 @@
       "priorSource": "2025-26-personal"
     },
     "263": {
-      "expectedMinutes": 61.9,
+      "expectedMinutes": 62.9,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.4,
-      "pUnused": 0.6,
-      "per90Points": 3.41,
+      "pUnused": 0.4,
+      "per90Points": 3.59,
       "priorSource": "2025-26-personal"
     },
     "264": {
-      "expectedMinutes": 44.6,
+      "expectedMinutes": 35.1,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.2,
-      "pUnused": 0.8,
-      "per90Points": 4.69,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 3.67,
       "priorSource": "2025-26-personal"
     },
     "265": {
@@ -1665,43 +1665,43 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.52,
+      "per90Points": 2.23,
       "priorSource": "2025-26-personal"
     },
     "266": {
-      "expectedMinutes": 57.0,
+      "expectedMinutes": 61.8,
       "gamesObserved": 5,
       "pCameo": 1.0,
       "pStart": 0.0,
       "pUnused": 0.0,
-      "per90Points": 5.15,
+      "per90Points": 4.49,
       "priorSource": "2025-26-personal"
     },
     "267": {
-      "expectedMinutes": 80.4,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
-      "pUnused": 0.0,
-      "per90Points": 2.87,
-      "priorSource": "2025-26-personal"
-    },
-    "268": {
-      "expectedMinutes": 64.4,
+      "expectedMinutes": 69.2,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 4.08,
+      "per90Points": 2.65,
+      "priorSource": "2025-26-personal"
+    },
+    "268": {
+      "expectedMinutes": 55.8,
+      "gamesObserved": 5,
+      "pCameo": 0.2,
+      "pStart": 0.4,
+      "pUnused": 0.4,
+      "per90Points": 4.35,
       "priorSource": "2025-26-personal"
     },
     "269": {
-      "expectedMinutes": 63.7,
+      "expectedMinutes": 53.4,
       "gamesObserved": 5,
       "pCameo": 0.4,
-      "pStart": 0.4,
-      "pUnused": 0.2,
-      "per90Points": 3.11,
+      "pStart": 0.2,
+      "pUnused": 0.4,
+      "per90Points": 3.34,
       "priorSource": "2025-26-personal"
     },
     "27": {
@@ -1723,12 +1723,12 @@
       "priorSource": "2025-26-personal"
     },
     "271": {
-      "expectedMinutes": 89.9,
+      "expectedMinutes": 88.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 5.31,
+      "per90Points": 4.53,
       "priorSource": "2025-26-personal"
     },
     "272": {
@@ -1746,7 +1746,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "274": {
@@ -1755,7 +1755,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "275": {
@@ -1764,7 +1764,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "276": {
@@ -1773,16 +1773,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "277": {
-      "expectedMinutes": 46.5,
+      "expectedMinutes": 56.7,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.6,
-      "pUnused": 0.4,
-      "per90Points": 4.43,
+      "pStart": 0.8,
+      "pUnused": 0.2,
+      "per90Points": 3.76,
       "priorSource": "position"
     },
     "278": {
@@ -1791,16 +1791,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "279": {
-      "expectedMinutes": 69.0,
+      "expectedMinutes": 68.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 5.3,
+      "per90Points": 4.6,
       "priorSource": "position"
     },
     "28": {
@@ -1813,12 +1813,12 @@
       "priorSource": "2025-26-personal"
     },
     "280": {
-      "expectedMinutes": 44.5,
+      "expectedMinutes": 39.7,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.6,
+      "pCameo": 0.4,
+      "pStart": 0.4,
       "pUnused": 0.2,
-      "per90Points": 4.59,
+      "per90Points": 3.91,
       "priorSource": "position"
     },
     "281": {
@@ -1827,16 +1827,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "282": {
-      "expectedMinutes": 42.2,
+      "expectedMinutes": 39.3,
       "gamesObserved": 5,
-      "pCameo": 0.6,
+      "pCameo": 0.4,
       "pStart": 0.4,
-      "pUnused": 0.0,
-      "per90Points": 5.44,
+      "pUnused": 0.2,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "283": {
@@ -1845,7 +1845,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "284": {
@@ -1854,16 +1854,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "285": {
-      "expectedMinutes": 12.8,
+      "expectedMinutes": 13.7,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 4.04,
+      "pUnused": 0.6,
+      "per90Points": 4.41,
       "priorSource": "position"
     },
     "286": {
@@ -1872,7 +1872,7 @@
       "pCameo": 0.4,
       "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 5.52,
+      "per90Points": 4.57,
       "priorSource": "position"
     },
     "287": {
@@ -1881,7 +1881,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "288": {
@@ -1890,16 +1890,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "289": {
-      "expectedMinutes": 50.2,
+      "expectedMinutes": 50.9,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.21,
+      "per90Points": 3.97,
       "priorSource": "position"
     },
     "29": {
@@ -1917,7 +1917,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.77,
+      "per90Points": 4.62,
       "priorSource": "position"
     },
     "291": {
@@ -1926,7 +1926,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "292": {
@@ -1935,7 +1935,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "293": {
@@ -1944,7 +1944,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "294": {
@@ -1953,16 +1953,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "295": {
-      "expectedMinutes": 48.3,
+      "expectedMinutes": 36.8,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.6,
-      "pUnused": 0.2,
-      "per90Points": 8.35,
+      "pStart": 0.4,
+      "pUnused": 0.4,
+      "per90Points": 7.3,
       "priorSource": "position"
     },
     "296": {
@@ -1971,7 +1971,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "297": {
@@ -1980,25 +1980,25 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "298": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "299": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "3": {
@@ -2007,7 +2007,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "30": {
@@ -2020,12 +2020,12 @@
       "priorSource": "2025-26-personal"
     },
     "300": {
-      "expectedMinutes": 65.1,
+      "expectedMinutes": 65.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.41,
+      "per90Points": 1.9,
       "priorSource": "position"
     },
     "301": {
@@ -2034,7 +2034,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "302": {
@@ -2043,7 +2043,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "303": {
@@ -2052,34 +2052,34 @@
       "pCameo": 0.4,
       "pStart": 0.0,
       "pUnused": 0.6,
-      "per90Points": 3.22,
+      "per90Points": 3.25,
       "priorSource": "position"
     },
     "304": {
-      "expectedMinutes": 69.0,
+      "expectedMinutes": 68.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.59,
+      "per90Points": 2.46,
       "priorSource": "position"
     },
     "305": {
-      "expectedMinutes": 68.0,
+      "expectedMinutes": 60.1,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 1.0,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 2.91,
+      "per90Points": 3.25,
       "priorSource": "position"
     },
     "306": {
-      "expectedMinutes": 36.1,
+      "expectedMinutes": 46.4,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.4,
+      "pCameo": 0.0,
+      "pStart": 0.6,
       "pUnused": 0.4,
-      "per90Points": 2.48,
+      "per90Points": 2.04,
       "priorSource": "position"
     },
     "307": {
@@ -2088,25 +2088,25 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "308": {
-      "expectedMinutes": 24.0,
+      "expectedMinutes": 12.7,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.2,
-      "pUnused": 0.8,
-      "per90Points": 2.71,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "309": {
-      "expectedMinutes": 10.9,
+      "expectedMinutes": 12.2,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 5.03,
+      "pUnused": 0.6,
+      "per90Points": 5.23,
       "priorSource": "position"
     },
     "31": {
@@ -2119,12 +2119,12 @@
       "priorSource": "2025-26-personal"
     },
     "310": {
-      "expectedMinutes": 18.7,
+      "expectedMinutes": 29.9,
       "gamesObserved": 5,
       "pCameo": 0.6,
-      "pStart": 0.0,
-      "pUnused": 0.4,
-      "per90Points": 4.49,
+      "pStart": 0.2,
+      "pUnused": 0.2,
+      "per90Points": 3.82,
       "priorSource": "position"
     },
     "311": {
@@ -2133,7 +2133,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "312": {
@@ -2142,16 +2142,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "313": {
-      "expectedMinutes": 33.4,
+      "expectedMinutes": 32.7,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 4.27,
+      "per90Points": 4.34,
       "priorSource": "position"
     },
     "314": {
@@ -2160,34 +2160,34 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "315": {
-      "expectedMinutes": 56.6,
+      "expectedMinutes": 61.1,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
+      "pCameo": 0.0,
+      "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.83,
+      "per90Points": 2.8,
       "priorSource": "position"
     },
     "316": {
-      "expectedMinutes": 43.3,
+      "expectedMinutes": 41.1,
       "gamesObserved": 5,
-      "pCameo": 0.4,
+      "pCameo": 0.2,
       "pStart": 0.6,
-      "pUnused": 0.0,
-      "per90Points": 4.37,
+      "pUnused": 0.2,
+      "per90Points": 4.29,
       "priorSource": "position"
     },
     "317": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "318": {
@@ -2196,7 +2196,7 @@
       "pCameo": 0.4,
       "pStart": 0.0,
       "pUnused": 0.6,
-      "per90Points": 3.98,
+      "per90Points": 3.97,
       "priorSource": "position"
     },
     "319": {
@@ -2205,43 +2205,43 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "32": {
-      "expectedMinutes": 57.0,
+      "expectedMinutes": 66.6,
       "gamesObserved": 5,
       "pCameo": 0.6,
-      "pStart": 0.2,
-      "pUnused": 0.2,
-      "per90Points": 3.16,
+      "pStart": 0.4,
+      "pUnused": 0.0,
+      "per90Points": 3.82,
       "priorSource": "2025-26-personal"
     },
     "320": {
-      "expectedMinutes": 9.1,
+      "expectedMinutes": 12.3,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 5.95,
+      "pUnused": 0.6,
+      "per90Points": 5.55,
       "priorSource": "position"
     },
     "321": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "322": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "323": {
@@ -2250,16 +2250,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "324": {
-      "expectedMinutes": 10.7,
+      "expectedMinutes": 11.9,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 4.59,
+      "pUnused": 0.8,
+      "per90Points": 4.82,
       "priorSource": "position"
     },
     "325": {
@@ -2290,57 +2290,57 @@
       "priorSource": "2025-26-personal"
     },
     "328": {
-      "expectedMinutes": 72.9,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.6,
-      "pUnused": 0.2,
-      "per90Points": 3.92,
-      "priorSource": "2025-26-personal"
-    },
-    "329": {
-      "expectedMinutes": 45.3,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.2,
-      "pUnused": 0.6,
-      "per90Points": 2.84,
-      "priorSource": "2025-26-personal"
-    },
-    "33": {
-      "expectedMinutes": 42.3,
-      "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 0.2,
-      "pUnused": 0.8,
-      "per90Points": 4.54,
-      "priorSource": "2025-26-personal"
-    },
-    "330": {
-      "expectedMinutes": 77.1,
-      "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 0.8,
-      "pUnused": 0.2,
-      "per90Points": 3.9,
-      "priorSource": "2025-26-personal"
-    },
-    "331": {
-      "expectedMinutes": 75.9,
-      "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 0.8,
-      "pUnused": 0.2,
-      "per90Points": 4.51,
-      "priorSource": "2025-26-personal"
-    },
-    "332": {
-      "expectedMinutes": 82.6,
+      "expectedMinutes": 84.1,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.1,
+      "per90Points": 4.24,
+      "priorSource": "2025-26-personal"
+    },
+    "329": {
+      "expectedMinutes": 44.8,
+      "gamesObserved": 5,
+      "pCameo": 0.0,
+      "pStart": 0.2,
+      "pUnused": 0.8,
+      "per90Points": 2.55,
+      "priorSource": "2025-26-personal"
+    },
+    "33": {
+      "expectedMinutes": 43.8,
+      "gamesObserved": 5,
+      "pCameo": 0.2,
+      "pStart": 0.2,
+      "pUnused": 0.6,
+      "per90Points": 4.67,
+      "priorSource": "2025-26-personal"
+    },
+    "330": {
+      "expectedMinutes": 77.8,
+      "gamesObserved": 5,
+      "pCameo": 0.0,
+      "pStart": 0.8,
+      "pUnused": 0.2,
+      "per90Points": 4.36,
+      "priorSource": "2025-26-personal"
+    },
+    "331": {
+      "expectedMinutes": 72.3,
+      "gamesObserved": 5,
+      "pCameo": 0.0,
+      "pStart": 0.8,
+      "pUnused": 0.2,
+      "per90Points": 5.66,
+      "priorSource": "2025-26-personal"
+    },
+    "332": {
+      "expectedMinutes": 78.9,
+      "gamesObserved": 5,
+      "pCameo": 0.2,
+      "pStart": 0.8,
+      "pUnused": 0.0,
+      "per90Points": 4.65,
       "priorSource": "2025-26-personal"
     },
     "333": {
@@ -2353,39 +2353,39 @@
       "priorSource": "2025-26-personal"
     },
     "334": {
-      "expectedMinutes": 69.0,
+      "expectedMinutes": 68.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.3,
+      "per90Points": 4.89,
       "priorSource": "position"
     },
     "335": {
-      "expectedMinutes": 43.6,
+      "expectedMinutes": 46.6,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.0,
       "pUnused": 0.2,
-      "per90Points": 4.72,
+      "per90Points": 4.34,
       "priorSource": "2025-26-personal"
     },
     "336": {
-      "expectedMinutes": 62.5,
+      "expectedMinutes": 53.5,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.6,
-      "pUnused": 0.2,
-      "per90Points": 6.96,
+      "pStart": 0.4,
+      "pUnused": 0.4,
+      "per90Points": 4.62,
       "priorSource": "2025-26-personal"
     },
     "337": {
-      "expectedMinutes": 42.6,
+      "expectedMinutes": 40.5,
       "gamesObserved": 5,
-      "pCameo": 0.8,
+      "pCameo": 0.6,
       "pStart": 0.0,
-      "pUnused": 0.2,
-      "per90Points": 6.28,
+      "pUnused": 0.4,
+      "per90Points": 4.26,
       "priorSource": "2025-26-personal"
     },
     "338": {
@@ -2394,7 +2394,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.53,
+      "per90Points": 3.82,
       "priorSource": "2025-26-personal"
     },
     "339": {
@@ -2403,7 +2403,7 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 6.04,
+      "per90Points": 6.21,
       "priorSource": "2025-26-personal"
     },
     "34": {
@@ -2412,16 +2412,16 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.39,
+      "per90Points": 3.55,
       "priorSource": "2025-26-personal"
     },
     "340": {
-      "expectedMinutes": 10.7,
+      "expectedMinutes": 11.6,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 4.59,
+      "pUnused": 0.8,
+      "per90Points": 4.89,
       "priorSource": "position"
     },
     "341": {
@@ -2443,12 +2443,12 @@
       "priorSource": "2025-26-personal"
     },
     "343": {
-      "expectedMinutes": 39.8,
+      "expectedMinutes": 43.3,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 3.43,
+      "pUnused": 0.6,
+      "per90Points": 6.96,
       "priorSource": "2025-26-personal"
     },
     "344": {
@@ -2461,12 +2461,12 @@
       "priorSource": "2025-26-personal"
     },
     "345": {
-      "expectedMinutes": 79.1,
+      "expectedMinutes": 76.1,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.42,
+      "per90Points": 3.75,
       "priorSource": "2025-26-personal"
     },
     "346": {
@@ -2475,16 +2475,16 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 6.19,
+      "per90Points": 6.49,
       "priorSource": "2025-26-personal"
     },
     "347": {
-      "expectedMinutes": 47.3,
+      "expectedMinutes": 47.6,
       "gamesObserved": 5,
-      "pCameo": 0.8,
+      "pCameo": 1.0,
       "pStart": 0.0,
-      "pUnused": 0.2,
-      "per90Points": 7.28,
+      "pUnused": 0.0,
+      "per90Points": 7.6,
       "priorSource": "2025-26-personal"
     },
     "348": {
@@ -2497,12 +2497,12 @@
       "priorSource": "2025-26-personal"
     },
     "349": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "35": {
@@ -2520,7 +2520,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.0,
+      "per90Points": 3.43,
       "priorSource": "2025-26-personal"
     },
     "351": {
@@ -2547,7 +2547,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "354": {
@@ -2556,7 +2556,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "355": {
@@ -2565,16 +2565,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "356": {
-      "expectedMinutes": 78.8,
+      "expectedMinutes": 67.5,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.8,
-      "pUnused": 0.2,
-      "per90Points": 3.7,
+      "pStart": 0.6,
+      "pUnused": 0.4,
+      "per90Points": 3.24,
       "priorSource": "2025-26-personal"
     },
     "357": {
@@ -2592,16 +2592,16 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.94,
+      "per90Points": 3.14,
       "priorSource": "2025-26-personal"
     },
     "359": {
-      "expectedMinutes": 43.2,
+      "expectedMinutes": 42.8,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.2,
       "pUnused": 0.4,
-      "per90Points": 5.65,
+      "per90Points": 5.71,
       "priorSource": "2025-26-personal"
     },
     "36": {
@@ -2610,7 +2610,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.16,
+      "per90Points": 3.59,
       "priorSource": "2025-26-personal"
     },
     "360": {
@@ -2628,16 +2628,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "362": {
-      "expectedMinutes": 69.0,
+      "expectedMinutes": 68.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.3,
+      "per90Points": 3.89,
       "priorSource": "position"
     },
     "363": {
@@ -2646,16 +2646,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "364": {
-      "expectedMinutes": 20.5,
+      "expectedMinutes": 20.4,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.2,
       "pUnused": 0.8,
-      "per90Points": 3.4,
+      "per90Points": 3.42,
       "priorSource": "position"
     },
     "365": {
@@ -2664,7 +2664,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "366": {
@@ -2673,34 +2673,34 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 6.6,
+      "per90Points": 5.44,
       "priorSource": "2025-26-personal"
     },
     "367": {
-      "expectedMinutes": 43.3,
+      "expectedMinutes": 54.2,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.2,
-      "pUnused": 0.8,
-      "per90Points": 3.87,
+      "pStart": 0.4,
+      "pUnused": 0.6,
+      "per90Points": 6.71,
       "priorSource": "2025-26-personal"
     },
     "368": {
-      "expectedMinutes": 89.9,
+      "expectedMinutes": 88.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.99,
+      "per90Points": 4.07,
       "priorSource": "2025-26-personal"
     },
     "369": {
-      "expectedMinutes": 69.9,
+      "expectedMinutes": 60.5,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.8,
+      "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 7.04,
+      "per90Points": 5.4,
       "priorSource": "2025-26-personal"
     },
     "37": {
@@ -2731,12 +2731,12 @@
       "priorSource": "2025-26-personal"
     },
     "372": {
-      "expectedMinutes": 63.5,
+      "expectedMinutes": 65.9,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 3.62,
+      "per90Points": 3.66,
       "priorSource": "2025-26-personal"
     },
     "373": {
@@ -2758,12 +2758,12 @@
       "priorSource": "2025-26-personal"
     },
     "375": {
-      "expectedMinutes": 36.2,
+      "expectedMinutes": 45.2,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.4,
+      "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 13.14,
+      "per90Points": 11.73,
       "priorSource": "2025-26-personal"
     },
     "376": {
@@ -2772,34 +2772,34 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "377": {
-      "expectedMinutes": 43.6,
+      "expectedMinutes": 42.9,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 5.11,
+      "per90Points": 4.14,
       "priorSource": "position"
     },
     "378": {
-      "expectedMinutes": 10.8,
+      "expectedMinutes": 10.9,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 5.06,
+      "pUnused": 0.6,
+      "per90Points": 5.52,
       "priorSource": "position"
     },
     "379": {
-      "expectedMinutes": 83.3,
+      "expectedMinutes": 82.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.63,
+      "per90Points": 3.21,
       "priorSource": "2025-26-personal"
     },
     "38": {
@@ -2821,21 +2821,21 @@
       "priorSource": "2025-26-personal"
     },
     "381": {
-      "expectedMinutes": 17.4,
+      "expectedMinutes": 16.8,
       "gamesObserved": 5,
-      "pCameo": 1.0,
+      "pCameo": 0.8,
       "pStart": 0.0,
-      "pUnused": 0.0,
-      "per90Points": 5.45,
+      "pUnused": 0.2,
+      "per90Points": 5.17,
       "priorSource": "position"
     },
     "382": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "383": {
@@ -2853,7 +2853,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.99,
+      "per90Points": 3.13,
       "priorSource": "2025-26-personal"
     },
     "385": {
@@ -2862,7 +2862,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.21,
+      "per90Points": 4.79,
       "priorSource": "2025-26-personal"
     },
     "386": {
@@ -2871,16 +2871,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "387": {
-      "expectedMinutes": 57.2,
+      "expectedMinutes": 49.1,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.4,
+      "pCameo": 0.6,
+      "pStart": 0.2,
       "pUnused": 0.2,
-      "per90Points": 6.4,
+      "per90Points": 7.49,
       "priorSource": "2025-26-personal"
     },
     "388": {
@@ -2893,12 +2893,12 @@
       "priorSource": "2025-26-personal"
     },
     "389": {
-      "expectedMinutes": 67.3,
+      "expectedMinutes": 68.2,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.6,
-      "pUnused": 0.4,
-      "per90Points": 4.34,
+      "pUnused": 0.2,
+      "per90Points": 4.47,
       "priorSource": "2025-26-personal"
     },
     "39": {
@@ -2907,25 +2907,25 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "390": {
-      "expectedMinutes": 67.2,
+      "expectedMinutes": 66.2,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.6,
       "pUnused": 0.4,
-      "per90Points": 3.1,
+      "per90Points": 3.77,
       "priorSource": "2025-26-personal"
     },
     "391": {
-      "expectedMinutes": 70.4,
+      "expectedMinutes": 80.1,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.6,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 5.07,
+      "per90Points": 5.01,
       "priorSource": "2025-26-personal"
     },
     "392": {
@@ -2970,34 +2970,34 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "397": {
-      "expectedMinutes": 49.7,
+      "expectedMinutes": 51.2,
       "gamesObserved": 5,
-      "pCameo": 0.4,
+      "pCameo": 0.6,
       "pStart": 0.2,
-      "pUnused": 0.4,
-      "per90Points": 4.63,
+      "pUnused": 0.2,
+      "per90Points": 4.74,
       "priorSource": "2025-26-personal"
     },
     "398": {
-      "expectedMinutes": 49.8,
-      "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.2,
-      "pUnused": 0.4,
-      "per90Points": 4.5,
-      "priorSource": "2025-26-personal"
-    },
-    "399": {
-      "expectedMinutes": 40.1,
+      "expectedMinutes": 41.9,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.0,
       "pUnused": 0.4,
-      "per90Points": 6.81,
+      "per90Points": 5.29,
+      "priorSource": "2025-26-personal"
+    },
+    "399": {
+      "expectedMinutes": 48.0,
+      "gamesObserved": 5,
+      "pCameo": 0.4,
+      "pStart": 0.2,
+      "pUnused": 0.4,
+      "per90Points": 5.93,
       "priorSource": "2025-26-personal"
     },
     "4": {
@@ -3006,7 +3006,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.24,
+      "per90Points": 4.53,
       "priorSource": "2025-26-personal"
     },
     "40": {
@@ -3015,7 +3015,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.47,
+      "per90Points": 4.04,
       "priorSource": "2025-26-personal"
     },
     "400": {
@@ -3024,16 +3024,16 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.78,
+      "per90Points": 4.95,
       "priorSource": "2025-26-personal"
     },
     "401": {
-      "expectedMinutes": 56.1,
+      "expectedMinutes": 55.3,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 5.98,
+      "per90Points": 6.1,
       "priorSource": "2025-26-personal"
     },
     "402": {
@@ -3046,12 +3046,12 @@
       "priorSource": "2025-26-personal"
     },
     "403": {
-      "expectedMinutes": 46.9,
+      "expectedMinutes": 43.8,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.0,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 4.6,
+      "pUnused": 1.0,
+      "per90Points": 4.74,
       "priorSource": "2025-26-personal"
     },
     "404": {
@@ -3064,12 +3064,12 @@
       "priorSource": "2025-26-personal"
     },
     "405": {
-      "expectedMinutes": 50.1,
+      "expectedMinutes": 59.4,
       "gamesObserved": 5,
       "pCameo": 0.4,
-      "pStart": 0.2,
-      "pUnused": 0.4,
-      "per90Points": 4.21,
+      "pStart": 0.4,
+      "pUnused": 0.2,
+      "per90Points": 3.62,
       "priorSource": "2025-26-personal"
     },
     "406": {
@@ -3087,7 +3087,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "408": {
@@ -3096,7 +3096,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "409": {
@@ -3109,12 +3109,12 @@
       "priorSource": "2025-26-personal"
     },
     "41": {
-      "expectedMinutes": 59.8,
+      "expectedMinutes": 53.9,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.2,
       "pUnused": 0.2,
-      "per90Points": 5.18,
+      "per90Points": 5.85,
       "priorSource": "2025-26-personal"
     },
     "410": {
@@ -3123,7 +3123,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "411": {
@@ -3132,7 +3132,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 6.51,
+      "per90Points": 8.08,
       "priorSource": "2025-26-personal"
     },
     "412": {
@@ -3159,25 +3159,25 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "415": {
-      "expectedMinutes": 64.2,
+      "expectedMinutes": 61.9,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.8,
+      "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 3.96,
+      "per90Points": 3.92,
       "priorSource": "2025-26-personal"
     },
     "416": {
-      "expectedMinutes": 65.8,
+      "expectedMinutes": 54.5,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.6,
-      "pUnused": 0.4,
-      "per90Points": 2.81,
+      "pStart": 0.4,
+      "pUnused": 0.6,
+      "per90Points": 3.02,
       "priorSource": "2025-26-personal"
     },
     "417": {
@@ -3186,43 +3186,43 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 2.39,
+      "per90Points": 2.88,
       "priorSource": "2025-26-personal"
     },
     "418": {
-      "expectedMinutes": 73.0,
+      "expectedMinutes": 75.8,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.8,
       "pUnused": 0.2,
-      "per90Points": 2.65,
+      "per90Points": 2.71,
       "priorSource": "2025-26-personal"
     },
     "419": {
-      "expectedMinutes": 61.6,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.4,
-      "pUnused": 0.4,
-      "per90Points": 1.96,
-      "priorSource": "2025-26-personal"
-    },
-    "42": {
-      "expectedMinutes": 49.4,
+      "expectedMinutes": 50.3,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.2,
       "pUnused": 0.6,
-      "per90Points": 4.54,
+      "per90Points": 2.55,
+      "priorSource": "2025-26-personal"
+    },
+    "42": {
+      "expectedMinutes": 49.2,
+      "gamesObserved": 5,
+      "pCameo": 0.2,
+      "pStart": 0.2,
+      "pUnused": 0.6,
+      "per90Points": 4.55,
       "priorSource": "2025-26-personal"
     },
     "420": {
-      "expectedMinutes": 59.8,
+      "expectedMinutes": 58.9,
       "gamesObserved": 5,
-      "pCameo": 0.4,
+      "pCameo": 0.2,
       "pStart": 0.4,
-      "pUnused": 0.2,
-      "per90Points": 1.17,
+      "pUnused": 0.4,
+      "per90Points": 2.19,
       "priorSource": "2025-26-personal"
     },
     "421": {
@@ -3235,21 +3235,21 @@
       "priorSource": "2025-26-personal"
     },
     "422": {
-      "expectedMinutes": 38.2,
+      "expectedMinutes": 46.1,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.0,
+      "pCameo": 0.2,
+      "pStart": 0.2,
       "pUnused": 0.6,
-      "per90Points": 4.42,
+      "per90Points": 3.44,
       "priorSource": "2025-26-personal"
     },
     "423": {
-      "expectedMinutes": 65.5,
+      "expectedMinutes": 76.8,
       "gamesObserved": 5,
       "pCameo": 0.4,
-      "pStart": 0.4,
-      "pUnused": 0.2,
-      "per90Points": 3.06,
+      "pStart": 0.6,
+      "pUnused": 0.0,
+      "per90Points": 2.72,
       "priorSource": "2025-26-personal"
     },
     "424": {
@@ -3258,7 +3258,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "425": {
@@ -3276,52 +3276,52 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 5.69,
+      "per90Points": 7.54,
       "priorSource": "2025-26-personal"
     },
     "427": {
-      "expectedMinutes": 66.1,
+      "expectedMinutes": 73.2,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.4,
+      "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 4.78,
+      "per90Points": 4.42,
       "priorSource": "2025-26-personal"
     },
     "428": {
-      "expectedMinutes": 53.4,
+      "expectedMinutes": 49.1,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.2,
       "pUnused": 0.2,
-      "per90Points": 7.05,
+      "per90Points": 7.81,
       "priorSource": "2025-26-personal"
     },
     "429": {
-      "expectedMinutes": 16.3,
+      "expectedMinutes": 27.6,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 5.27,
+      "pStart": 0.2,
+      "pUnused": 0.6,
+      "per90Points": 4.9,
       "priorSource": "position"
     },
     "43": {
-      "expectedMinutes": 79.7,
+      "expectedMinutes": 74.7,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 1.0,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.52,
+      "per90Points": 3.27,
       "priorSource": "2025-26-personal"
     },
     "430": {
-      "expectedMinutes": 58.1,
+      "expectedMinutes": 60.6,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.4,
       "pUnused": 0.2,
-      "per90Points": 4.21,
+      "per90Points": 3.79,
       "priorSource": "2025-26-personal"
     },
     "431": {
@@ -3334,12 +3334,12 @@
       "priorSource": "2025-26-personal"
     },
     "432": {
-      "expectedMinutes": 75.4,
+      "expectedMinutes": 74.4,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 3.8,
+      "per90Points": 3.47,
       "priorSource": "2025-26-personal"
     },
     "433": {
@@ -3361,12 +3361,12 @@
       "priorSource": "2025-26-personal"
     },
     "435": {
-      "expectedMinutes": 19.8,
+      "expectedMinutes": 21.2,
       "gamesObserved": 5,
-      "pCameo": 0.4,
+      "pCameo": 0.6,
       "pStart": 0.0,
-      "pUnused": 0.6,
-      "per90Points": 6.4,
+      "pUnused": 0.4,
+      "per90Points": 6.46,
       "priorSource": "2025-26-personal"
     },
     "436": {
@@ -3375,7 +3375,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "437": {
@@ -3415,21 +3415,21 @@
       "priorSource": "2025-26-personal"
     },
     "440": {
-      "expectedMinutes": 77.5,
+      "expectedMinutes": 72.0,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 4.22,
+      "per90Points": 4.7,
       "priorSource": "2025-26-personal"
     },
     "441": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "442": {
@@ -3447,7 +3447,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "444": {
@@ -3456,7 +3456,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "445": {
@@ -3465,7 +3465,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 5.38,
+      "per90Points": 4.66,
       "priorSource": "2025-26-personal"
     },
     "446": {
@@ -3478,21 +3478,21 @@
       "priorSource": "2025-26-personal"
     },
     "447": {
-      "expectedMinutes": 33.1,
+      "expectedMinutes": 36.9,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.0,
       "pUnused": 0.6,
-      "per90Points": 5.28,
+      "per90Points": 4.54,
       "priorSource": "2025-26-personal"
     },
     "448": {
-      "expectedMinutes": 88.8,
+      "expectedMinutes": 84.8,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 1.0,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.97,
+      "per90Points": 4.33,
       "priorSource": "2025-26-personal"
     },
     "449": {
@@ -3501,25 +3501,25 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.5,
+      "per90Points": 5.36,
       "priorSource": "2025-26-personal"
     },
     "45": {
-      "expectedMinutes": 74.1,
+      "expectedMinutes": 81.2,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
+      "pCameo": 0.0,
+      "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.42,
+      "per90Points": 3.25,
       "priorSource": "2025-26-personal"
     },
     "450": {
-      "expectedMinutes": 54.3,
+      "expectedMinutes": 48.6,
       "gamesObserved": 5,
-      "pCameo": 0.6,
+      "pCameo": 0.4,
       "pStart": 0.2,
-      "pUnused": 0.2,
-      "per90Points": 4.91,
+      "pUnused": 0.4,
+      "per90Points": 5.37,
       "priorSource": "2025-26-personal"
     },
     "451": {
@@ -3532,12 +3532,12 @@
       "priorSource": "2025-26-personal"
     },
     "452": {
-      "expectedMinutes": 82.6,
+      "expectedMinutes": 84.2,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.64,
+      "per90Points": 4.54,
       "priorSource": "2025-26-personal"
     },
     "453": {
@@ -3546,52 +3546,52 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 6.7,
+      "per90Points": 8.31,
       "priorSource": "2025-26-personal"
     },
     "454": {
-      "expectedMinutes": 72.9,
+      "expectedMinutes": 68.1,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 3.47,
+      "per90Points": 3.76,
       "priorSource": "2025-26-personal"
     },
     "455": {
-      "expectedMinutes": 64.4,
+      "expectedMinutes": 75.7,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.6,
-      "pUnused": 0.4,
-      "per90Points": 2.75,
+      "pStart": 0.8,
+      "pUnused": 0.2,
+      "per90Points": 2.63,
       "priorSource": "2025-26-personal"
     },
     "456": {
-      "expectedMinutes": 80.8,
+      "expectedMinutes": 86.4,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
+      "pCameo": 0.0,
+      "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.3,
+      "per90Points": 3.82,
       "priorSource": "2025-26-personal"
     },
     "457": {
-      "expectedMinutes": 55.2,
+      "expectedMinutes": 59.8,
       "gamesObserved": 5,
-      "pCameo": 0.8,
-      "pStart": 0.2,
+      "pCameo": 0.6,
+      "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 5.92,
+      "per90Points": 6.26,
       "priorSource": "2025-26-personal"
     },
     "458": {
-      "expectedMinutes": 42.7,
+      "expectedMinutes": 49.9,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.2,
-      "pUnused": 0.6,
-      "per90Points": 4.63,
+      "pUnused": 0.4,
+      "per90Points": 5.19,
       "priorSource": "2025-26-personal"
     },
     "459": {
@@ -3600,25 +3600,25 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.95,
+      "per90Points": 3.24,
       "priorSource": "2025-26-personal"
     },
     "46": {
-      "expectedMinutes": 50.3,
+      "expectedMinutes": 48.5,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.0,
       "pUnused": 0.4,
-      "per90Points": 6.09,
+      "per90Points": 6.53,
       "priorSource": "2025-26-personal"
     },
     "460": {
-      "expectedMinutes": 71.3,
+      "expectedMinutes": 65.0,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 0.8,
+      "pCameo": 0.2,
+      "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 4.52,
+      "per90Points": 4.2,
       "priorSource": "2025-26-personal"
     },
     "461": {
@@ -3631,12 +3631,12 @@
       "priorSource": "position"
     },
     "462": {
-      "expectedMinutes": 16.3,
+      "expectedMinutes": 10.7,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.0,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 4.07,
+      "pUnused": 1.0,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "463": {
@@ -3649,21 +3649,21 @@
       "priorSource": "2025-26-personal"
     },
     "464": {
-      "expectedMinutes": 55.5,
+      "expectedMinutes": 56.2,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.0,
       "pUnused": 0.2,
-      "per90Points": 4.73,
+      "per90Points": 4.24,
       "priorSource": "2025-26-personal"
     },
     "465": {
-      "expectedMinutes": 77.0,
+      "expectedMinutes": 65.7,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.8,
-      "pUnused": 0.0,
-      "per90Points": 5.1,
+      "pStart": 0.6,
+      "pUnused": 0.2,
+      "per90Points": 5.12,
       "priorSource": "2025-26-personal"
     },
     "466": {
@@ -3694,12 +3694,12 @@
       "priorSource": "2025-26-personal"
     },
     "469": {
-      "expectedMinutes": 84.5,
+      "expectedMinutes": 76.4,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 1.0,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 2.78,
+      "per90Points": 3.12,
       "priorSource": "2025-26-personal"
     },
     "47": {
@@ -3726,25 +3726,25 @@
       "pCameo": 0.0,
       "pStart": 0.4,
       "pUnused": 0.6,
-      "per90Points": 2.09,
+      "per90Points": 3.09,
       "priorSource": "2025-26-personal"
     },
     "472": {
-      "expectedMinutes": 88.2,
+      "expectedMinutes": 77.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 1.0,
-      "pUnused": 0.0,
-      "per90Points": 3.57,
+      "pStart": 0.8,
+      "pUnused": 0.2,
+      "per90Points": 4.17,
       "priorSource": "2025-26-personal"
     },
     "473": {
-      "expectedMinutes": 34.1,
+      "expectedMinutes": 33.1,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.0,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 4.12,
+      "pUnused": 1.0,
+      "per90Points": 3.8,
       "priorSource": "2025-26-personal"
     },
     "474": {
@@ -3753,7 +3753,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.51,
+      "per90Points": 2.65,
       "priorSource": "2025-26-personal"
     },
     "475": {
@@ -3771,7 +3771,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "477": {
@@ -3784,12 +3784,12 @@
       "priorSource": "2025-26-personal"
     },
     "478": {
-      "expectedMinutes": 49.0,
+      "expectedMinutes": 57.1,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.0,
+      "pCameo": 0.2,
+      "pStart": 0.2,
       "pUnused": 0.6,
-      "per90Points": 3.13,
+      "per90Points": 2.73,
       "priorSource": "2025-26-personal"
     },
     "479": {
@@ -3798,7 +3798,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "48": {
@@ -3820,30 +3820,30 @@
       "priorSource": "2025-26-personal"
     },
     "481": {
-      "expectedMinutes": 88.0,
+      "expectedMinutes": 87.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.94,
+      "per90Points": 4.27,
       "priorSource": "2025-26-personal"
     },
     "482": {
-      "expectedMinutes": 36.7,
+      "expectedMinutes": 38.3,
       "gamesObserved": 5,
-      "pCameo": 0.4,
+      "pCameo": 0.6,
       "pStart": 0.0,
-      "pUnused": 0.6,
-      "per90Points": 4.53,
+      "pUnused": 0.4,
+      "per90Points": 4.27,
       "priorSource": "2025-26-personal"
     },
     "483": {
-      "expectedMinutes": 54.8,
+      "expectedMinutes": 58.6,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.2,
+      "pCameo": 0.4,
+      "pStart": 0.4,
       "pUnused": 0.2,
-      "per90Points": 5.8,
+      "per90Points": 6.7,
       "priorSource": "2025-26-personal"
     },
     "484": {
@@ -3865,12 +3865,12 @@
       "priorSource": "2025-26-personal"
     },
     "486": {
-      "expectedMinutes": 74.1,
+      "expectedMinutes": 65.2,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.4,
-      "pUnused": 0.6,
-      "per90Points": 4.92,
+      "pStart": 0.2,
+      "pUnused": 0.8,
+      "per90Points": 4.88,
       "priorSource": "2025-26-personal"
     },
     "487": {
@@ -3883,21 +3883,21 @@
       "priorSource": "2025-26-personal"
     },
     "488": {
-      "expectedMinutes": 40.5,
+      "expectedMinutes": 51.7,
       "gamesObserved": 5,
       "pCameo": 0.8,
-      "pStart": 0.0,
-      "pUnused": 0.2,
-      "per90Points": 3.43,
+      "pStart": 0.2,
+      "pUnused": 0.0,
+      "per90Points": 4.89,
       "priorSource": "2025-26-personal"
     },
     "489": {
-      "expectedMinutes": 143.4,
+      "expectedMinutes": 139.2,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 5.09,
+      "per90Points": 5.52,
       "priorSource": "2025-26-personal"
     },
     "49": {
@@ -3906,34 +3906,34 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "490": {
-      "expectedMinutes": 42.2,
+      "expectedMinutes": 39.9,
       "gamesObserved": 5,
-      "pCameo": 1.0,
+      "pCameo": 0.8,
       "pStart": 0.0,
-      "pUnused": 0.0,
-      "per90Points": 4.36,
+      "pUnused": 0.2,
+      "per90Points": 4.32,
       "priorSource": "2025-26-personal"
     },
     "491": {
-      "expectedMinutes": 64.0,
+      "expectedMinutes": 61.1,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 4.03,
+      "per90Points": 4.24,
       "priorSource": "2025-26-personal"
     },
     "492": {
-      "expectedMinutes": 65.6,
+      "expectedMinutes": 60.0,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.0,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 8.45,
+      "pUnused": 1.0,
+      "per90Points": 8.06,
       "priorSource": "2025-26-personal"
     },
     "493": {
@@ -3960,7 +3960,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "496": {
@@ -3969,7 +3969,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.53,
+      "per90Points": 2.82,
       "priorSource": "2025-26-personal"
     },
     "497": {
@@ -3982,30 +3982,30 @@
       "priorSource": "2025-26-personal"
     },
     "498": {
-      "expectedMinutes": 55.8,
+      "expectedMinutes": 44.6,
       "gamesObserved": 5,
       "pCameo": 0.4,
-      "pStart": 0.2,
-      "pUnused": 0.4,
-      "per90Points": 4.65,
+      "pStart": 0.0,
+      "pUnused": 0.6,
+      "per90Points": 3.53,
       "priorSource": "2025-26-personal"
     },
     "499": {
-      "expectedMinutes": 72.1,
+      "expectedMinutes": 71.9,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 3.92,
+      "per90Points": 2.11,
       "priorSource": "2025-26-personal"
     },
     "5": {
-      "expectedMinutes": 70.2,
+      "expectedMinutes": 60.8,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.6,
+      "pCameo": 0.4,
+      "pStart": 0.4,
       "pUnused": 0.2,
-      "per90Points": 3.93,
+      "per90Points": 4.66,
       "priorSource": "2025-26-personal"
     },
     "50": {
@@ -4027,30 +4027,30 @@
       "priorSource": "2025-26-personal"
     },
     "501": {
-      "expectedMinutes": 66.6,
-      "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 0.6,
-      "pUnused": 0.4,
-      "per90Points": 3.72,
-      "priorSource": "2025-26-personal"
-    },
-    "502": {
-      "expectedMinutes": 74.5,
-      "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.6,
-      "pUnused": 0.0,
-      "per90Points": 5.4,
-      "priorSource": "2025-26-personal"
-    },
-    "503": {
-      "expectedMinutes": 77.6,
+      "expectedMinutes": 77.8,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.8,
       "pUnused": 0.2,
-      "per90Points": 2.81,
+      "per90Points": 4.6,
+      "priorSource": "2025-26-personal"
+    },
+    "502": {
+      "expectedMinutes": 81.8,
+      "gamesObserved": 5,
+      "pCameo": 0.2,
+      "pStart": 0.8,
+      "pUnused": 0.0,
+      "per90Points": 4.96,
+      "priorSource": "2025-26-personal"
+    },
+    "503": {
+      "expectedMinutes": 88.8,
+      "gamesObserved": 5,
+      "pCameo": 0.0,
+      "pStart": 1.0,
+      "pUnused": 0.0,
+      "per90Points": 2.84,
       "priorSource": "2025-26-personal"
     },
     "504": {
@@ -4059,7 +4059,7 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.03,
+      "per90Points": 4.97,
       "priorSource": "position"
     },
     "505": {
@@ -4072,12 +4072,12 @@
       "priorSource": "2025-26-personal"
     },
     "506": {
-      "expectedMinutes": 57.0,
+      "expectedMinutes": 49.6,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.4,
+      "pCameo": 0.6,
+      "pStart": 0.2,
       "pUnused": 0.2,
-      "per90Points": 3.58,
+      "per90Points": 2.76,
       "priorSource": "2025-26-personal"
     },
     "507": {
@@ -4086,7 +4086,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "508": {
@@ -4140,7 +4140,7 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.25,
+      "per90Points": 4.56,
       "priorSource": "2025-26-personal"
     },
     "513": {
@@ -4153,21 +4153,21 @@
       "priorSource": "2025-26-personal"
     },
     "514": {
-      "expectedMinutes": 40.7,
+      "expectedMinutes": 49.5,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 5.24,
+      "pStart": 0.2,
+      "pUnused": 0.6,
+      "per90Points": 4.21,
       "priorSource": "2025-26-personal"
     },
     "515": {
-      "expectedMinutes": 48.0,
+      "expectedMinutes": 51.4,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.8,
       "pUnused": 0.2,
-      "per90Points": 7.38,
+      "per90Points": 8.26,
       "priorSource": "2025-26-personal"
     },
     "516": {
@@ -4198,48 +4198,48 @@
       "priorSource": "2025-26-personal"
     },
     "519": {
-      "expectedMinutes": 50.9,
+      "expectedMinutes": 39.7,
       "gamesObserved": 5,
       "pCameo": 0.4,
-      "pStart": 0.2,
-      "pUnused": 0.4,
-      "per90Points": 3.15,
+      "pStart": 0.0,
+      "pUnused": 0.6,
+      "per90Points": 3.21,
       "priorSource": "2025-26-personal"
     },
     "52": {
-      "expectedMinutes": 50.4,
+      "expectedMinutes": 48.1,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 8.45,
+      "per90Points": 11.35,
       "priorSource": "2025-26-personal"
     },
     "520": {
-      "expectedMinutes": 43.8,
+      "expectedMinutes": 40.7,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.0,
       "pUnused": 0.4,
-      "per90Points": 6.08,
+      "per90Points": 6.7,
       "priorSource": "2025-26-personal"
     },
     "521": {
-      "expectedMinutes": 14.6,
+      "expectedMinutes": 14.7,
       "gamesObserved": 5,
-      "pCameo": 0.8,
+      "pCameo": 1.0,
       "pStart": 0.0,
-      "pUnused": 0.2,
-      "per90Points": 5.62,
+      "pUnused": 0.0,
+      "per90Points": 6.01,
       "priorSource": "position"
     },
     "522": {
-      "expectedMinutes": 63.3,
+      "expectedMinutes": 63.1,
       "gamesObserved": 5,
-      "pCameo": 0.4,
+      "pCameo": 0.2,
       "pStart": 0.6,
-      "pUnused": 0.0,
-      "per90Points": 4.18,
+      "pUnused": 0.2,
+      "per90Points": 3.98,
       "priorSource": "2025-26-personal"
     },
     "523": {
@@ -4248,7 +4248,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "524": {
@@ -4266,16 +4266,16 @@
       "pCameo": 0.2,
       "pStart": 0.4,
       "pUnused": 0.4,
-      "per90Points": 4.03,
+      "per90Points": 3.78,
       "priorSource": "position"
     },
     "526": {
-      "expectedMinutes": 75.6,
+      "expectedMinutes": 78.7,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.8,
       "pUnused": 0.2,
-      "per90Points": 3.55,
+      "per90Points": 2.55,
       "priorSource": "2025-26-personal"
     },
     "527": {
@@ -4302,16 +4302,16 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.54,
+      "per90Points": 3.11,
       "priorSource": "2025-26-personal"
     },
     "53": {
-      "expectedMinutes": 52.3,
+      "expectedMinutes": 54.6,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.4,
+      "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 5.82,
+      "per90Points": 7.32,
       "priorSource": "position"
     },
     "530": {
@@ -4320,7 +4320,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "531": {
@@ -4347,7 +4347,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.83,
+      "per90Points": 4.69,
       "priorSource": "2025-26-personal"
     },
     "534": {
@@ -4356,7 +4356,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.79,
+      "per90Points": 5.22,
       "priorSource": "2025-26-personal"
     },
     "535": {
@@ -4374,7 +4374,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.68,
+      "per90Points": 2.97,
       "priorSource": "2025-26-personal"
     },
     "537": {
@@ -4392,7 +4392,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "539": {
@@ -4401,16 +4401,16 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 5.18,
+      "per90Points": 4.47,
       "priorSource": "2025-26-personal"
     },
     "54": {
-      "expectedMinutes": 47.2,
+      "expectedMinutes": 53.9,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.6,
-      "pUnused": 0.2,
-      "per90Points": 6.9,
+      "pUnused": 0.0,
+      "per90Points": 5.85,
       "priorSource": "position"
     },
     "540": {
@@ -4423,30 +4423,30 @@
       "priorSource": "2025-26-personal"
     },
     "541": {
-      "expectedMinutes": 25.3,
+      "expectedMinutes": 25.2,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.2,
       "pUnused": 0.6,
-      "per90Points": 3.25,
+      "per90Points": 1.67,
       "priorSource": "position"
     },
     "542": {
-      "expectedMinutes": 53.0,
+      "expectedMinutes": 41.8,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.4,
-      "pUnused": 0.6,
-      "per90Points": 3.47,
+      "pStart": 0.2,
+      "pUnused": 0.8,
+      "per90Points": 3.64,
       "priorSource": "2025-26-personal"
     },
     "543": {
-      "expectedMinutes": 36.7,
+      "expectedMinutes": 46.2,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 4.36,
+      "pStart": 0.2,
+      "pUnused": 0.6,
+      "per90Points": 3.79,
       "priorSource": "2025-26-personal"
     },
     "544": {
@@ -4459,12 +4459,12 @@
       "priorSource": "2025-26-personal"
     },
     "545": {
-      "expectedMinutes": 76.7,
+      "expectedMinutes": 68.9,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 0.8,
+      "pCameo": 0.2,
+      "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 3.05,
+      "per90Points": 3.07,
       "priorSource": "2025-26-personal"
     },
     "546": {
@@ -4495,12 +4495,12 @@
       "priorSource": "2025-26-personal"
     },
     "549": {
-      "expectedMinutes": 78.8,
+      "expectedMinutes": 67.5,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.8,
-      "pUnused": 0.0,
-      "per90Points": 3.58,
+      "pStart": 0.6,
+      "pUnused": 0.2,
+      "per90Points": 3.7,
       "priorSource": "2025-26-personal"
     },
     "55": {
@@ -4513,21 +4513,21 @@
       "priorSource": "2025-26-personal"
     },
     "550": {
-      "expectedMinutes": 15.2,
+      "expectedMinutes": 16.9,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 2.75,
+      "pUnused": 0.6,
+      "per90Points": 3.02,
       "priorSource": "2025-26-personal"
     },
     "551": {
-      "expectedMinutes": 48.3,
+      "expectedMinutes": 58.0,
       "gamesObserved": 5,
-      "pCameo": 0.8,
-      "pStart": 0.2,
+      "pCameo": 0.6,
+      "pStart": 0.4,
       "pUnused": 0.0,
-      "per90Points": 2.99,
+      "per90Points": 2.64,
       "priorSource": "2025-26-personal"
     },
     "552": {
@@ -4540,12 +4540,12 @@
       "priorSource": "2025-26-personal"
     },
     "553": {
-      "expectedMinutes": 84.9,
+      "expectedMinutes": 75.4,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.8,
-      "pUnused": 0.0,
-      "per90Points": 5.7,
+      "pStart": 0.6,
+      "pUnused": 0.2,
+      "per90Points": 6.24,
       "priorSource": "2025-26-personal"
     },
     "554": {
@@ -4554,7 +4554,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "555": {
@@ -4563,7 +4563,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "556": {
@@ -4572,34 +4572,34 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "557": {
-      "expectedMinutes": 31.8,
+      "expectedMinutes": 40.6,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.2,
+      "pCameo": 0.4,
+      "pStart": 0.4,
       "pUnused": 0.2,
-      "per90Points": 5.46,
+      "per90Points": 5.62,
       "priorSource": "position"
     },
     "558": {
-      "expectedMinutes": 60.4,
+      "expectedMinutes": 64.4,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
+      "pCameo": 0.0,
+      "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.08,
+      "per90Points": 4.3,
       "priorSource": "position"
     },
     "559": {
-      "expectedMinutes": 15.2,
+      "expectedMinutes": 16.9,
       "gamesObserved": 5,
-      "pCameo": 0.6,
+      "pCameo": 0.8,
       "pStart": 0.0,
-      "pUnused": 0.4,
-      "per90Points": 5.07,
+      "pUnused": 0.2,
+      "per90Points": 5.15,
       "priorSource": "position"
     },
     "56": {
@@ -4617,7 +4617,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "561": {
@@ -4626,16 +4626,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "562": {
-      "expectedMinutes": 20.8,
+      "expectedMinutes": 21.6,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.0,
+      "pCameo": 0.2,
+      "pStart": 0.2,
       "pUnused": 0.6,
-      "per90Points": 3.85,
+      "per90Points": 4.1,
       "priorSource": "position"
     },
     "563": {
@@ -4644,7 +4644,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "564": {
@@ -4653,52 +4653,52 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "565": {
-      "expectedMinutes": 50.4,
+      "expectedMinutes": 57.2,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
+      "pCameo": 0.0,
+      "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.01,
+      "per90Points": 3.78,
       "priorSource": "position"
     },
     "566": {
-      "expectedMinutes": 69.0,
+      "expectedMinutes": 68.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.45,
+      "per90Points": 4.74,
       "priorSource": "position"
     },
     "567": {
-      "expectedMinutes": 65.1,
+      "expectedMinutes": 65.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.12,
+      "per90Points": 4.19,
       "priorSource": "position"
     },
     "568": {
-      "expectedMinutes": 12.3,
+      "expectedMinutes": 13.6,
       "gamesObserved": 5,
-      "pCameo": 0.4,
+      "pCameo": 0.6,
       "pStart": 0.0,
-      "pUnused": 0.6,
-      "per90Points": 6.61,
+      "pUnused": 0.4,
+      "per90Points": 6.28,
       "priorSource": "position"
     },
     "569": {
-      "expectedMinutes": 24.6,
+      "expectedMinutes": 28.4,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.0,
       "pUnused": 0.2,
-      "per90Points": 4.43,
+      "per90Points": 3.98,
       "priorSource": "position"
     },
     "57": {
@@ -4707,34 +4707,34 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.36,
+      "per90Points": 2.79,
       "priorSource": "2025-26-personal"
     },
     "570": {
-      "expectedMinutes": 30.3,
+      "expectedMinutes": 29.4,
       "gamesObserved": 5,
-      "pCameo": 1.0,
+      "pCameo": 0.8,
       "pStart": 0.0,
-      "pUnused": 0.0,
-      "per90Points": 3.79,
+      "pUnused": 0.2,
+      "per90Points": 3.59,
       "priorSource": "position"
     },
     "571": {
-      "expectedMinutes": 61.2,
+      "expectedMinutes": 66.9,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.4,
+      "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 4.56,
+      "per90Points": 4.7,
       "priorSource": "2025-26-personal"
     },
     "572": {
-      "expectedMinutes": 65.1,
+      "expectedMinutes": 65.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 5.98,
+      "per90Points": 4.47,
       "priorSource": "position"
     },
     "573": {
@@ -4743,34 +4743,34 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "574": {
-      "expectedMinutes": 18.2,
+      "expectedMinutes": 15.4,
       "gamesObserved": 5,
-      "pCameo": 0.6,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.4,
-      "per90Points": 4.57,
+      "pUnused": 0.6,
+      "per90Points": 4.61,
       "priorSource": "position"
     },
     "575": {
-      "expectedMinutes": 12.8,
+      "expectedMinutes": 18.4,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 4.65,
+      "pUnused": 0.6,
+      "per90Points": 3.78,
       "priorSource": "position"
     },
     "576": {
-      "expectedMinutes": 35.9,
+      "expectedMinutes": 27.6,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.4,
-      "pUnused": 0.4,
-      "per90Points": 4.05,
+      "pStart": 0.2,
+      "pUnused": 0.6,
+      "per90Points": 3.48,
       "priorSource": "position"
     },
     "577": {
@@ -4779,7 +4779,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "578": {
@@ -4788,16 +4788,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "579": {
-      "expectedMinutes": 57.2,
+      "expectedMinutes": 57.9,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.39,
+      "per90Points": 3.52,
       "priorSource": "position"
     },
     "58": {
@@ -4806,7 +4806,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "580": {
@@ -4815,61 +4815,61 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.97,
+      "per90Points": 3.66,
       "priorSource": "position"
     },
     "581": {
-      "expectedMinutes": 46.5,
+      "expectedMinutes": 57.7,
       "gamesObserved": 5,
       "pCameo": 0.0,
-      "pStart": 0.6,
-      "pUnused": 0.4,
-      "per90Points": 3.63,
+      "pStart": 0.8,
+      "pUnused": 0.2,
+      "per90Points": 3.53,
       "priorSource": "position"
     },
     "582": {
-      "expectedMinutes": 17.3,
+      "expectedMinutes": 14.9,
       "gamesObserved": 5,
-      "pCameo": 0.8,
+      "pCameo": 0.6,
       "pStart": 0.0,
-      "pUnused": 0.2,
-      "per90Points": 9.08,
+      "pUnused": 0.4,
+      "per90Points": 9.3,
       "priorSource": "position"
     },
     "583": {
-      "expectedMinutes": 65.8,
+      "expectedMinutes": 66.7,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.55,
+      "per90Points": 2.53,
       "priorSource": "position"
     },
     "584": {
-      "expectedMinutes": 37.9,
+      "expectedMinutes": 46.8,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.4,
+      "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 3.21,
-      "priorSource": "position"
-    },
-    "585": {
-      "expectedMinutes": 25.5,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.2,
-      "pUnused": 0.6,
       "per90Points": 3.87,
       "priorSource": "position"
     },
+    "585": {
+      "expectedMinutes": 31.1,
+      "gamesObserved": 5,
+      "pCameo": 0.4,
+      "pStart": 0.2,
+      "pUnused": 0.4,
+      "per90Points": 3.64,
+      "priorSource": "position"
+    },
     "586": {
-      "expectedMinutes": 69.0,
+      "expectedMinutes": 68.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.88,
+      "per90Points": 4.6,
       "priorSource": "position"
     },
     "587": {
@@ -4878,25 +4878,25 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "588": {
-      "expectedMinutes": 39.2,
+      "expectedMinutes": 31.4,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.8,
+      "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 2.1,
+      "per90Points": 2.51,
       "priorSource": "position"
     },
     "589": {
-      "expectedMinutes": 47.4,
+      "expectedMinutes": 53.1,
       "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.6,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 5.35,
+      "per90Points": 4.71,
       "priorSource": "position"
     },
     "59": {
@@ -4905,7 +4905,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "590": {
@@ -4914,43 +4914,43 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "591": {
-      "expectedMinutes": 61.3,
+      "expectedMinutes": 59.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.41,
+      "per90Points": 3.48,
       "priorSource": "position"
     },
     "592": {
-      "expectedMinutes": 63.5,
+      "expectedMinutes": 67.8,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
+      "pCameo": 0.0,
+      "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.02,
+      "per90Points": 1.91,
       "priorSource": "position"
     },
     "593": {
-      "expectedMinutes": 34.0,
+      "expectedMinutes": 28.3,
       "gamesObserved": 5,
-      "pCameo": 0.6,
+      "pCameo": 0.4,
       "pStart": 0.2,
-      "pUnused": 0.2,
-      "per90Points": 2.09,
+      "pUnused": 0.4,
+      "per90Points": 2.42,
       "priorSource": "position"
     },
     "594": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "595": {
@@ -4968,16 +4968,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "597": {
-      "expectedMinutes": 65.1,
+      "expectedMinutes": 65.0,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.41,
+      "per90Points": 3.47,
       "priorSource": "position"
     },
     "598": {
@@ -4986,16 +4986,16 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.98,
+      "per90Points": 5.14,
       "priorSource": "position"
     },
     "599": {
-      "expectedMinutes": 25.5,
+      "expectedMinutes": 22.9,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 4.9,
+      "per90Points": 5.17,
       "priorSource": "position"
     },
     "6": {
@@ -5013,25 +5013,25 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 6.35,
+      "per90Points": 5.06,
       "priorSource": "2025-26-personal"
     },
     "600": {
-      "expectedMinutes": 12.3,
+      "expectedMinutes": 12.6,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.0,
       "pUnused": 0.6,
-      "per90Points": 5.21,
+      "per90Points": 5.15,
       "priorSource": "position"
     },
     "601": {
-      "expectedMinutes": 52.1,
+      "expectedMinutes": 44.2,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.8,
-      "pUnused": 0.0,
-      "per90Points": 5.14,
+      "pStart": 0.6,
+      "pUnused": 0.2,
+      "per90Points": 3.25,
       "priorSource": "position"
     },
     "602": {
@@ -5040,7 +5040,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "603": {
@@ -5049,7 +5049,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "604": {
@@ -5058,7 +5058,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "605": {
@@ -5067,7 +5067,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "606": {
@@ -5076,7 +5076,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "607": {
@@ -5085,16 +5085,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "608": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "609": {
@@ -5103,7 +5103,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "61": {
@@ -5112,7 +5112,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.11,
+      "per90Points": 2.54,
       "priorSource": "2025-26-personal"
     },
     "610": {
@@ -5121,16 +5121,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "611": {
-      "expectedMinutes": 45.2,
+      "expectedMinutes": 34.2,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 0.2,
+      "pCameo": 0.2,
+      "pStart": 0.0,
       "pUnused": 0.8,
-      "per90Points": 4.6,
+      "per90Points": 3.36,
       "priorSource": "2025-26-personal"
     },
     "612": {
@@ -5139,7 +5139,7 @@
       "pCameo": 0.2,
       "pStart": 0.0,
       "pUnused": 0.8,
-      "per90Points": 4.04,
+      "per90Points": 4.08,
       "priorSource": "position"
     },
     "613": {
@@ -5148,7 +5148,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.17,
+      "per90Points": 3.88,
       "priorSource": "position"
     },
     "614": {
@@ -5157,7 +5157,7 @@
       "pCameo": 0.6,
       "pStart": 0.0,
       "pUnused": 0.4,
-      "per90Points": 3.56,
+      "per90Points": 3.59,
       "priorSource": "position"
     },
     "615": {
@@ -5166,61 +5166,61 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "616": {
-      "expectedMinutes": 58.2,
+      "expectedMinutes": 48.6,
       "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
+      "pCameo": 0.4,
+      "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 3.72,
+      "per90Points": 4.13,
       "priorSource": "position"
     },
     "617": {
-      "expectedMinutes": 26.7,
+      "expectedMinutes": 23.1,
       "gamesObserved": 5,
       "pCameo": 0.6,
       "pStart": 0.2,
       "pUnused": 0.2,
-      "per90Points": 4.43,
+      "per90Points": 4.89,
       "priorSource": "position"
     },
     "618": {
-      "expectedMinutes": 27.7,
+      "expectedMinutes": 18.7,
       "gamesObserved": 5,
       "pCameo": 0.8,
-      "pStart": 0.2,
-      "pUnused": 0.0,
-      "per90Points": 4.32,
+      "pStart": 0.0,
+      "pUnused": 0.2,
+      "per90Points": 4.86,
       "priorSource": "position"
     },
     "619": {
-      "expectedMinutes": 36.4,
+      "expectedMinutes": 29.6,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.0,
       "pStart": 0.4,
-      "pUnused": 0.4,
-      "per90Points": 3.77,
+      "pUnused": 0.6,
+      "per90Points": 3.58,
       "priorSource": "position"
     },
     "62": {
-      "expectedMinutes": 33.9,
+      "expectedMinutes": 36.5,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.0,
       "pUnused": 0.6,
-      "per90Points": 3.9,
+      "per90Points": 3.52,
       "priorSource": "2025-26-personal"
     },
     "620": {
-      "expectedMinutes": 42.2,
+      "expectedMinutes": 43.6,
       "gamesObserved": 5,
       "pCameo": 1.0,
       "pStart": 0.0,
       "pUnused": 0.0,
-      "per90Points": 4.34,
+      "per90Points": 4.16,
       "priorSource": "2025-26-personal"
     },
     "621": {
@@ -5229,7 +5229,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "622": {
@@ -5238,7 +5238,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "623": {
@@ -5247,7 +5247,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "624": {
@@ -5256,7 +5256,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "625": {
@@ -5265,34 +5265,34 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "626": {
-      "expectedMinutes": 12.3,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 4.75,
-      "priorSource": "position"
-    },
-    "627": {
-      "expectedMinutes": 39.4,
-      "gamesObserved": 5,
-      "pCameo": 0.4,
-      "pStart": 0.4,
-      "pUnused": 0.2,
-      "per90Points": 4.65,
-      "priorSource": "position"
-    },
-    "628": {
-      "expectedMinutes": 13.2,
+      "expectedMinutes": 13.3,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.0,
       "pUnused": 0.6,
-      "per90Points": 5.03,
+      "per90Points": 5.0,
+      "priorSource": "position"
+    },
+    "627": {
+      "expectedMinutes": 41.6,
+      "gamesObserved": 5,
+      "pCameo": 0.4,
+      "pStart": 0.4,
+      "pUnused": 0.2,
+      "per90Points": 4.46,
+      "priorSource": "position"
+    },
+    "628": {
+      "expectedMinutes": 11.7,
+      "gamesObserved": 5,
+      "pCameo": 0.2,
+      "pStart": 0.0,
+      "pUnused": 0.8,
+      "per90Points": 4.87,
       "priorSource": "position"
     },
     "629": {
@@ -5301,7 +5301,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "63": {
@@ -5314,30 +5314,30 @@
       "priorSource": "2025-26-personal"
     },
     "630": {
-      "expectedMinutes": 60.5,
+      "expectedMinutes": 60.4,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.7,
+      "per90Points": 3.56,
       "priorSource": "position"
     },
     "631": {
-      "expectedMinutes": 32.7,
+      "expectedMinutes": 31.1,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 6.36,
+      "per90Points": 6.6,
       "priorSource": "position"
     },
     "632": {
-      "expectedMinutes": 15.9,
+      "expectedMinutes": 21.3,
       "gamesObserved": 5,
-      "pCameo": 0.6,
+      "pCameo": 0.8,
       "pStart": 0.0,
-      "pUnused": 0.4,
-      "per90Points": 5.36,
+      "pUnused": 0.2,
+      "per90Points": 6.68,
       "priorSource": "position"
     },
     "633": {
@@ -5346,52 +5346,52 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "634": {
-      "expectedMinutes": 19.1,
+      "expectedMinutes": 28.4,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.2,
-      "pUnused": 0.6,
-      "per90Points": 8.57,
+      "pStart": 0.4,
+      "pUnused": 0.4,
+      "per90Points": 8.46,
       "priorSource": "position"
     },
     "635": {
-      "expectedMinutes": 22.9,
+      "expectedMinutes": 20.4,
       "gamesObserved": 5,
-      "pCameo": 0.8,
+      "pCameo": 0.6,
       "pStart": 0.0,
-      "pUnused": 0.2,
-      "per90Points": 5.88,
+      "pUnused": 0.4,
+      "per90Points": 5.99,
       "priorSource": "position"
     },
     "636": {
-      "expectedMinutes": 12.3,
+      "expectedMinutes": 15.1,
       "gamesObserved": 5,
-      "pCameo": 0.2,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 4.75,
+      "pUnused": 0.6,
+      "per90Points": 4.67,
       "priorSource": "position"
     },
     "637": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "638": {
-      "expectedMinutes": 37.8,
+      "expectedMinutes": 47.3,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.4,
+      "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 3.81,
+      "per90Points": 3.0,
       "priorSource": "position"
     },
     "639": {
@@ -5400,34 +5400,34 @@
       "pCameo": 0.0,
       "pStart": 0.8,
       "pUnused": 0.2,
-      "per90Points": 3.2,
+      "per90Points": 4.03,
       "priorSource": "position"
     },
     "64": {
-      "expectedMinutes": 76.9,
+      "expectedMinutes": 74.2,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.1,
+      "per90Points": 4.26,
       "priorSource": "2025-26-personal"
     },
     "640": {
-      "expectedMinutes": 52.5,
+      "expectedMinutes": 51.1,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 4.16,
+      "per90Points": 4.3,
       "priorSource": "2025-26-personal"
     },
     "641": {
-      "expectedMinutes": 25.0,
+      "expectedMinutes": 28.3,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.2,
       "pUnused": 0.4,
-      "per90Points": 3.93,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "642": {
@@ -5436,25 +5436,25 @@
       "pCameo": 0.2,
       "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 4.28,
+      "per90Points": 4.11,
       "priorSource": "position"
     },
     "643": {
-      "expectedMinutes": 38.5,
+      "expectedMinutes": 48.3,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.4,
-      "pUnused": 0.4,
-      "per90Points": 3.06,
+      "pStart": 0.6,
+      "pUnused": 0.2,
+      "per90Points": 2.94,
       "priorSource": "position"
     },
     "644": {
-      "expectedMinutes": 29.6,
+      "expectedMinutes": 20.6,
       "gamesObserved": 5,
       "pCameo": 0.6,
-      "pStart": 0.2,
-      "pUnused": 0.2,
-      "per90Points": 4.67,
+      "pStart": 0.0,
+      "pUnused": 0.4,
+      "per90Points": 5.27,
       "priorSource": "position"
     },
     "645": {
@@ -5476,30 +5476,30 @@
       "priorSource": "position"
     },
     "647": {
-      "expectedMinutes": 31.1,
+      "expectedMinutes": 36.6,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.4,
       "pUnused": 0.2,
-      "per90Points": 7.92,
+      "per90Points": 9.81,
       "priorSource": "position"
     },
     "648": {
-      "expectedMinutes": 10.7,
+      "expectedMinutes": 10.8,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 4.59,
+      "pUnused": 0.8,
+      "per90Points": 5.05,
       "priorSource": "position"
     },
     "649": {
-      "expectedMinutes": 21.0,
+      "expectedMinutes": 20.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.2,
       "pUnused": 0.8,
-      "per90Points": 3.34,
+      "per90Points": 3.37,
       "priorSource": "position"
     },
     "65": {
@@ -5508,25 +5508,25 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "650": {
-      "expectedMinutes": 69.0,
+      "expectedMinutes": 67.8,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.45,
+      "per90Points": 2.2,
       "priorSource": "position"
     },
     "651": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.4,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 5.61,
+      "pUnused": 0.8,
+      "per90Points": 6.0,
       "priorSource": "position"
     },
     "652": {
@@ -5544,7 +5544,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "654": {
@@ -5553,25 +5553,25 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "655": {
-      "expectedMinutes": 39.9,
+      "expectedMinutes": 32.4,
       "gamesObserved": 5,
-      "pCameo": 0.6,
-      "pStart": 0.4,
+      "pCameo": 0.8,
+      "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 3.73,
+      "per90Points": 4.11,
       "priorSource": "position"
     },
     "656": {
-      "expectedMinutes": 69.0,
+      "expectedMinutes": 68.9,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.16,
+      "per90Points": 3.32,
       "priorSource": "position"
     },
     "657": {
@@ -5580,7 +5580,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "658": {
@@ -5589,7 +5589,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "659": {
@@ -5598,7 +5598,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "66": {
@@ -5616,7 +5616,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "661": {
@@ -5625,7 +5625,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "662": {
@@ -5634,7 +5634,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "663": {
@@ -5643,16 +5643,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "664": {
-      "expectedMinutes": 8.5,
+      "expectedMinutes": 8.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
+      "per90Points": 5.54,
       "priorSource": "position"
     },
     "665": {
@@ -5661,7 +5661,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "666": {
@@ -5670,7 +5670,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "667": {
@@ -5679,16 +5679,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "668": {
-      "expectedMinutes": 11.8,
+      "expectedMinutes": 19.6,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.0,
-      "pUnused": 0.8,
-      "per90Points": 4.85,
+      "pStart": 0.2,
+      "pUnused": 0.6,
+      "per90Points": 4.36,
       "priorSource": "position"
     },
     "669": {
@@ -5697,16 +5697,16 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "67": {
-      "expectedMinutes": 80.3,
+      "expectedMinutes": 72.3,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 1.0,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.64,
+      "per90Points": 3.74,
       "priorSource": "2025-26-personal"
     },
     "670": {
@@ -5715,7 +5715,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "671": {
@@ -5724,7 +5724,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "672": {
@@ -5733,7 +5733,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "673": {
@@ -5742,7 +5742,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
     "674": {
@@ -5751,169 +5751,196 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "675": {
-      "expectedMinutes": 12.2,
+      "expectedMinutes": 10.7,
+      "gamesObserved": 5,
+      "pCameo": 0.0,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 4.58,
+      "priorSource": "position"
+    },
+    "676": {
+      "expectedMinutes": 10.0,
       "gamesObserved": 4,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
-      "priorSource": "position"
-    },
-    "676": {
-      "expectedMinutes": 11.7,
-      "gamesObserved": 3,
-      "pCameo": 0.0,
-      "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 3.42,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "677": {
-      "expectedMinutes": 17.0,
+      "expectedMinutes": 14.5,
+      "gamesObserved": 4,
+      "pCameo": 0.0,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 3.6,
+      "priorSource": "position"
+    },
+    "678": {
+      "expectedMinutes": 16.9,
       "gamesObserved": 3,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
-      "priorSource": "position"
-    },
-    "678": {
-      "expectedMinutes": 20.4,
-      "gamesObserved": 2,
-      "pCameo": 0.0,
-      "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "679": {
+      "expectedMinutes": 14.3,
+      "gamesObserved": 3,
+      "pCameo": 0.0,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 4.58,
+      "priorSource": "position"
+    },
+    "68": {
+      "expectedMinutes": 76.0,
+      "gamesObserved": 5,
+      "pCameo": 0.2,
+      "pStart": 0.8,
+      "pUnused": 0.0,
+      "per90Points": 4.64,
+      "priorSource": "2025-26-personal"
+    },
+    "680": {
       "expectedMinutes": 17.1,
       "gamesObserved": 2,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
-    "68": {
-      "expectedMinutes": 77.3,
-      "gamesObserved": 5,
-      "pCameo": 0.2,
-      "pStart": 0.8,
-      "pUnused": 0.0,
-      "per90Points": 5.4,
-      "priorSource": "2025-26-personal"
+    "681": {
+      "expectedMinutes": 13.3,
+      "gamesObserved": 2,
+      "pCameo": 0.0,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 5.54,
+      "priorSource": "position"
     },
-    "680": {
+    "682": {
+      "expectedMinutes": 20.3,
+      "gamesObserved": 2,
+      "pCameo": 0.0,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 3.6,
+      "priorSource": "position"
+    },
+    "683": {
+      "expectedMinutes": 20.3,
+      "gamesObserved": 2,
+      "pCameo": 0.0,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 3.6,
+      "priorSource": "position"
+    },
+    "684": {
+      "expectedMinutes": 25.4,
+      "gamesObserved": 1,
+      "pCameo": 0.0,
+      "pStart": 0.0,
+      "pUnused": 1.0,
+      "per90Points": 3.6,
+      "priorSource": "position"
+    },
+    "685": {
       "expectedMinutes": 21.4,
       "gamesObserved": 1,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 4.59,
+      "per90Points": 4.58,
       "priorSource": "position"
     },
-    "681": {
-      "expectedMinutes": 17.0,
+    "686": {
+      "expectedMinutes": 17.5,
       "gamesObserved": 1,
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 5.61,
-      "priorSource": "position"
-    },
-    "682": {
-      "expectedMinutes": 25.4,
-      "gamesObserved": 1,
-      "pCameo": 0.0,
-      "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 3.57,
-      "priorSource": "position"
-    },
-    "683": {
-      "expectedMinutes": 25.4,
-      "gamesObserved": 1,
-      "pCameo": 0.0,
-      "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.16,
       "priorSource": "position"
     },
     "69": {
-      "expectedMinutes": 65.2,
+      "expectedMinutes": 69.5,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.6,
       "pUnused": 0.0,
-      "per90Points": 3.72,
+      "per90Points": 3.64,
       "priorSource": "2025-26-personal"
     },
     "7": {
-      "expectedMinutes": 61.4,
+      "expectedMinutes": 58.9,
       "gamesObserved": 5,
-      "pCameo": 1.0,
+      "pCameo": 0.8,
       "pStart": 0.0,
-      "pUnused": 0.0,
+      "pUnused": 0.2,
       "per90Points": 4.44,
       "priorSource": "2025-26-personal"
     },
     "70": {
-      "expectedMinutes": 66.8,
+      "expectedMinutes": 69.6,
       "gamesObserved": 5,
       "pCameo": 0.2,
       "pStart": 0.6,
       "pUnused": 0.2,
-      "per90Points": 5.6,
+      "per90Points": 3.94,
       "priorSource": "2025-26-personal"
     },
     "71": {
-      "expectedMinutes": 46.9,
+      "expectedMinutes": 48.4,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.0,
       "pUnused": 0.6,
-      "per90Points": 4.05,
+      "per90Points": 3.47,
       "priorSource": "2025-26-personal"
     },
     "72": {
-      "expectedMinutes": 41.9,
+      "expectedMinutes": 41.8,
       "gamesObserved": 5,
-      "pCameo": 0.6,
+      "pCameo": 0.4,
       "pStart": 0.0,
-      "pUnused": 0.4,
-      "per90Points": 9.84,
+      "pUnused": 0.6,
+      "per90Points": 9.43,
       "priorSource": "2025-26-personal"
     },
     "73": {
-      "expectedMinutes": 81.6,
+      "expectedMinutes": 84.3,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 3.54,
+      "per90Points": 3.86,
       "priorSource": "2025-26-personal"
     },
     "74": {
-      "expectedMinutes": 43.3,
+      "expectedMinutes": 44.4,
+      "gamesObserved": 5,
+      "pCameo": 1.0,
+      "pStart": 0.0,
+      "pUnused": 0.0,
+      "per90Points": 4.81,
+      "priorSource": "2025-26-personal"
+    },
+    "75": {
+      "expectedMinutes": 57.5,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.0,
       "pUnused": 0.2,
-      "per90Points": 4.62,
-      "priorSource": "2025-26-personal"
-    },
-    "75": {
-      "expectedMinutes": 66.0,
-      "gamesObserved": 5,
-      "pCameo": 0.8,
-      "pStart": 0.2,
-      "pUnused": 0.0,
-      "per90Points": 3.45,
+      "per90Points": 3.34,
       "priorSource": "2025-26-personal"
     },
     "76": {
@@ -5926,39 +5953,39 @@
       "priorSource": "2025-26-personal"
     },
     "77": {
-      "expectedMinutes": 52.7,
+      "expectedMinutes": 60.7,
       "gamesObserved": 5,
       "pCameo": 0.4,
-      "pStart": 0.2,
-      "pUnused": 0.4,
-      "per90Points": 5.24,
+      "pStart": 0.4,
+      "pUnused": 0.2,
+      "per90Points": 5.05,
       "priorSource": "2025-26-personal"
     },
     "78": {
-      "expectedMinutes": 53.9,
+      "expectedMinutes": 54.4,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 4.39,
+      "per90Points": 4.34,
       "priorSource": "2025-26-personal"
     },
     "79": {
-      "expectedMinutes": 83.7,
+      "expectedMinutes": 80.5,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.03,
+      "per90Points": 3.58,
       "priorSource": "2025-26-personal"
     },
     "8": {
-      "expectedMinutes": 62.1,
+      "expectedMinutes": 50.8,
       "gamesObserved": 5,
       "pCameo": 0.2,
-      "pStart": 0.6,
-      "pUnused": 0.2,
-      "per90Points": 3.96,
+      "pStart": 0.4,
+      "pUnused": 0.4,
+      "per90Points": 4.71,
       "priorSource": "2025-26-personal"
     },
     "80": {
@@ -5971,30 +5998,30 @@
       "priorSource": "2025-26-personal"
     },
     "81": {
-      "expectedMinutes": 10.5,
+      "expectedMinutes": 10.3,
       "gamesObserved": 5,
       "pCameo": 0.4,
       "pStart": 0.0,
       "pUnused": 0.6,
-      "per90Points": 6.07,
+      "per90Points": 6.0,
       "priorSource": "position"
     },
     "82": {
-      "expectedMinutes": 90.0,
+      "expectedMinutes": 82.5,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 1.0,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 5.68,
+      "per90Points": 4.69,
       "priorSource": "2025-26-personal"
     },
     "83": {
-      "expectedMinutes": 33.8,
+      "expectedMinutes": 40.9,
       "gamesObserved": 5,
-      "pCameo": 0.0,
+      "pCameo": 0.2,
       "pStart": 0.0,
-      "pUnused": 1.0,
-      "per90Points": 1.0,
+      "pUnused": 0.8,
+      "per90Points": 0.76,
       "priorSource": "2025-26-personal"
     },
     "84": {
@@ -6012,16 +6039,16 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.62,
+      "per90Points": 3.77,
       "priorSource": "2025-26-personal"
     },
     "86": {
-      "expectedMinutes": 81.2,
+      "expectedMinutes": 79.8,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 6.82,
+      "per90Points": 4.67,
       "priorSource": "2025-26-personal"
     },
     "87": {
@@ -6030,7 +6057,7 @@
       "pCameo": 0.0,
       "pStart": 0.8,
       "pUnused": 0.2,
-      "per90Points": 5.26,
+      "per90Points": 4.6,
       "priorSource": "2025-26-personal"
     },
     "88": {
@@ -6039,7 +6066,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.48,
+      "per90Points": 3.62,
       "priorSource": "2025-26-personal"
     },
     "89": {
@@ -6052,12 +6079,12 @@
       "priorSource": "2025-26-personal"
     },
     "9": {
-      "expectedMinutes": 56.4,
+      "expectedMinutes": 67.6,
       "gamesObserved": 5,
       "pCameo": 0.6,
-      "pStart": 0.2,
-      "pUnused": 0.2,
-      "per90Points": 3.41,
+      "pStart": 0.4,
+      "pUnused": 0.0,
+      "per90Points": 4.13,
       "priorSource": "2025-26-personal"
     },
     "90": {
@@ -6075,7 +6102,7 @@
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 2.7,
+      "per90Points": 2.85,
       "priorSource": "2025-26-personal"
     },
     "92": {
@@ -6084,7 +6111,7 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "93": {
@@ -6093,52 +6120,52 @@
       "pCameo": 0.0,
       "pStart": 0.0,
       "pUnused": 1.0,
-      "per90Points": 3.57,
+      "per90Points": 3.6,
       "priorSource": "position"
     },
     "94": {
-      "expectedMinutes": 57.5,
+      "expectedMinutes": 57.9,
       "gamesObserved": 5,
       "pCameo": 0.8,
       "pStart": 0.2,
       "pUnused": 0.0,
-      "per90Points": 4.28,
+      "per90Points": 4.24,
       "priorSource": "2025-26-personal"
     },
     "95": {
-      "expectedMinutes": 82.9,
+      "expectedMinutes": 82.6,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 7.22,
+      "per90Points": 7.89,
       "priorSource": "2025-26-personal"
     },
     "96": {
-      "expectedMinutes": 84.3,
+      "expectedMinutes": 77.1,
       "gamesObserved": 5,
-      "pCameo": 0.0,
-      "pStart": 1.0,
+      "pCameo": 0.2,
+      "pStart": 0.8,
       "pUnused": 0.0,
-      "per90Points": 3.45,
+      "per90Points": 3.48,
       "priorSource": "2025-26-personal"
     },
     "97": {
-      "expectedMinutes": 45.0,
+      "expectedMinutes": 44.2,
       "gamesObserved": 5,
       "pCameo": 1.0,
       "pStart": 0.0,
       "pUnused": 0.0,
-      "per90Points": 5.07,
+      "per90Points": 4.21,
       "priorSource": "2025-26-personal"
     },
     "98": {
-      "expectedMinutes": 89.6,
+      "expectedMinutes": 90.7,
       "gamesObserved": 5,
       "pCameo": 0.0,
       "pStart": 1.0,
       "pUnused": 0.0,
-      "per90Points": 4.32,
+      "per90Points": 3.1,
       "priorSource": "2025-26-personal"
     },
     "99": {
