@@ -16,8 +16,13 @@
  * On expected points alone the field is the same for every transfer option, so it can't rank them:
  * ownership changes the risk. Covering a threat makes your week track the field's; a differential
  * makes it swing. So each XI also gets a spread, sd = √Σ (mult − EO)² · var(i), with a player's
- * variance taken as his xP (a rough Poisson-like rule; real FPL points swing more, on hauls), and a
- * chance of beating the field's average, Φ(edge / sd). */
+ * variance taken as OVERDISPERSION × his xP, and a chance of beating the field's average, Φ(edge / sd). */
+
+/** Real FPL points swing far more than a Poisson count with mean xP: over GW3–GW15 (8,006 player-weeks)
+ * the model's mean squared error was 4.48 points² against a mean xP of 1.51, about 3× (2.6–3.0× for the
+ * xP 3–7 players who decide a week). Without it the chances read far too sure (95% to beat the average
+ * manager when the owner actually beat FPL's average in 13 of 16 weeks, ~81%). With 3 it reads 82%. */
+export const OVERDISPERSION = 3;
 
 export type FieldPlayer = {
   id: number;
@@ -88,7 +93,7 @@ export function fieldEdge(
     }
   }
   const all = [...rows.values()];
-  const variance = all.reduce((s, r) => s + (r.mult - r.eo / 100) ** 2 * Math.max(r.xp, 0), 0);
+  const variance = all.reduce((s, r) => s + (r.mult - r.eo / 100) ** 2 * OVERDISPERSION * Math.max(r.xp, 0), 0);
   const sd = Math.sqrt(variance);
   const edge = mine - field;
   return {
