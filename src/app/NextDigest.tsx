@@ -8,6 +8,8 @@ import { countdown } from "@/lib/time";
 import { bestTransfer, captainPick } from "@/lib/weekDigest";
 import { priceSignal } from "@/lib/priceWatch";
 import { chipChecklist } from "@/lib/chips";
+import { signed, type FieldNext } from "@/lib/fieldEdge";
+import { modelEdge } from "./NextVsField";
 
 /* "GW17 at a glance": the Next half's three answers above the pitch, each a tap from its section.
  * Nat (11 Dec) skipped the pitch and decisions as "too long to scroll to"; at 360px the decisions
@@ -70,11 +72,13 @@ export default function NextDigest({
   liveSquad,
   pending,
   pool,
+  fieldNext,
 }: {
   forecast: Forecast;
   liveSquad?: { id: number; position: string }[] | null;
   pending?: PendingSwap[];
   pool?: Forecast["pool"];
+  fieldNext?: FieldNext | null;
 }) {
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
@@ -125,6 +129,9 @@ export default function NextDigest({
   const buyFirst = move.kind === "move" ? pricey(move.inIds, move.in, "rise") : [];
   // chips: only when one runs out within three deadlines (the decisions card's amber), else it's noise here
   const chips = chipChecklist(forecast.chips, forecast.targetGameweek);
+
+  // against the Top 1k (the card below the pitch has the detail)
+  const vs = fieldNext && fieldNext.gw === forecast.targetGameweek ? modelEdge(forecast, fieldNext).base : null;
 
   const hoursLeft = (Date.parse(deadline) - nowMs) / 3_600_000;
   const chipTone = hoursLeft < 3 ? "var(--danger)" : hoursLeft < 24 ? "var(--warn)" : "var(--ink-faint)";
@@ -213,6 +220,24 @@ export default function NextDigest({
             goesTo="this week's decisions"
           >
             {chips.soonest}
+          </Row>
+        )}
+        {vs && (
+          <Row
+            label="Vs field"
+            tone={vs.edge >= 0 ? "ok" : "warn"}
+            onClick={() => jumpTo("[data-testid='next-vs-field']")}
+            testId="digest-field"
+            goesTo="this week against the Top 1k"
+          >
+            <span className="font-mono font-semibold">{signed(vs.edge)}</span> xP vs the Top 1k
+            <span className="text-ink-soft"> · {Math.round(vs.pBeat * 100)}% to beat them</span>
+            {vs.threats[0] && (
+              <span className="text-ink-soft">
+                {" "}
+                · biggest threat {vs.threats[0].webName} (Top 1k EO {Math.round(vs.threats[0].eo)}%)
+              </span>
+            )}
           </Row>
         )}
         <Row
