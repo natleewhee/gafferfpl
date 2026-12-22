@@ -3,18 +3,21 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeDeadline } from "./beforeDeadline";
 
+/** the model's variance factor (src/lib/fieldEdge.ts OVERDISPERSION), restated so the test checks it */
+const OVERDISPERSION = 3;
+
 /* "GW17 vs the Top 1k" (Nat, 22 Dec: stats and decisions, not looks): the model's XI against the
  * field before the deadline. The test recomputes every figure from the data files. */
 
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
 const DATA = join(__dirname, "..", "..", "data");
 
-function load() {
+function load(kind: "top1k" | "overall" = "top1k") {
   const f = readdirSync(join(DATA, "forecast")).filter((x) => /^gw\d+\.json$/.test(x)).sort((a, b) => Number(a.slice(2, -5)) - Number(b.slice(2, -5))).at(-1)!;
   const fc = JSON.parse(readFileSync(join(DATA, "forecast", f), "utf8"));
   let eoGw = fc.targetGameweek - 1;
-  while (eoGw > 0 && !existsSync(join(DATA, "eo", `top1k-gw${eoGw}.json`))) eoGw--;
-  const eo = JSON.parse(readFileSync(join(DATA, "eo", `top1k-gw${eoGw}.json`), "utf8"));
+  while (eoGw > 0 && !existsSync(join(DATA, "eo", `${kind}-gw${eoGw}.json`))) eoGw--;
+  const eo = JSON.parse(readFileSync(join(DATA, "eo", `${kind}-gw${eoGw}.json`), "utf8"));
   const pool = new Map(fc.pool.map((p: { id: number; perGameweek: number[] }) => [p.id, p]));
   const xp = (id: number) => (pool.get(id) as { perGameweek: number[] } | undefined)?.perGameweek[0] ?? 0;
   // last week's chips out: Triple Captain off the most-captained, then scale to 1,200%
@@ -28,7 +31,7 @@ function load() {
   const pBeat = (xi: number[], c: number | null, hit = 0) => {
     const m = new Map(xi.map((id) => [id, id === c ? 2 : 1]));
     const ids = new Set([...m.keys(), ...[...eoMap.keys()].filter((id) => pool.has(id))]);
-    const sd = Math.sqrt([...ids].reduce((s, id) => s + ((m.get(id) ?? 0) - (eoMap.get(id) ?? 0) / 100) ** 2 * xp(id), 0));
+    const sd = Math.sqrt([...ids].reduce((s, id) => s + ((m.get(id) ?? 0) - (eoMap.get(id) ?? 0) / 100) ** 2 * OVERDISPERSION * xp(id), 0));
     const z = edgeOf(xi, c, hit) / sd;
     // Φ(z) via erf
     const t = 1 / (1 + 0.3275911 * Math.abs(z / Math.SQRT2));
@@ -116,4 +119,13 @@ test("each captain candidate shows the Top 1k's captaincy and the chance to beat
     await expect(line).toContainText(`Top 1k captain ${cap}%`);
     await expect(line).toContainText(`${pBeat(fc.squad.startingXi, id)}% to beat them with him as captain`);
   }
+});
+
+test("against the average manager: the overall sample's edge and the chance to beat the week's average", async ({ page }) => {
+  const { fc, eo, eoGw, edgeOf, pBeat } = load("overall");
+  const line = page.getByTestId("field-average");
+  await expect(line).toBeVisible();
+  await expect(line).toContainText(`${eo.n.toLocaleString("en-GB")}-manager sample, GW${eoGw} picks`);
+  await expect(line).toContainText(`${sgn(edgeOf(fc.squad.startingXi, fc.captain.id))} xP`);
+  await expect(line).toContainText(`${pBeat(fc.squad.startingXi, fc.captain.id)}% to beat the week’s average score`);
 });

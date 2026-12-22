@@ -75,6 +75,7 @@ export default function Home() {
         build={process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null}
         lastKickoffs={loadLastKickoffs()}
         fieldNext={loadFieldNext(forecast)}
+        fieldOverall={loadFieldNext(forecast, 3, "overall")}
         modelRecord={loadModelRecord()}
       />
     );

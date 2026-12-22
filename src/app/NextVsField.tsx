@@ -56,9 +56,20 @@ function Rows({ rows, tone }: { rows: EdgeRow[]; tone: "up" | "down" }) {
   );
 }
 
-export default function NextVsField({ forecast, next }: { forecast: Forecast; next: FieldNext | null | undefined }) {
+export default function NextVsField({
+  forecast,
+  next,
+  overall,
+}: {
+  forecast: Forecast;
+  next: FieldNext | null | undefined;
+  /** the overall sample: the chance to beat the week's average score (not a rank move, which turns on
+   * the managers ranked near you) */
+  overall?: FieldNext | null;
+}) {
   if (!next || next.gw !== forecast.targetGameweek || !forecast.squad.startingXi?.length) return null;
   const { base, options } = modelEdge(forecast, next);
+  const avg = overall && overall.gw === forecast.targetGameweek ? modelEdge(forecast, overall).base : null;
   const roll = options.find((o) => o.scenario.transfersIn.length === 0)?.edge ?? null;
   const moves = options.filter((o) => o.scenario.transfersIn.length > 0 && o.edge);
   // Expected points can't separate the options against the field (its side is the same for all):
@@ -96,6 +107,17 @@ export default function NextVsField({ forecast, next }: { forecast: Forecast; ne
           </span>
         </span>
       </div>
+
+      {avg && (
+        <p className="mt-2 text-xs text-ink-soft" data-testid="field-average">
+          Against the average manager ({overall!.n.toLocaleString("en-GB")}-manager sample, GW{overall!.eoGw} picks):{" "}
+          <span className="font-mono font-semibold" style={{ color: avg.edge >= 0 ? "var(--up)" : "var(--down)" }}>
+            {signed(avg.edge)}
+          </span>{" "}
+          xP · <span className="font-mono font-semibold text-ink">{Math.round(avg.pBeat * 100)}%</span> to beat the
+          week&rsquo;s average score
+        </p>
+      )}
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>

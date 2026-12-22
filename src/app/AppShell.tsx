@@ -702,11 +702,14 @@ export default function AppShell({
   build,
   lastKickoffs,
   fieldNext,
+  fieldOverall,
   modelRecord,
 }: {
   initialForecast: Forecast;
   /** The Top 1k field for next week: last week's EO with this week's xP (see loadFieldNext). */
   fieldNext?: FieldNext | null;
+  /** The same for FPL's overall sample (~500 random managers): the chance to beat the week's average. */
+  fieldOverall?: FieldNext | null;
   /** the model vs the baseline on real points, week by week (the same for every team) */
   modelRecord?: ModelRecord | null;
   /** The page left the owner's pool out (it is 84% of the forecast); fetch it from /api/pool after mount. */
@@ -1106,7 +1109,7 @@ export default function AppShell({
       {/* Next is "what to do": three answers at a glance, the model's XI, then the checks behind them */}
       <NextDigest forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} fieldNext={fieldNext} />
       <Pitch forecast={forecast} transferTools={transferTools} liveSquad={liveSquad} />
-      <NextVsField forecast={forecast} next={fieldNext} />
+      <NextVsField forecast={forecast} next={fieldNext} overall={fieldOverall} />
       <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} phonePlan={isGuest} />
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
       <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} fieldNext={fieldNext} />
