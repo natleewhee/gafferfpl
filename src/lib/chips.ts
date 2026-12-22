@@ -44,7 +44,12 @@ export function chipState(
   return { kind: "closed", usedNow: current?.used ?? false, nextFromGw: next ? next.window.start : null };
 }
 
-export type ChecklistSummary = { status: "info" | "amber"; detail: string };
+export type ChecklistSummary = {
+  status: "info" | "amber";
+  detail: string;
+  /** when amber: the group running out first, e.g. "2 first-half chips left (Free Hit, Triple Captain); use by GW19 (3 GWs incl. this one)" */
+  soonest?: string;
+};
 
 /** The deadline-checklist row. Open chips are grouped by the gameweek they
  * expire ("2 first-half chips left (Free Hit, Triple Captain); use by GW19
@@ -92,7 +97,8 @@ export function chipChecklist(chips: ChipWindow[] | null | undefined, targetGw: 
     spent.set(key, [...(spent.get(key) ?? []), chipLabel(name)]);
   }
   const spentText = [...spent].map(([why, labels]) => `${labels.join(", ")} ${why}`).join("; ");
-  return { status, detail: spentText ? `${parts.join("; ")}. ${spentText}.` : `${parts.join("; ")}.` };
+  const detail = spentText ? `${parts.join("; ")}. ${spentText}.` : `${parts.join("; ")}.`;
+  return status === "amber" ? { status, detail, soonest: parts[0] } : { status, detail };
 }
 
 export type TimingPick<T> = { pick: T; seesAllOfWindow: boolean; lastGwSeen: number };

@@ -38,6 +38,14 @@ test("GW19 is the last chance for the first-half chips", () => {
   assert.equal(row.status, "amber");
 });
 
+test("when chips run out within three deadlines, the group running out is given on its own for the digest", () => {
+  const row = chipChecklist(windows(17, OWNER), 17);
+  assert.equal(row.status, "amber");
+  assert.equal(row.soonest, "2 first-half chips left (Free Hit, Triple Captain); use by GW19 (3 GWs incl. this one)");
+  // and not when nothing is close
+  assert.equal(chipChecklist(windows(11, OWNER), 11).soonest, undefined);
+});
+
 test("GW20 reopens second-half chips, wildcard and Bench Boost included", () => {
   const row = chipChecklist(windows(20, OWNER), 20);
   assert.equal(

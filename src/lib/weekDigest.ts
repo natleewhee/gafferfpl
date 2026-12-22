@@ -46,6 +46,8 @@ export type BestTransfer =
       kind: "move";
       out: string[];
       in: string[];
+      outIds: number[];
+      inIds: number[];
       /** the XI's projected points this week with the move, net of any hit */
       projected: number;
       /** what the move adds over rolling the transfer, when the roll is among the scenarios; else null */
@@ -66,6 +68,8 @@ export function bestTransfer(forecast: Forecast): BestTransfer {
     kind: "move",
     out: top.transfersOut.map((p) => p.webName ?? "?"),
     in: top.transfersIn.map((p) => p.webName ?? "?"),
+    outIds: top.transfersOut.map((p) => p.id),
+    inIds: top.transfersIn.map((p) => p.id),
     projected: top.netPoints,
     gain: roll ? top.netPoints - roll.netPoints : null,
     hit: top.hitCost ?? 0,
