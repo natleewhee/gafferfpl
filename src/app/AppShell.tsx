@@ -28,6 +28,8 @@ import SinceLastVisit from "./SinceLastVisit";
 import History from "./History";
 import LiveTracker, { type LiveScore } from "./LiveTracker";
 import NextDigest from "./NextDigest";
+import NextVsField from "./NextVsField";
+import type { FieldNext } from "@/lib/fieldEdge";
 import LeaguesPage from "./LeaguesPage";
 import RebuildButton from "./RebuildButton";
 import RecapCard from "./RecapCard";
@@ -697,8 +699,11 @@ export default function AppShell({
   footer,
   build,
   lastKickoffs,
+  fieldNext,
 }: {
   initialForecast: Forecast;
+  /** The Top 1k field for next week: last week's EO with this week's xP (see loadFieldNext). */
+  fieldNext?: FieldNext | null;
   /** The page left the owner's pool out (it is 84% of the forecast); fetch it from /api/pool after mount. */
   poolDeferred?: boolean;
   bootstrap: BootstrapSnapshot;
@@ -1094,8 +1099,9 @@ export default function AppShell({
   const squadTab = (
     <>
       {/* Next is "what to do": three answers at a glance, the model's XI, then the checks behind them */}
-      <NextDigest forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} />
+      <NextDigest forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} fieldNext={fieldNext} />
       <Pitch forecast={forecast} transferTools={transferTools} liveSquad={liveSquad} />
+      <NextVsField forecast={forecast} next={fieldNext} />
       <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} phonePlan={isGuest} />
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
       <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
