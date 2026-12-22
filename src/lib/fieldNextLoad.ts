@@ -30,7 +30,10 @@ export function loadFieldNext(forecast: Forecast, lookBack = 3): FieldNext | nul
         const eo = raw * scale;
         const p = pool.get(Number(id));
         const xp = p?.perGameweek?.[0];
-        return p && typeof xp === "number" && Number.isFinite(xp) ? { id: p.id, webName: p.webName ?? `#${p.id}`, eo, xp } : null;
+        const capPct = snap.captainPct?.[id];
+        return p && typeof xp === "number" && Number.isFinite(xp)
+          ? { id: p.id, webName: p.webName ?? `#${p.id}`, eo, xp, ...(capPct != null ? { capPct } : {}) }
+          : null;
       })
       .filter((x): x is FieldNext["players"][number] => x != null);
     return players.length ? { eoGw, gw, n: snap.n, players, avgHit: snap.avgHit ?? 0 } : null;

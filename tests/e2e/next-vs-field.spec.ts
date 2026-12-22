@@ -99,3 +99,21 @@ test("each one-week transfer option is scored against the field, from its own XI
     if (s !== roll) await expect(li).toContainText(`${sgn(e - rollEdge)} xP`);
   }
 });
+
+test("each captain candidate shows the Top 1k's captaincy and the chance to beat them with him (C)", async ({ page }) => {
+  const { fc, eo, pBeat } = load();
+  const list = page.getByTestId("captain-shortlist");
+  await expect(list).toBeVisible();
+  const rows = list.locator("li");
+  const n = await rows.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) {
+    const row = rows.nth(i);
+    const id = Number(await row.getAttribute("data-player-id"));
+    const raw = (eo.captainPct ?? {})[String(id)] ?? 0;
+    const cap = raw > 0 && raw < 0.5 ? "<1" : String(Math.round(raw));
+    const line = row.getByTestId("captain-vs-field");
+    await expect(line).toContainText(`Top 1k captain ${cap}%`);
+    await expect(line).toContainText(`${pBeat(fc.squad.startingXi, id)}% to beat them with him as captain`);
+  }
+});

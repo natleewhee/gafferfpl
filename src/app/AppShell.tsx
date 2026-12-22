@@ -1104,7 +1104,7 @@ export default function AppShell({
       <NextVsField forecast={forecast} next={fieldNext} />
       <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} phonePlan={isGuest} />
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
-      <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
+      <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} fieldNext={fieldNext} />
 
       {!isGuest && <ParCalibrationModule calibration={forecast.parCalibration} />}
 
