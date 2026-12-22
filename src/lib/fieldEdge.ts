@@ -19,7 +19,14 @@
  * variance taken as his xP (a rough Poisson-like rule; real FPL points swing more, on hauls), and a
  * chance of beating the field's average, Φ(edge / sd). */
 
-export type FieldPlayer = { id: number; webName: string; eo: number; xp: number };
+export type FieldPlayer = {
+  id: number;
+  webName: string;
+  eo: number;
+  xp: number;
+  /** % of the field captaining him last week (Triple Captains included) */
+  capPct?: number;
+};
 
 /** What the page hands the app: the snapshot it used, and xP for every player the field holds. */
 export type FieldNext = {

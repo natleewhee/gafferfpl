@@ -6,6 +6,7 @@ import { buildCaptainShortlist } from "@/lib/captainShortlist";
 import { captainReasons } from "@/lib/whyThisPick";
 import { lineupFor, resolveSwaps, type PendingSwap } from "@/lib/squadView";
 import { Module } from "./PageChrome";
+import { fieldEdge, type FieldNext } from "@/lib/fieldEdge";
 
 /** The top three captain options for the target gameweek; replaces the old one-line Captain card. */
 export default function CaptainShortlist({
@@ -13,18 +14,32 @@ export default function CaptainShortlist({
   liveSquad,
   pending,
   pool,
+  fieldNext,
 }: {
   forecast: Forecast;
   liveSquad?: { id: number; position: string }[] | null;
   pending?: PendingSwap[];
   pool?: Forecast["pool"];
+  /** the Top 1k field (#227): each candidate's chance to beat it with him as captain */
+  fieldNext?: FieldNext | null;
 }) {
   const [more, setMore] = useState(false);
   const resolved = resolveSwaps(forecast, liveSquad, pending, pool);
   const { swaps, appliedOut } = resolved;
-  const s = buildCaptainShortlist(forecast, swaps, appliedOut, 3, lineupFor(forecast, resolved));
+  const lineup = lineupFor(forecast, resolved);
+  const s = buildCaptainShortlist(forecast, swaps, appliedOut, 3, lineup);
   if (!s) return null;
   const poolById = new Map((pool ?? forecast.pool ?? []).map((p) => [p.id, p]));
+
+  // Against the Top 1k: the same XI with each candidate as captain. Captaining the field's favourite
+  // tracks it; a captain few of them have is a gamble, fewer expected points and a wider swing.
+  const field = fieldNext && fieldNext.gw === s.gameweek ? fieldNext : null;
+  const squadById = new Map(forecast.squad.players.map((p) => [p.id, p]));
+  const xiIds = (lineup?.xi ?? forecast.squad.startingXi).map((slot) => swaps.get(slot)?.id ?? slot);
+  const xpOf = (id: number) => poolById.get(id)?.perGameweek?.[0] ?? squadById.get(id)?.projectedPoints ?? null;
+  const nameOf = (id: number) => poolById.get(id)?.webName ?? squadById.get(id)?.webName ?? `#${id}`;
+  const capOf = new Map((field?.players ?? []).map((p) => [p.id, p.capPct ?? 0]));
+  const vsField = (id: number) => (field ? fieldEdge(field, xiIds, id, xpOf, nameOf) : null);
   // Two rows by default; the model's pick is always one of them. The rest, and each row's
   // range / ownership / form, sit behind "More".
   const pickIdx = s.candidates.findIndex((c) => c.isModelPick);
@@ -44,6 +59,7 @@ export default function CaptainShortlist({
         {rows.map((c) => (
           <li
             key={c.id}
+            data-player-id={c.id}
             data-pick={c.isModelPick ? "true" : undefined}
             className={`rounded-lg border px-2 py-1.5 ${c.isModelPick ? "border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]" : "border-line"}`}
           >
@@ -55,6 +71,17 @@ export default function CaptainShortlist({
                 <span className="stat text-[var(--accent)]">{c.xp.toFixed(1)}</span> xP
               </span>
             </div>
+            {(() => {
+              const v = vsField(c.id);
+              return v ? (
+                <p className="mt-0.5 text-xs text-ink-soft" data-testid="captain-vs-field">
+                  GW{field!.eoGw} Top 1k captain{" "}
+                  <span className="font-mono">{(capOf.get(c.id) ?? 0) > 0 && (capOf.get(c.id) ?? 0) < 0.5 ? "<1" : Math.round(capOf.get(c.id) ?? 0)}%</span> ·{" "}
+                  <span className="font-mono font-semibold text-ink">{Math.round(v.pBeat * 100)}%</span> to beat them with him as captain
+                  {swaps.size > 0 && " (with your pending transfers)"}
+                </p>
+              ) : null;
+            })()}
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-soft">
               {c.isModelPick && <span className="chip chip-accent">Model pick</span>}
               {c.isDouble && <span className="chip chip-warn">Double GW</span>}
@@ -104,6 +131,8 @@ export default function CaptainShortlist({
       {more && (
         <p id="captain-more-details" className="text-xs leading-snug text-ink-faint">
           Ranked by expected points. Ownership is FPL&rsquo;s overall figure, not effective ownership.
+          {field &&
+            ` The Top 1k captaincy is GW${field.eoGw}'s; the chance to beat them uses the same rough spread as "vs the Top 1k" below: a comparison, not a forecast.`}
         </p>
       )}
     </Module>
