@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeDeadline } from "./beforeDeadline";
 
@@ -36,6 +36,29 @@ const se = Math.sqrt(weeks.reduce((s, w) => s + (w.d - mean) ** 2, 0) / (weeks.l
     const gaps = [];
     for (let g = 1; g < weeks.at(-1)!.gw; g++) if (!weeks.some((w) => w.gw === g)) gaps.push(`GW${g}`);
     if (gaps.length) await expect(card.getByTestId("model-record-missing")).toHaveText(`No prediction was saved for ${gaps.join(", ")}.`);
+    // where it runs hot or cold, recomputed from the frozen forecasts and the real points
+    const data = join(__dirname, "..", "..", "data");
+    const boots = readdirSync(join(data, "bootstrap-static")).filter((f) => f.endsWith(".json")).sort();
+    const boot = JSON.parse(readFileSync(join(data, "bootstrap-static", boots.at(-1)!), "utf8"));
+    const posOf = new Map((boot.elements as { id: number; element_type: number }[]).map((e) => [e.id, ["", "GKP", "DEF", "MID", "FWD"][e.element_type]]));
+    const sums = new Map<string, { n: number; d: number }>();
+    for (const f of readdirSync(join(data, "predictions")).filter((x) => /^gw\d+\.json$/.test(x))) {
+      if (!existsSync(join(data, "event-live", f))) continue;
+      const model = JSON.parse(readFileSync(join(data, "predictions", f), "utf8")).model as Record<string, number | null>;
+      const pts = new Map((JSON.parse(readFileSync(join(data, "event-live", f), "utf8")).elements as { id: number; stats: { total_points: number } }[]).map((e) => [e.id, e.stats.total_points]));
+      for (const [k, x] of Object.entries(model)) {
+        const pos = posOf.get(Number(k));
+        if (x == null || x < 3 || !pos || !pts.has(Number(k))) continue;
+        const s = sums.get(pos) ?? { n: 0, d: 0 };
+        s.n++; s.d += pts.get(Number(k))! - x;
+        sums.set(pos, s);
+      }
+    }
+    for (const [pos, s] of sums) {
+      if (s.n < 30) continue;
+      const b = Math.round((s.d / s.n) * 10) / 10;
+      await expect(card.getByTestId(`model-record-bias-${pos}`)).toContainText(`${b > 0 ? "+" : b < 0 ? "−" : ""}${Math.abs(b).toFixed(1)}`);
+    }
     // nothing spills sideways at 360px
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
