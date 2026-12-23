@@ -7,6 +7,7 @@ import { lineupFor, resolveSwaps, type PendingSwap } from "@/lib/squadView";
 import { fdrColor } from "@/lib/teamColors";
 import PlayerBreakdownSheet from "./PlayerBreakdownSheet";
 import { POSITION_DOT } from "./tokenParts";
+import { weakestRuns } from "@/lib/weakestRuns";
 
 const COLS = "grid-cols-[4.5rem_repeat(5,minmax(0,1fr))]";
 
@@ -84,6 +85,15 @@ export default function FixtureTicker({
   const opened = rows.find((r) => r.id === openId && !r.swappedIn);
   const sheetPlayer = opened ? forecast.squad.players.find((p) => p.id === opened.id) : undefined;
   const target = forecast.upcoming[0];
+  // the model's xP for each row over the ticker's weeks: a transferred-in player's from the pool,
+  // everyone else's from the forecast's own week-by-week projections
+  const upcoming = forecast.upcoming.filter((u) => gameweeks.includes(u.gameweek));
+  const poolById = new Map((pool ?? forecast.pool ?? []).map((p) => [p.id, p]));
+  const weak = weakestRuns(rows, (r) =>
+    r.swappedIn
+      ? (poolById.get(r.id)?.perGameweek.slice(0, gameweeks.length) ?? null)
+      : upcoming.map((u) => u.players.find((p) => p.id === r.id)?.projectedPoints ?? null),
+  );
 
   return (
     <details className="panel group p-3" data-testid="fixture-ticker">
@@ -94,6 +104,19 @@ export default function FixtureTicker({
         </span>
         <span className="text-xs text-ink-faint">{note || "no blanks or doubles"}</span>
       </summary>
+      {weak.length > 0 && (
+        <p className="mt-2 text-xs leading-snug text-ink-soft" data-testid="weakest-runs">
+          Weakest runs by the model (outfield starters, xP over GW{gameweeks[0]}–{gameweeks[gameweeks.length - 1]}):{" "}
+          {weak.map((w, i) => (
+            <span key={w.id}>
+              {i > 0 && " · "}
+              <span className="text-ink">{w.webName}</span>{" "}
+              <span className="whitespace-nowrap font-mono text-ink">{w.total.toFixed(1)}</span>
+            </span>
+          ))}
+          . First places to look for a transfer out.
+        </p>
+      )}
       <div className="mt-2" role="table" aria-label="Your squad's next fixtures">
         <div className={`grid ${COLS} gap-x-1 pb-1`} role="row">
           <span role="columnheader"><span className="sr-only">Player</span></span>
