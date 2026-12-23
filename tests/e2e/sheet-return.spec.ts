@@ -34,7 +34,7 @@ test("each player's sheet gives his chance of a goal or assist this gameweek", a
     await ticker.getByRole("button", { name: `${p.webName}, show breakdown` }).click();
     const line = page.getByRole("dialog").getByTestId("sheet-return");
     if (1 - Math.exp(-lam) < 0.01) await expect(line).toHaveCount(0);
-    else await expect(line).toContainText(`${one}% chance of a goal or assist this GW · ${two}% of two or more combined`);
+    else await expect(line).toContainText(`${one}% chance of a goal or assist this GW · ${two}% two or more (goals + assists)`);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }

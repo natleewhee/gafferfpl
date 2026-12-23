@@ -118,8 +118,8 @@ export default function PlayerBreakdownSheet({
       {ret && ret.atLeastOne >= 0.01 && (
         <p className="mt-3 text-xs text-ink-soft" data-testid="sheet-return">
           <span className="font-mono font-semibold text-ink">{Math.round(ret.atLeastOne * 100)}%</span> chance of a goal or
-          assist this GW · <span className="font-mono font-semibold text-ink">{Math.round(ret.twoPlus * 100)}%</span> of two
-          or more combined
+          assist this GW · <span className="font-mono font-semibold text-ink">{Math.round(ret.twoPlus * 100)}%</span> two or
+          more (goals + assists)
           <span className="text-ink-faint">
             {" "}
             (expected {ret.xg.toFixed(2)} goals, {ret.xa.toFixed(2)} assists, chance of playing included)
