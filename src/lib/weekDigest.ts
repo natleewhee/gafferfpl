@@ -5,7 +5,7 @@ import type { Forecast } from "./snapshots";
 import { lineupFor, resolveSwaps, type PendingSwap } from "./squadView";
 
 export type CaptainPick = {
-  /** the armband's player id (as the pitch shows it) */
+  /** the armband's player id (as the pitch shows it): a transferred-in captain's own id, not his slot's */
   id: number | null;
   name: string | null;
   viceName: string | null;
@@ -33,7 +33,11 @@ export function captainPick(
   const viceMoved = !!lineup && swapped && !capMoved && lineup.viceChanged;
   const moved = capMoved || viceMoved;
   return {
-    id: moved ? (lineup!.captain ?? null) : (forecast.captain?.id ?? null),
+    id: moved
+      ? lineup!.captain == null
+        ? null
+        : (resolved.swaps.get(lineup!.captain)?.id ?? lineup!.captain)
+      : (forecast.captain?.id ?? null),
     name: moved ? nameOf(lineup!.captain) : (forecast.captain?.webName ?? null),
     viceName: moved ? nameOf(lineup!.vice) : (forecast.viceCaptain?.webName ?? null),
     edge: moved ? null : (forecast.captainEdge ?? null),

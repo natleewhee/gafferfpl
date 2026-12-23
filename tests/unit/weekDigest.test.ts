@@ -28,3 +28,28 @@ test("rolling first, or no scenarios at all", () => {
   assert.deepEqual(bestTransfer(fc([sc([], [], 58)])), { kind: "roll" });
   assert.deepEqual(bestTransfer(fc([])), { kind: "none" });
 });
+
+test("after a transfer moves the armband to the player bought, the captain id is his, never his slot's", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { captainPick } = await import("@/lib/weekDigest");
+  const dir = join(process.cwd(), "data", "forecast");
+  const f = readdirSync(dir).filter((x) => /^gw\d+\.json$/.test(x)).sort((a, b) => Number(a.slice(2, -5)) - Number(b.slice(2, -5))).at(-1)!;
+  const fc = JSON.parse(readFileSync(join(dir, f), "utf8")) as Forecast;
+  const pool = fc.pool!;
+  const xp = (id: number) => pool.find((p) => p.id === id)?.perGameweek[0] ?? 0;
+  const cap = fc.captain!.id;
+  const owned = new Set(fc.squad.players.map((p) => p.id));
+  const posOf = (id: number) => fc.squad.players.find((p) => p.id === id)!.position;
+  // sell the captain like for like, then buy an unowned player who beats everyone left, for a squad
+  // player at his position: the armband has to go to the player bought
+  const capIn = pool.filter((p) => p.position === posOf(cap) && !owned.has(p.id)).sort((a, b) => b.perGameweek[0] - a.perGameweek[0])[0];
+  const restBest = Math.max(...[...owned].filter((id) => id !== cap).map(xp), capIn.perGameweek[0]);
+  const star = pool.filter((p) => !owned.has(p.id) && p.id !== capIn.id && p.perGameweek[0] > restBest).sort((a, b) => b.perGameweek[0] - a.perGameweek[0])[0];
+  assert.ok(star, "the data has a player who would take the armband");
+  const sold = fc.squad.startingXi.filter((id) => id !== cap && posOf(id) === star.position).sort((a, b) => xp(a) - xp(b))[0];
+  const pick = captainPick(fc, null, [{ out: cap, in: capIn.id }, { out: sold, in: star.id }], pool);
+  assert.ok(pick.capMoved);
+  assert.equal(pick.name, star.webName);
+  assert.equal(pick.id, star.id, "the bought player's id, not the slot of the player he replaced");
+});
