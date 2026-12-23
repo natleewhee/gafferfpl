@@ -31,6 +31,7 @@ import NextDigest from "./NextDigest";
 import ModelRecordCard from "./ModelRecordCard";
 import type { ModelRecord } from "@/lib/modelRecord";
 import type { ArmbandVsModel } from "@/lib/armbandVsModel";
+import type { TransferPayback } from "@/lib/transferPayback";
 import NextVsField from "./NextVsField";
 import type { FieldNext } from "@/lib/fieldEdge";
 import LeaguesPage from "./LeaguesPage";
@@ -706,6 +707,7 @@ export default function AppShell({
   fieldOverall,
   modelRecord,
   armband,
+  transferPayback,
 }: {
   initialForecast: Forecast;
   /** The Top 1k field for next week: last week's EO with this week's xP (see loadFieldNext). */
@@ -716,6 +718,8 @@ export default function AppShell({
   modelRecord?: ModelRecord | null;
   /** the owner's armband vs the model's pick from the same XI, each week (owner only) */
   armband?: ArmbandVsModel | null;
+  /** the owner's transfers: players in vs out over the next three weeks (owner only) */
+  transferPayback?: TransferPayback | null;
   /** The page left the owner's pool out (it is 84% of the forecast); fetch it from /api/pool after mount. */
   poolDeferred?: boolean;
   bootstrap: BootstrapSnapshot;
@@ -1102,7 +1106,7 @@ export default function AppShell({
           keeps the teamId prop null), so a new team gets a fresh card, not the old team's recap */}
       <RecapCard key={teamId ?? "none"} teamId={isViewingSharedLink ? teamId : null} collapsed={liveActive} history={forecast.history} />
       {/* Now is "how am I doing": the season and its history sit under the live week (Nat, 11 Dec) */}
-      {forecast.history && <SeasonStats history={forecast.history} captainWeeks={isGuest ? null : forecast.captainHistory} armband={isGuest ? null : armband} />}
+      {forecast.history && <SeasonStats history={forecast.history} captainWeeks={isGuest ? null : forecast.captainHistory} armband={isGuest ? null : armband} payback={isGuest ? null : transferPayback} />}
       {forecast.history && <History history={forecast.history} />}
     </>
   );

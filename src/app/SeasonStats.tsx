@@ -5,6 +5,7 @@ import type { CaptainWeek, SeasonHistory } from "@/lib/snapshots";
 import { seasonSummary } from "@/lib/playerStats";
 import Sparkline from "./Sparkline";
 import type { ArmbandVsModel } from "@/lib/armbandVsModel";
+import { WINDOW, type TransferPayback } from "@/lib/transferPayback";
 
 function Tile({ label, value, note, testId }: { label: string; value: string; note?: string; testId: string }) {
   return (
@@ -22,11 +23,14 @@ export default function SeasonStats({
   history,
   captainWeeks,
   armband,
+  payback,
 }: {
   history: SeasonHistory;
   captainWeeks?: CaptainWeek[] | null;
   /** your armband vs the model's pick from your XI (owner only) */
   armband?: ArmbandVsModel | null;
+  /** players in vs players out over the three weeks after each transfer (owner only) */
+  payback?: TransferPayback | null;
 }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
@@ -64,6 +68,38 @@ export default function SeasonStats({
           <Tile testId="season-weeks" label="Gameweeks" value={`${s.weeks}`} note="played so far" />
         )}
       </div>
+
+      {payback && (
+        <p className="mt-3 text-xs text-ink-soft" data-testid="transfer-payback">
+          {(() => {
+            const n = Math.abs(payback.net);
+            const open = payback.rows.filter((r) => r.weeks < WINDOW);
+            const openNet = open.reduce((t, r) => t + r.net, 0);
+            const sign = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "±");
+            return (
+              <>
+                Players you bought {payback.net >= 0 ? "outscored" : "trailed"} the ones you sold by{" "}
+                <span
+                  className="whitespace-nowrap font-mono font-semibold"
+                  style={{ color: payback.net > 0 ? "var(--up)" : payback.net < 0 ? "var(--down)" : undefined }}
+                >
+                  {n} pts
+                </span>{" "}
+                over their first {WINDOW} weeks{payback.hits > 0 ? `, after ${payback.hits} pts of hits` : ""} ({payback.better} of{" "}
+                {payback.rows.length} weeks of moves ahead)
+                {open.length > 0 && (
+                  <>
+                    {" "}· GW{open.map((r) => r.gameweek).join(", GW")} still counting ({sign(openNet)}
+                    {Math.abs(openNet)} so far)
+                  </>
+                )}
+                . Raw points, starting or not, each move on its own; not points banked. Wildcard and Free Hit
+                weeks left out.
+              </>
+            );
+          })()}
+        </p>
+      )}
 
       {c && weeks.length > 0 && (
         <div className="mt-3 border-t border-line pt-3">
