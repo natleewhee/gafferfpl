@@ -9,12 +9,21 @@ const COLS = "grid-cols-[4.5rem_repeat(5,minmax(0,1fr))]";
 
 /** Every team against its next few opponents, easiest run first, with the best and worst runs tagged.
  * For planning transfers, so it sits on the Scenarios tab, collapsed until wanted. */
-export default function TeamFixtures({ pool, firstGameweek }: { pool: PoolPlayer[]; firstGameweek: number }) {
+export default function TeamFixtures({
+  pool,
+  firstGameweek,
+  owned,
+}: {
+  pool: PoolPlayer[];
+  firstGameweek: number;
+  /** players already in your squad: not suggested as buys */
+  owned?: number[];
+}) {
   const { gameweeks, rows } = teamRuns(pool, firstGameweek, 5);
   if (rows.length === 0 || gameweeks.length === 0) return null;
   const easy = rows.filter((r) => r.tag === "easy").map((r) => r.team);
   const tough = rows.filter((r) => r.tag === "tough").map((r) => r.team);
-  const targets = runTargets(pool, easy, gameweeks.length);
+  const targets = runTargets(pool, easy, gameweeks.length, new Set(owned ?? []));
 
   return (
     <details className="panel group p-3" data-testid="team-fixtures">
@@ -52,7 +61,7 @@ export default function TeamFixtures({ pool, firstGameweek }: { pool: PoolPlayer
       </div>
       {targets.length > 0 && (
         <p className="mt-2 text-xs leading-snug text-ink-soft" data-testid="run-targets">
-          Best on the easy runs by the model (xP over GW{gameweeks[0]}–{gameweeks[gameweeks.length - 1]}):{" "}
+          Best buys on the easy runs by the model, players you own left out (xP over GW{gameweeks[0]}–{gameweeks[gameweeks.length - 1]}):{" "}
           {targets.map((t, i) => (
             <span key={t.team}>
               {i > 0 && " · "}

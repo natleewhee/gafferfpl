@@ -1161,7 +1161,7 @@ export default function AppShell({
       )}
 
       {(forecast.pool?.length ?? 0) > 0 && !(teamId === OWNER_TEAM_ID && !ownerPoolLoaded) && (
-        <TeamFixtures pool={forecast.pool} firstGameweek={forecast.targetGameweek} />
+        <TeamFixtures pool={forecast.pool} firstGameweek={forecast.targetGameweek} owned={forecast.squad.players.map((p) => p.id)} />
       )}
 
       {

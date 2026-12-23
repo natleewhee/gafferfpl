@@ -8,10 +8,11 @@ import { join } from "node:path";
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
 const DIR = join(__dirname, "..", "..", "data", "forecast");
 
-test("each easy-run team gets its top player by xP over the table's weeks, with his price", async ({ context, page }) => {
+test("each easy-run team gets its top player you don't own by xP over the table's weeks, with his price", async ({ context, page }) => {
   const f = readdirSync(DIR).filter((x) => /^gw\d+\.json$/.test(x)).sort((a, b) => Number(a.slice(2, -5)) - Number(b.slice(2, -5))).at(-1)!;
   const fc = JSON.parse(readFileSync(join(DIR, f), "utf8"));
-  type P = { team: string; webName: string; price: number; perGameweek: number[] };
+  type P = { id: number; team: string; webName: string; price: number; perGameweek: number[] };
+  const owned = new Set((fc.squad.players as { id: number }[]).map((x) => x.id));
   await context.addCookies([{ name: "fpl_team_id", value: "1168513", url: ORIGIN }]);
   await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await page.setViewportSize({ width: 360, height: 800 });
@@ -24,7 +25,7 @@ test("each easy-run team gets its top player by xP over the table's weeks, with 
   expect(easy.length).toBeGreaterThan(0);
   const parts = easy.map((team) => {
     const best = (fc.pool as P[])
-      .filter((p) => p.team === team)
+      .filter((p) => p.team === team && !owned.has(p.id))
       .map((p) => ({ p, t: p.perGameweek.slice(0, span).reduce((s, x) => s + x, 0) }))
       .sort((a, b) => b.t - a.t)[0];
     return `${team} ${best.p.webName} ${best.t.toFixed(1)} (£${best.p.price.toFixed(1)}m)`;

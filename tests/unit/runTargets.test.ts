@@ -15,3 +15,8 @@ test("a team with nobody expected to score, or no span, gives nothing", () => {
   assert.deepEqual(runTargets([p(1, "AAA", [0, 0])], ["AAA"], 2), []);
   assert.deepEqual(runTargets([p(1, "AAA", [3])], ["AAA"], 0), []);
 });
+
+test("players you already own are skipped for the next best on that team", () => {
+  const r = runTargets([p(1, "AAA", [9]), p(2, "AAA", [5])], ["AAA"], 1, new Set([1]));
+  assert.deepEqual(r.map((t) => t.id), [2]);
+});
