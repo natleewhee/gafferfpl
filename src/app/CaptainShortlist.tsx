@@ -7,6 +7,7 @@ import { captainReasons } from "@/lib/whyThisPick";
 import { lineupFor, resolveSwaps, type PendingSwap } from "@/lib/squadView";
 import { Module } from "./PageChrome";
 import { fieldEdge, type FieldNext } from "@/lib/fieldEdge";
+import { returnChance } from "@/lib/returnChance";
 
 /** The top three captain options for the target gameweek; replaces the old one-line Captain card. */
 export default function CaptainShortlist({
@@ -72,6 +73,17 @@ export default function CaptainShortlist({
               </span>
             </div>
             {(() => {
+              const p = poolById.get(c.id);
+              const r = returnChance(p?.elementType, p?.components);
+              return r ? (
+                <p className="mt-0.5 text-xs text-ink-soft" data-testid="captain-return">
+                  <span className="font-mono font-semibold text-ink">{Math.round(r.atLeastOne * 100)}%</span> chance of a goal
+                  or assist · <span className="font-mono font-semibold text-ink">{Math.round(r.twoPlus * 100)}%</span> of two or
+                  more
+                </p>
+              ) : null;
+            })()}
+            {(() => {
               const v = vsField(c.id);
               return v ? (
                 <p className="mt-0.5 text-xs text-ink-soft" data-testid="captain-vs-field">
@@ -130,7 +142,9 @@ export default function CaptainShortlist({
       </button>
       {more && (
         <p id="captain-more-details" className="text-xs leading-snug text-ink-faint">
-          Ranked by expected points. Ownership is FPL&rsquo;s overall figure, not effective ownership.
+          Ranked by expected points. The goal-or-assist chance comes from the model&rsquo;s expected goals and
+          assists for the week (counted as random events, chance of playing included). Ownership is FPL&rsquo;s
+          overall figure, not effective ownership.
           {field &&
             ` The Top 1k captaincy is GW${field.eoGw}'s; the chance to beat them uses the same rough spread as "vs the Top 1k" below: a comparison, not a forecast.`}
         </p>
