@@ -3,6 +3,7 @@
 import type { PoolPlayer } from "@/lib/snapshots";
 import { teamRuns } from "@/lib/playerStats";
 import { Cell } from "./FixtureTicker";
+import { runTargets } from "@/lib/runTargets";
 
 const COLS = "grid-cols-[4.5rem_repeat(5,minmax(0,1fr))]";
 
@@ -13,6 +14,7 @@ export default function TeamFixtures({ pool, firstGameweek }: { pool: PoolPlayer
   if (rows.length === 0 || gameweeks.length === 0) return null;
   const easy = rows.filter((r) => r.tag === "easy").map((r) => r.team);
   const tough = rows.filter((r) => r.tag === "tough").map((r) => r.team);
+  const targets = runTargets(pool, easy, gameweeks.length);
 
   return (
     <details className="panel group p-3" data-testid="team-fixtures">
@@ -48,6 +50,20 @@ export default function TeamFixtures({ pool, firstGameweek }: { pool: PoolPlayer
           </div>
         ))}
       </div>
+      {targets.length > 0 && (
+        <p className="mt-2 text-xs leading-snug text-ink-soft" data-testid="run-targets">
+          Best on the easy runs by the model (xP over GW{gameweeks[0]}–{gameweeks[gameweeks.length - 1]}):{" "}
+          {targets.map((t, i) => (
+            <span key={t.team}>
+              {i > 0 && " · "}
+              <span className="font-mono text-ink-faint">{t.team}</span> <span className="text-ink">{t.webName}</span>{" "}
+              <span className="whitespace-nowrap">
+                <span className="font-mono text-ink">{t.total.toFixed(1)}</span> (£{t.price.toFixed(1)}m)
+              </span>
+            </span>
+          ))}
+        </p>
+      )}
       <p className="mt-2 text-xs leading-snug text-ink-faint">
         Ordered by FPL&rsquo;s difficulty over the next {gameweeks.length} GW: each fixture counts more the easier it is, so a
         double helps and a blank hurts.{easy.length > 0 && ` Easiest: ${easy.join(", ")}.`}{tough.length > 0 && ` Toughest: ${tough.join(", ")}.`}
