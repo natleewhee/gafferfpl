@@ -7,7 +7,7 @@ import { lineupFor, resolveSwaps, type PendingSwap } from "@/lib/squadView";
 import { fdrColor } from "@/lib/teamColors";
 import PlayerBreakdownSheet from "./PlayerBreakdownSheet";
 import { POSITION_DOT } from "./tokenParts";
-import { BENCH_TOP, positionBars, weakestRuns } from "@/lib/weakestRuns";
+import { BENCH_TOP, SELL_HORIZON, sellFirstFrom } from "@/lib/sellFirst";
 
 const COLS = "grid-cols-[4.5rem_repeat(5,minmax(0,1fr))]";
 
@@ -77,7 +77,7 @@ export default function FixtureTicker({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const resolved = resolveSwaps(forecast, liveSquad, pending, pool);
   const { swaps } = resolved;
-  const { gameweeks, rows } = buildTicker(forecast, swaps, 5, lineupFor(forecast, resolved));
+  const { gameweeks, rows } = buildTicker(forecast, swaps, SELL_HORIZON, lineupFor(forecast, resolved));
   if (rows.length === 0) return null;
   const doubles = rows.reduce((n, r) => n + r.cells.filter((c) => c.kind === "double").length, 0);
   const blanks = rows.reduce((n, r) => n + r.cells.filter((c) => c.kind === "blank").length, 0);
@@ -85,20 +85,7 @@ export default function FixtureTicker({
   const opened = rows.find((r) => r.id === openId && !r.swappedIn);
   const sheetPlayer = opened ? forecast.squad.players.find((p) => p.id === opened.id) : undefined;
   const target = forecast.upcoming[0];
-  // the model's xP for each row over the ticker's weeks: a transferred-in player's from the pool,
-  // everyone else's from the forecast's own week-by-week projections
-  const upcoming = forecast.upcoming.filter((u) => gameweeks.includes(u.gameweek));
-  const poolById = new Map((pool ?? forecast.pool ?? []).map((p) => [p.id, p]));
-  // the bar needs the whole player list, which loads after the first paint: no line until it has
-  const bars = poolById.size >= 200 ? positionBars([...poolById.values()], gameweeks.length) : new Map<string, number>();
-  const weak = weakestRuns(
-    rows,
-    (r) =>
-      r.swappedIn
-        ? (poolById.get(r.id)?.perGameweek.slice(0, gameweeks.length) ?? null)
-        : upcoming.map((u) => u.players.find((p) => p.id === r.id)?.projectedPoints ?? null),
-    bars,
-  );
+  const weak = sellFirstFrom(forecast, rows, gameweeks, pool);
 
   return (
     <details className="panel group p-3" data-testid="fixture-ticker">

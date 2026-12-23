@@ -10,6 +10,9 @@ import { priceSignal } from "@/lib/priceWatch";
 import { chipChecklist } from "@/lib/chips";
 import { signed, type FieldNext } from "@/lib/fieldEdge";
 import { modelEdge } from "./NextVsField";
+import { returnChance } from "@/lib/returnChance";
+import { lineupFor, resolveSwaps } from "@/lib/squadView";
+import { BENCH_TOP, sellFirst as sellFirstRuns } from "@/lib/sellFirst";
 
 /* "GW17 at a glance": the Next half's three answers above the pitch, each a tap from its section.
  * Nat (11 Dec) skipped the pitch and decisions as "too long to scroll to"; at 360px the decisions
@@ -92,6 +95,12 @@ export default function NextDigest({
 
   const cap = captainPick(forecast, liveSquad, pending, pool);
   const move = bestTransfer(forecast);
+  // the captain's chance of a goal or assist (the shortlist's figure), once the player list has his components
+  const capPool = cap.id != null ? (pool ?? forecast.pool ?? []).find((p) => p.id === cap.id) : undefined;
+  const capReturn = returnChance(capPool?.elementType, capPool?.components);
+  // the fixture ticker's sell-first list, built the same way (swaps and lineup included)
+  const resolved = resolveSwaps(forecast, liveSquad, pending, pool);
+  const sell = sellFirstRuns(forecast, resolved.swaps, lineupFor(forecast, resolved), pool);
 
   const xi = new Set(forecast.squad.startingXi);
   const flagged = forecast.squad.players
@@ -157,6 +166,12 @@ export default function NextDigest({
           {cap.name ? (
             <>
               <span className="font-semibold">{cap.name}</span>
+              {capReturn && (
+                <span className="text-ink-soft" data-testid="digest-captain-return">
+                  {" "}
+                  · {Math.round(capReturn.atLeastOne * 100)}% goal or assist
+                </span>
+              )}
               {cap.viceName && <span className="text-ink-soft"> · vice {cap.viceName}</span>}
               {cap.edge && (
                 <span className="text-ink-soft">
@@ -238,6 +253,30 @@ export default function NextDigest({
                 · biggest threat {vs.threats[0].webName} (Top 1k EO {Math.round(vs.threats[0].eo)}%)
               </span>
             )}
+          </Row>
+        )}
+        {sell.weak.length > 0 && (
+          <Row
+            label="Sell first"
+            tone="info"
+            onClick={() => jumpTo("[data-testid='fixture-ticker']")}
+            testId="digest-sell"
+            goesTo="the fixture ticker"
+          >
+            {sell.weak.slice(0, 2).map((w, i) => (
+              <span key={w.id}>
+                {i > 0 && " · "}
+                <span className="font-semibold">{w.webName}</span>{" "}
+                <span className="whitespace-nowrap font-mono text-ink-soft">
+                  {w.gap < 0 ? "−" : "+"}
+                  {Math.abs(w.gap).toFixed(1)}
+                </span>
+              </span>
+            ))}
+            <span className="text-ink-soft">
+              {" "}
+              vs the top {BENCH_TOP} at their position, next {sell.gameweeks.length} GW
+            </span>
           </Row>
         )}
         <Row
