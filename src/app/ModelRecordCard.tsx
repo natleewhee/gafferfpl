@@ -4,7 +4,11 @@ import { BIAS_MIN_MINUTES, recordVerdict, type ModelRecord } from "@/lib/modelRe
 const POS_PLURAL: Record<string, string> = { GKP: "Goalkeepers", DEF: "Defenders", MID: "Midfielders", FWD: "Forwards" };
 const POS_ONE: Record<string, string> = { GKP: "goalkeeper", DEF: "defender", MID: "midfielder", FWD: "forward" };
 
-const signed1 = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(Math.round(n * 10) / 10).toFixed(1)}`;
+const signed1 = (n: number) => {
+  // round first, so −0.02 reads 0.0, not −0.0
+  const r = Math.round(n * 10) / 10;
+  return `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(1)}`;
+};
 const signedInt = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(Math.round(n))}`;
 
 /** Should you trust the picks above? How the model's projections have done against the baseline's,

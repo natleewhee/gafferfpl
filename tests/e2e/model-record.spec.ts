@@ -59,7 +59,7 @@ const se = Math.sqrt(weeks.reduce((s, w) => s + (w.d - mean) ** 2, 0) / (weeks.l
     for (const [pos, s] of sums) {
       if (s.n < 30) continue;
       const b = Math.round((s.d / s.n) * 10) / 10;
-      await expect(card.getByTestId(`model-record-bias-${pos}`)).toContainText(`${b > 0 ? "+" : b < 0 ? "−" : ""}${Math.abs(b).toFixed(1)}`);
+      await expect(card.getByTestId(`model-record-bias-${pos}`)).toHaveText(new RegExp(`${pos}\\s*${b > 0 ? "\\+" : b < 0 ? "−" : ""}${Math.abs(b).toFixed(1)}$`));
     }
     // nothing spills sideways at 360px
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
