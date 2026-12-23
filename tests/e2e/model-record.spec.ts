@@ -45,10 +45,12 @@ const se = Math.sqrt(weeks.reduce((s, w) => s + (w.d - mean) ** 2, 0) / (weeks.l
     for (const f of readdirSync(join(data, "predictions")).filter((x) => /^gw\d+\.json$/.test(x))) {
       if (!existsSync(join(data, "event-live", f))) continue;
       const model = JSON.parse(readFileSync(join(data, "predictions", f), "utf8")).model as Record<string, number | null>;
+      const prevFile = join(data, "event-live", `gw${Number(f.slice(2, -5)) - 1}.json`);
+      const prevMin = new Map(existsSync(prevFile) ? (JSON.parse(readFileSync(prevFile, "utf8")).elements as { id: number; stats: { minutes: number } }[]).map((e) => [e.id, e.stats.minutes]) : []);
       const pts = new Map((JSON.parse(readFileSync(join(data, "event-live", f), "utf8")).elements as { id: number; stats: { total_points: number } }[]).map((e) => [e.id, e.stats.total_points]));
       for (const [k, x] of Object.entries(model)) {
         const pos = posOf.get(Number(k));
-        if (x == null || x < 3 || !pos || !pts.has(Number(k))) continue;
+        if (x == null || (prevMin.get(Number(k)) ?? 0) < 60 || !pos || !pts.has(Number(k))) continue;
         const s = sums.get(pos) ?? { n: 0, d: 0 };
         s.n++; s.d += pts.get(Number(k))! - x;
         sums.set(pos, s);

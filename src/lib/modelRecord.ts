@@ -57,20 +57,22 @@ export function recordVerdict(r: ModelRecord): string {
   return `About ${Math.abs(z).toFixed(1)} standard errors below zero: the baseline has done better.`;
 }
 
-/* Where the projections run hot or cold: for regular starters (projected at least BIAS_MIN_XP), the
- * mean of actual minus projected points per player-week, by position, from the frozen pre-deadline
- * forecasts (data/predictions) and the real points (data/event-live). Negative = the model expected
- * more than came. Regular starters only: the many players projected near zero would drown it out. */
+/* Where the projections run hot or cold: for regular starters, the mean of actual minus projected
+ * points per player-gameweek, by position, from the frozen pre-deadline forecasts (data/predictions) and
+ * the real points (data/event-live). Negative = the model expected more than came. "Regular" means he
+ * played BIAS_MIN_MINUTES+ the gameweek before: chosen without looking at the projection, because picking
+ * players by a high projection makes high projections look over-optimistic by construction. The
+ * standard error treats every player-gameweek as independent; the same players repeat, so it is rough. */
 
-export const BIAS_MIN_XP = 3;
+export const BIAS_MIN_MINUTES = 60;
 export const POSITIONS = ["GKP", "DEF", "MID", "FWD"] as const;
 
 export type PositionBias = { position: string; n: number; projected: number; actual: number; bias: number; se: number };
 
-export function positionBias(rows: { position: string; projected: number; actual: number }[]): PositionBias[] {
+export function positionBias(rows: { position: string; projected: number; actual: number; regular: boolean }[]): PositionBias[] {
   const out: PositionBias[] = [];
   for (const pos of POSITIONS) {
-    const r = rows.filter((x) => x.position === pos && x.projected >= BIAS_MIN_XP);
+    const r = rows.filter((x) => x.position === pos && x.regular);
     if (r.length < 30) continue;
     const n = r.length;
     const d = r.map((x) => x.actual - x.projected);

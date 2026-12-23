@@ -1,7 +1,8 @@
 import { Module } from "./PageChrome";
-import { BIAS_MIN_XP, recordVerdict, type ModelRecord } from "@/lib/modelRecord";
+import { BIAS_MIN_MINUTES, recordVerdict, type ModelRecord } from "@/lib/modelRecord";
 
 const POS_PLURAL: Record<string, string> = { GKP: "Goalkeepers", DEF: "Defenders", MID: "Midfielders", FWD: "Forwards" };
+const POS_ONE: Record<string, string> = { GKP: "goalkeeper", DEF: "defender", MID: "midfielder", FWD: "forward" };
 
 const signed1 = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(Math.round(n * 10) / 10).toFixed(1)}`;
 const signedInt = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(Math.round(n))}`;
@@ -75,7 +76,8 @@ export default function ModelRecordCard({ record }: { record: ModelRecord | null
         {record.bias && record.bias.length > 0 && (
           <div data-testid="model-record-bias">
             <p className="text-xs text-ink-soft">
-              Actual minus projected, per game, for regular starters (projected {BIAS_MIN_XP}+):
+              Actual minus projected points per gameweek, for players who played {BIAS_MIN_MINUTES}+ minutes the week
+              before:
             </p>
             <ul className="mt-1 grid grid-cols-4 gap-1 text-center">
               {record.bias.map((b) => {
@@ -86,7 +88,7 @@ export default function ModelRecordCard({ record }: { record: ModelRecord | null
                     key={b.position}
                     className="rounded-md border border-line py-1"
                     data-testid={`model-record-bias-${b.position}`}
-                    aria-label={`${POS_PLURAL[b.position]}: ${signed1(b.bias)} points per game against projection, ${b.n} player-games${real ? "" : ", within noise"}`}
+                    aria-label={`${POS_PLURAL[b.position]}: ${signed1(b.bias)} points per gameweek against projection, ${b.n} player-gameweeks${real ? "" : ", within noise"}`}
                   >
                     <div className="font-mono text-xs text-ink-faint">{b.position}</div>
                     <div className="font-mono text-sm font-semibold" style={{ color: real ? "var(--warn)" : "var(--ink-soft)" }}>
@@ -101,8 +103,10 @@ export default function ModelRecordCard({ record }: { record: ModelRecord | null
               return worst ? (
                 <p className="mt-1 text-xs text-ink-soft" data-testid="model-record-bias-takeaway">
                   {POS_PLURAL[worst.position]} have scored {Math.abs(worst.bias).toFixed(1)} {worst.bias < 0 ? "less" : "more"} than
-                  projected ({worst.actual.toFixed(1)} vs {worst.projected.toFixed(1)}, {worst.n} player-games): weigh that when
-                  the model {worst.bias < 0 ? "prefers" : "passes over"} one by less than a point.
+                  projected ({worst.actual.toFixed(1)} vs {worst.projected.toFixed(1)}, {worst.n} player-gameweeks). It cancels
+                  out between two {POS_PLURAL[worst.position].toLowerCase()}; it matters when the model{" "}
+                  {worst.bias < 0 ? "prefers" : "passes over"} a {POS_ONE[worst.position]} for another position by less than half a
+                  point. The ± is rough: the same players repeat week to week.
                 </p>
               ) : null;
             })()}

@@ -61,11 +61,11 @@ test("loader: missing or malformed file → null", () => {
   }
 });
 
-test("position bias: regular starters only, actual minus projected, with a standard error", () => {
+test("position bias: players regular the week before only, actual minus projected, with a standard error", () => {
   const rows = [
-    ...Array.from({ length: 40 }, (_, i) => ({ position: "MID", projected: 4, actual: i % 2 ? 2 : 4 })), // −1 mean
-    ...Array.from({ length: 40 }, () => ({ position: "MID", projected: 1, actual: 9 })), // below the 3 xP line: ignored
-    ...Array.from({ length: 10 }, () => ({ position: "FWD", projected: 5, actual: 5 })), // too few: left out
+    ...Array.from({ length: 40 }, (_, i) => ({ position: "MID", projected: 4, actual: i % 2 ? 2 : 4, regular: true })), // −1 mean
+    ...Array.from({ length: 40 }, () => ({ position: "MID", projected: 1, actual: 9, regular: false })), // not regular: ignored
+    ...Array.from({ length: 10 }, () => ({ position: "FWD", projected: 5, actual: 5, regular: true })), // too few: left out
   ];
   const b = positionBias(rows);
   assert.deepEqual(b.map((x) => x.position), ["MID"]);
@@ -79,5 +79,5 @@ test("position bias: regular starters only, actual minus projected, with a stand
 test("the shipped record carries a position bias for all four positions", () => {
   const r = loadModelRecord()!;
   assert.deepEqual(r.bias!.map((x) => x.position), ["GKP", "DEF", "MID", "FWD"]);
-  for (const x of r.bias!) assert.ok(x.n >= 30 && x.projected >= 3);
+  for (const x of r.bias!) assert.ok(x.n >= 30);
 });
