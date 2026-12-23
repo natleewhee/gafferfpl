@@ -8,6 +8,7 @@ import {
 import { loadPitchData } from "@/lib/appearanceData";
 import AppShell from "./AppShell";
 import { loadFieldNext } from "@/lib/fieldNextLoad";
+import { loadModelRecord } from "@/lib/modelRecordLoad";
 import { Header, Panel, PositionBadge, Shell } from "./PageChrome";
 
 export const dynamic = "force-static";
@@ -75,6 +76,7 @@ export default function Home() {
         lastKickoffs={loadLastKickoffs()}
         fieldNext={loadFieldNext(forecast)}
         fieldOverall={loadFieldNext(forecast, 3, "overall")}
+        modelRecord={loadModelRecord()}
       />
     );
   }

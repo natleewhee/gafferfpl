@@ -1,0 +1,62 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { modelRecord, recordVerdict } from "@/lib/modelRecord";
+import { loadModelRecord } from "@/lib/modelRecordLoad";
+
+test("skips unscored weeks, totals, mean, wins and ties", () => {
+  const r = modelRecord([
+    { gameweek: 2, modelPoints: null, baselinePoints: null },
+    { gameweek: 4, modelPoints: 50, baselinePoints: 50 },
+    { gameweek: 3, modelPoints: 60, baselinePoints: 40 },
+    { gameweek: 5, modelPoints: 40, baselinePoints: 50 },
+  ])!;
+  assert.deepEqual(r.weeks.map((w) => w.gameweek), [3, 4, 5]);
+  assert.equal(r.modelTotal, 150);
+  assert.equal(r.baselineTotal, 140);
+  assert.ok(Math.abs(r.perGw - 10 / 3) < 1e-9);
+  assert.equal(r.wins, 1);
+  assert.equal(r.ties, 1);
+  // deltas 20, 0, -10: sample sd = √((16.67² + 3.33² + 13.33²)/2) = 15.28, se = 8.82
+  assert.ok(Math.abs(r.se! - 8.819) < 0.01);
+});
+
+test("no scored week → null; one week → no standard error", () => {
+  assert.equal(modelRecord([{ gameweek: 1, modelPoints: null, baselinePoints: null }]), null);
+  assert.equal(modelRecord([{ gameweek: 1, modelPoints: 5, baselinePoints: 3 }])!.se, null);
+});
+
+test("verdict follows how many standard errors the edge is from zero", () => {
+  const mk = (deltas: number[]) => modelRecord(deltas.map((d, i) => ({ gameweek: i + 1, modelPoints: 50 + d, baselinePoints: 50 })))!;
+  assert.match(recordVerdict(mk([1, 2])), /Too few weeks/);
+  assert.match(recordVerdict(mk([10, 12, 8, 11, 9])), /probably better than the baseline/);
+  assert.match(recordVerdict(mk([5, -3, 4, -2, 1])), /noise|leaning/);
+  assert.match(recordVerdict(mk([-10, -12, -8, -11])), /below zero/);
+});
+
+test("the shipped record: matches running.json's own summary", () => {
+  const file = JSON.parse(readFileSync(join(process.cwd(), "data", "record", "running.json"), "utf8"));
+  const r = loadModelRecord()!;
+  assert.equal(r.weeks.length, file.summary.gameweeksScored);
+  assert.equal(r.modelTotal, file.summary.modelTotal);
+  assert.equal(r.baselineTotal, file.summary.baselineTotal);
+  assert.ok(Math.abs(r.perGw - file.summary.pooledDeltaPerGw) < 0.01);
+});
+
+test("loader: missing or malformed file → null", () => {
+  const dir = mkdtempSync(join(tmpdir(), "rec-"));
+  const cwd = process.cwd();
+  try {
+    process.chdir(dir);
+    assert.equal(loadModelRecord(), null);
+    mkdirSync(join(dir, "data", "record"), { recursive: true });
+    writeFileSync(join(dir, "data", "record", "running.json"), '{"entries": "nope"}');
+    assert.equal(loadModelRecord(), null);
+    writeFileSync(join(dir, "data", "record", "running.json"), "{not json");
+    assert.equal(loadModelRecord(), null);
+  } finally {
+    process.chdir(cwd);
+  }
+});

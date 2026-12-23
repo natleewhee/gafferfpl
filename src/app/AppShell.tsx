@@ -28,6 +28,8 @@ import SinceLastVisit from "./SinceLastVisit";
 import History from "./History";
 import LiveTracker, { type LiveScore } from "./LiveTracker";
 import NextDigest from "./NextDigest";
+import ModelRecordCard from "./ModelRecordCard";
+import type { ModelRecord } from "@/lib/modelRecord";
 import NextVsField from "./NextVsField";
 import type { FieldNext } from "@/lib/fieldEdge";
 import LeaguesPage from "./LeaguesPage";
@@ -701,12 +703,15 @@ export default function AppShell({
   lastKickoffs,
   fieldNext,
   fieldOverall,
+  modelRecord,
 }: {
   initialForecast: Forecast;
   /** The Top 1k field for next week: last week's EO with this week's xP (see loadFieldNext). */
   fieldNext?: FieldNext | null;
   /** The same for FPL's overall sample (~500 random managers): the chance to beat the week's average. */
   fieldOverall?: FieldNext | null;
+  /** the model vs the baseline on real points, week by week (the same for every team) */
+  modelRecord?: ModelRecord | null;
   /** The page left the owner's pool out (it is 84% of the forecast); fetch it from /api/pool after mount. */
   poolDeferred?: boolean;
   bootstrap: BootstrapSnapshot;
@@ -1108,6 +1113,9 @@ export default function AppShell({
       <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} phonePlan={isGuest} />
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
       <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} fieldNext={fieldNext} />
+
+      {/* how far to trust the picks above */}
+      <ModelRecordCard record={modelRecord} />
 
       {!isGuest && <ParCalibrationModule calibration={forecast.parCalibration} />}
 
