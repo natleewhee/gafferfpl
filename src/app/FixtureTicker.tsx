@@ -7,7 +7,7 @@ import { lineupFor, resolveSwaps, type PendingSwap } from "@/lib/squadView";
 import { fdrColor } from "@/lib/teamColors";
 import PlayerBreakdownSheet from "./PlayerBreakdownSheet";
 import { POSITION_DOT } from "./tokenParts";
-import { weakestRuns } from "@/lib/weakestRuns";
+import { BENCH_TOP, positionBars, weakestRuns } from "@/lib/weakestRuns";
 
 const COLS = "grid-cols-[4.5rem_repeat(5,minmax(0,1fr))]";
 
@@ -89,10 +89,15 @@ export default function FixtureTicker({
   // everyone else's from the forecast's own week-by-week projections
   const upcoming = forecast.upcoming.filter((u) => gameweeks.includes(u.gameweek));
   const poolById = new Map((pool ?? forecast.pool ?? []).map((p) => [p.id, p]));
-  const weak = weakestRuns(rows, (r) =>
-    r.swappedIn
-      ? (poolById.get(r.id)?.perGameweek.slice(0, gameweeks.length) ?? null)
-      : upcoming.map((u) => u.players.find((p) => p.id === r.id)?.projectedPoints ?? null),
+  // the bar needs the whole player list, which loads after the first paint: no line until it has
+  const bars = poolById.size >= 200 ? positionBars([...poolById.values()], gameweeks.length) : new Map<string, number>();
+  const weak = weakestRuns(
+    rows,
+    (r) =>
+      r.swappedIn
+        ? (poolById.get(r.id)?.perGameweek.slice(0, gameweeks.length) ?? null)
+        : upcoming.map((u) => u.players.find((p) => p.id === r.id)?.projectedPoints ?? null),
+    bars,
   );
 
   return (
@@ -106,12 +111,16 @@ export default function FixtureTicker({
       </summary>
       {weak.length > 0 && (
         <p className="mt-2 text-xs leading-snug text-ink-soft" data-testid="weakest-runs">
-          Weakest runs by the model (outfield starters, xP over GW{gameweeks[0]}–{gameweeks[gameweeks.length - 1]}):{" "}
+          Furthest below the top {BENCH_TOP} at their position (model xP over GW{gameweeks[0]}–
+          {gameweeks[gameweeks.length - 1]}, outfield starters):{" "}
           {weak.map((w, i) => (
             <span key={w.id}>
               {i > 0 && " · "}
               <span className="text-ink">{w.webName}</span>{" "}
-              <span className="whitespace-nowrap font-mono text-ink">{w.total.toFixed(1)}</span>
+              <span className="whitespace-nowrap font-mono text-ink">
+                {w.gap < 0 ? "−" : "+"}
+                {Math.abs(w.gap).toFixed(1)}
+              </span>
             </span>
           ))}
           . First places to look for a transfer out.
