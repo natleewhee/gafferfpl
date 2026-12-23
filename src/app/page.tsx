@@ -9,6 +9,8 @@ import { loadPitchData } from "@/lib/appearanceData";
 import AppShell from "./AppShell";
 import { loadFieldNext } from "@/lib/fieldNextLoad";
 import { loadModelRecord } from "@/lib/modelRecordLoad";
+import { loadArmbandVsModel } from "@/lib/armbandVsModelLoad";
+import { OWNER_TEAM_ID } from "@/lib/teamId";
 import { Header, Panel, PositionBadge, Shell } from "./PageChrome";
 
 export const dynamic = "force-static";
@@ -77,6 +79,7 @@ export default function Home() {
         fieldNext={loadFieldNext(forecast)}
         fieldOverall={loadFieldNext(forecast, 3, "overall")}
         modelRecord={loadModelRecord()}
+        armband={loadArmbandVsModel(OWNER_TEAM_ID, new Map(bootstrap.players.map((p) => [p.id, p.webName])))}
       />
     );
   }

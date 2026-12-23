@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import type { CaptainWeek, SeasonHistory } from "@/lib/snapshots";
 import { seasonSummary } from "@/lib/playerStats";
 import Sparkline from "./Sparkline";
+import type { ArmbandVsModel } from "@/lib/armbandVsModel";
 
 function Tile({ label, value, note, testId }: { label: string; value: string; note?: string; testId: string }) {
   return (
@@ -17,13 +18,23 @@ function Tile({ label, value, note, testId }: { label: string; value: string; no
 
 /** The season in a few numbers: average and best/worst week, points left on the bench, transfers
  * and hits, and (for the app's own team, the only one whose weekly picks are kept) how the armband went. */
-export default function SeasonStats({ history, captainWeeks }: { history: SeasonHistory; captainWeeks?: CaptainWeek[] | null }) {
+export default function SeasonStats({
+  history,
+  captainWeeks,
+  armband,
+}: {
+  history: SeasonHistory;
+  captainWeeks?: CaptainWeek[] | null;
+  /** your armband vs the model's pick from your XI (owner only) */
+  armband?: ArmbandVsModel | null;
+}) {
   const [open, setOpen] = useState(false);
   const listId = useId();
   const s = seasonSummary(history.gameweeks, captainWeeks);
   if (!s) return null;
   const c = s.captain;
   const weeks = captainWeeks ?? [];
+  const modelWeek = new Map((armband?.weeks ?? []).map((w) => [w.gameweek, w]));
 
   return (
     <div className="panel rise p-4" data-testid="season-stats">
@@ -63,6 +74,28 @@ export default function SeasonStats({ history, captainWeeks }: { history: Season
               <span><span className="inline-block w-3 border-t border-dashed border-[var(--ink-soft)] align-middle" /> best in XI</span>
             </span>
           </div>
+          {armband && (
+            <p className="mt-1.5 text-xs text-ink-soft" data-testid="armband-vs-model">
+              Vs the model&rsquo;s captain pick from your XI (forecast frozen 1–2 days before each deadline): agreed{" "}
+              <span className="font-mono text-ink">
+                {armband.agreed} of {armband.weeks.length}
+              </span>
+              {armband.differed > 0 && (
+                <>
+                  {" "}· your own call {armband.differed} {armband.differed === 1 ? "week" : "weeks"}{" "}
+                  ({armband.wonDiffs} better, {armband.lostDiffs} worse):{" "}
+                  <span
+                    className="font-mono font-semibold"
+                    style={{ color: armband.net > 0 ? "var(--up)" : armband.net < 0 ? "var(--down)" : undefined }}
+                  >
+                    {armband.net > 0 ? "+" : armband.net < 0 ? "−" : "±"}
+                    {Math.abs(armband.net)} pts
+                  </span>{" "}
+                  so far vs following it
+                </>
+              )}
+            </p>
+          )}
           <Sparkline
             className="mt-1.5"
             series={[
@@ -87,6 +120,18 @@ export default function SeasonStats({ history, captainWeeks }: { history: Season
                   {w.captain} {w.captainPoints}
                   {w.multiplier === 3 && <span className="text-ink-faint"> (TC)</span>}
                 </span>
+                {(() => {
+                  const m = modelWeek.get(w.gameweek);
+                  return m && !m.agreed && m.model ? (
+                    <span
+                      className="min-w-0 max-w-[40%] truncate font-mono text-ink-soft"
+                      data-testid={`armband-model-gw${w.gameweek}`}
+                      aria-label={`model's pick ${m.model.name}, ${m.model.points} points`}
+                    >
+                      model {m.model.name} {m.model.points}
+                    </span>
+                  ) : null;
+                })()}
                 <span className={`truncate ${w.captainPoints >= w.bestPoints ? "text-[var(--accent)]" : "text-ink-faint"}`}>
                   {w.captainPoints >= w.bestPoints ? "top scorer" : `best ${w.best} ${w.bestPoints}`}
                 </span>
