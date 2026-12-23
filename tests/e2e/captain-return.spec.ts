@@ -32,7 +32,7 @@ test("the shortlist gives each candidate's chance of a goal or assist, and of tw
     const lam = Math.max(0, p.components!.goals) / GOAL[p.elementType] + Math.max(0, p.components!.assists) / 3;
     const one = Math.round((1 - Math.exp(-lam)) * 100);
     const two = Math.round((1 - Math.exp(-lam) * (1 + lam)) * 100);
-    await expect(row.getByTestId("captain-return")).toHaveText(`${one}% chance of a goal or assist · ${two}% of two or more`);
+    await expect(row.getByTestId("captain-return")).toHaveText(`${one}% chance of a goal or assist · ${two}% of two or more combined`);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });

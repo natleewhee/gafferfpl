@@ -79,7 +79,7 @@ export default function CaptainShortlist({
                 <p className="mt-0.5 text-xs text-ink-soft" data-testid="captain-return">
                   <span className="font-mono font-semibold text-ink">{Math.round(r.atLeastOne * 100)}%</span> chance of a goal
                   or assist · <span className="font-mono font-semibold text-ink">{Math.round(r.twoPlus * 100)}%</span> of two or
-                  more
+                  more combined
                 </p>
               ) : null;
             })()}
@@ -143,7 +143,8 @@ export default function CaptainShortlist({
       {more && (
         <p id="captain-more-details" className="text-xs leading-snug text-ink-faint">
           Ranked by expected points. The goal-or-assist chance comes from the model&rsquo;s expected goals and
-          assists for the week (counted as random events, chance of playing included). Ownership is FPL&rsquo;s
+          assists for the week (counted as random events, chance of playing included, which slightly flatters a
+          rotation risk&rsquo;s chance of one and undersells his chance of two). Ownership is FPL&rsquo;s
           overall figure, not effective ownership.
           {field &&
             ` The Top 1k captaincy is GW${field.eoGw}'s; the chance to beat them uses the same rough spread as "vs the Top 1k" below: a comparison, not a forecast.`}
