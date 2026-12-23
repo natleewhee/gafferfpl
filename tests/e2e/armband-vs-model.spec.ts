@@ -54,3 +54,42 @@ test("the season card compares your armband with the model's, and names its pick
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("the season card says whether the transfers paid back, recomputed from the picks and live points", async ({ context, page }) => {
+  await context.addCookies([{ name: "fpl_team_id", value: "1168513", url: ORIGIN }]);
+  await page.clock.install({ time: beforeDeadline() });
+  await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/?tab=squad");
+  await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Now/ }).click();
+  const gws = readdirSync(join(DATA, "picks-1168513")).map((f) => Number(/^gw(\d+)\.json$/.exec(f)?.[1])).filter(Boolean).sort((a, b) => a - b);
+  const picks = new Map(gws.map((g) => [g, read("picks-1168513", `gw${g}.json`)]));
+  const live = (g: number): Map<number, number> | null => (existsSync(join(DATA, "event-live", `gw${g}.json`)) ? new Map((read("event-live", `gw${g}.json`).elements as { id: number; stats: { total_points: number } }[]).map((e) => [e.id, e.stats.total_points])) : null);
+  let net = 0, rows = 0, better = 0;
+  for (const g of gws) {
+    const w = picks.get(g);
+    if (w.active_chip === "wildcard" || w.active_chip === "freehit") continue;
+    let prev = picks.get(g - 1);
+    if (prev?.active_chip === "freehit") prev = picks.get(g - 2);
+    if (!prev) continue;
+    const before = new Set<number>(prev.picks.map((p: { element: number }) => p.element));
+    const after = new Set<number>(w.picks.map((p: { element: number }) => p.element));
+    const ins = [...after].filter((id) => !before.has(id));
+    const outs = [...before].filter((id) => !after.has(id));
+    if (!ins.length) continue;
+    let d = 0, counted = 0;
+    for (let h = g; h < g + 3; h++) {
+      const L = live(h);
+      if (!L) continue;
+      counted++;
+      d += ins.reduce((s, id) => s + (L.get(id) ?? 0), 0) - outs.reduce((s, id) => s + (L.get(id) ?? 0), 0);
+    }
+    if (!counted) continue;
+    d -= w.entry_history.event_transfers_cost;
+    rows++; net += d; if (d > 0) better++;
+  }
+  const line = page.getByTestId("transfer-payback");
+  await expect(line).toBeVisible();
+  await expect(line).toContainText(`${net >= 0 ? "outscored" : "trailed"} the ones you sold by ${Math.abs(net)} pts over their first 3 weeks (${better} of ${rows} weeks of moves ahead)`);
+});

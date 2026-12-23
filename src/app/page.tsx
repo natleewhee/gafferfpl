@@ -10,6 +10,7 @@ import AppShell from "./AppShell";
 import { loadFieldNext } from "@/lib/fieldNextLoad";
 import { loadModelRecord } from "@/lib/modelRecordLoad";
 import { loadArmbandVsModel } from "@/lib/armbandVsModelLoad";
+import { loadTransferPayback } from "@/lib/transferPaybackLoad";
 import { OWNER_TEAM_ID } from "@/lib/teamId";
 import { Header, Panel, PositionBadge, Shell } from "./PageChrome";
 
@@ -79,6 +80,7 @@ export default function Home() {
         fieldNext={loadFieldNext(forecast)}
         fieldOverall={loadFieldNext(forecast, 3, "overall")}
         modelRecord={loadModelRecord()}
+        transferPayback={loadTransferPayback(OWNER_TEAM_ID)}
         armband={loadArmbandVsModel(OWNER_TEAM_ID, new Map(bootstrap.players.map((p) => [p.id, p.webName])))}
       />
     );
