@@ -1,7 +1,14 @@
 import { Module } from "./PageChrome";
-import { recordVerdict, type ModelRecord } from "@/lib/modelRecord";
+import { BIAS_MIN_MINUTES, recordVerdict, type ModelRecord } from "@/lib/modelRecord";
 
-const signed1 = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(Math.round(n * 10) / 10).toFixed(1)}`;
+const POS_PLURAL: Record<string, string> = { GKP: "Goalkeepers", DEF: "Defenders", MID: "Midfielders", FWD: "Forwards" };
+const POS_ONE: Record<string, string> = { GKP: "goalkeeper", DEF: "defender", MID: "midfielder", FWD: "forward" };
+
+const signed1 = (n: number) => {
+  // round first, so −0.02 reads 0.0, not −0.0
+  const r = Math.round(n * 10) / 10;
+  return `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(1)}`;
+};
 const signedInt = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(Math.round(n))}`;
 
 /** Should you trust the picks above? How the model's projections have done against the baseline's,
@@ -70,6 +77,45 @@ export default function ModelRecordCard({ record }: { record: ModelRecord | null
           {recordVerdict(record)}
           {record.se != null && <> (±{record.se.toFixed(1)} pts/GW)</>}
         </p>
+        {record.bias && record.bias.length > 0 && (
+          <div data-testid="model-record-bias">
+            <p className="text-xs text-ink-soft">
+              Actual minus projected points per gameweek, for players who played {BIAS_MIN_MINUTES}+ minutes the week
+              before:
+            </p>
+            <ul className="mt-1 grid grid-cols-4 gap-1 text-center">
+              {record.bias.map((b) => {
+                // more than two standard errors from zero counts as a real lean, not noise
+                const real = Math.abs(b.bias) > 2 * b.se;
+                return (
+                  <li
+                    key={b.position}
+                    className="rounded-md border border-line py-1"
+                    data-testid={`model-record-bias-${b.position}`}
+                    aria-label={`${POS_PLURAL[b.position]}: ${signed1(b.bias)} points per gameweek against projection, ${b.n} player-gameweeks${real ? "" : ", within noise"}`}
+                  >
+                    <div className="font-mono text-xs text-ink-faint">{b.position}</div>
+                    <div className="font-mono text-sm font-semibold" style={{ color: real ? "var(--warn)" : "var(--ink-soft)" }}>
+                      {signed1(b.bias)}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            {(() => {
+              const worst = [...record.bias].filter((b) => Math.abs(b.bias) > 2 * b.se).sort((a, b) => Math.abs(b.bias) - Math.abs(a.bias))[0];
+              return worst ? (
+                <p className="mt-1 text-xs text-ink-soft" data-testid="model-record-bias-takeaway">
+                  {POS_PLURAL[worst.position]} have scored {Math.abs(worst.bias).toFixed(1)} {worst.bias < 0 ? "less" : "more"} than
+                  projected ({worst.actual.toFixed(1)} vs {worst.projected.toFixed(1)}, {worst.n} player-gameweeks). It cancels
+                  out between two {POS_PLURAL[worst.position].toLowerCase()}; it matters when the model{" "}
+                  {worst.bias < 0 ? "prefers" : "passes over"} a {POS_ONE[worst.position]} for another position by less than half a
+                  point. The ± is rough: the same players repeat week to week.
+                </p>
+              ) : null;
+            })()}
+          </div>
+        )}
         <p className="text-xs leading-snug text-ink-faint">
           Each week the model and a simple baseline (scoring history, form and ICT) each pick a fresh 15
           (position quotas, max 3 per club, no budget, so both lean on premiums); their best XIs are scored

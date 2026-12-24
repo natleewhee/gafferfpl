@@ -17,6 +17,8 @@ export type ModelRecord = {
   ties: number;
   /** standard error of perGw (sample sd / √n); null with fewer than 2 weeks */
   se: number | null;
+  /** where the projections run hot or cold, by position (see positionBias); absent when not computed */
+  bias?: PositionBias[];
 };
 
 export function modelRecord(entries: RecordEntry[]): ModelRecord | null {
@@ -53,4 +55,37 @@ export function recordVerdict(r: ModelRecord): string {
   if (z >= 1) return `Ahead by about ${z.toFixed(1)} standard errors: leaning ahead, could still be noise.`;
   if (z > -1) return "Within noise of the baseline so far.";
   return `About ${Math.abs(z).toFixed(1)} standard errors below zero: the baseline has done better.`;
+}
+
+/* Where the projections run hot or cold: for regular starters, the mean of actual minus projected
+ * points per player-gameweek, by position, from the frozen pre-deadline forecasts (data/predictions) and
+ * the real points (data/event-live). Negative = the model expected more than came. "Regular" means he
+ * played BIAS_MIN_MINUTES+ the gameweek before: chosen without looking at the projection, because picking
+ * players by a high projection makes high projections look over-optimistic by construction. The
+ * standard error treats every player-gameweek as independent; the same players repeat, so it is rough. */
+
+export const BIAS_MIN_MINUTES = 60;
+export const POSITIONS = ["GKP", "DEF", "MID", "FWD"] as const;
+
+export type PositionBias = { position: string; n: number; projected: number; actual: number; bias: number; se: number };
+
+export function positionBias(rows: { position: string; projected: number; actual: number; regular: boolean }[]): PositionBias[] {
+  const out: PositionBias[] = [];
+  for (const pos of POSITIONS) {
+    const r = rows.filter((x) => x.position === pos && x.regular);
+    if (r.length < 30) continue;
+    const n = r.length;
+    const d = r.map((x) => x.actual - x.projected);
+    const bias = d.reduce((s, x) => s + x, 0) / n;
+    const sd = Math.sqrt(d.reduce((s, x) => s + (x - bias) ** 2, 0) / (n - 1));
+    out.push({
+      position: pos,
+      n,
+      projected: r.reduce((s, x) => s + x.projected, 0) / n,
+      actual: r.reduce((s, x) => s + x.actual, 0) / n,
+      bias,
+      se: sd / Math.sqrt(n),
+    });
+  }
+  return out;
 }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { modelRecord, recordVerdict } from "@/lib/modelRecord";
+import { modelRecord, positionBias, recordVerdict } from "@/lib/modelRecord";
 import { loadModelRecord } from "@/lib/modelRecordLoad";
 
 test("skips unscored weeks, totals, mean, wins and ties", () => {
@@ -59,4 +59,25 @@ test("loader: missing or malformed file → null", () => {
   } finally {
     process.chdir(cwd);
   }
+});
+
+test("position bias: players regular the week before only, actual minus projected, with a standard error", () => {
+  const rows = [
+    ...Array.from({ length: 40 }, (_, i) => ({ position: "MID", projected: 4, actual: i % 2 ? 2 : 4, regular: true })), // −1 mean
+    ...Array.from({ length: 40 }, () => ({ position: "MID", projected: 1, actual: 9, regular: false })), // not regular: ignored
+    ...Array.from({ length: 10 }, () => ({ position: "FWD", projected: 5, actual: 5, regular: true })), // too few: left out
+  ];
+  const b = positionBias(rows);
+  assert.deepEqual(b.map((x) => x.position), ["MID"]);
+  assert.equal(b[0].n, 40);
+  assert.ok(Math.abs(b[0].bias - -1) < 1e-9);
+  assert.equal(b[0].projected, 4);
+  assert.equal(b[0].actual, 3);
+  assert.ok(b[0].se > 0.1 && b[0].se < 0.2);
+});
+
+test("the shipped record carries a position bias for all four positions", () => {
+  const r = loadModelRecord()!;
+  assert.deepEqual(r.bias!.map((x) => x.position), ["GKP", "DEF", "MID", "FWD"]);
+  for (const x of r.bias!) assert.ok(x.n >= 30);
 });
