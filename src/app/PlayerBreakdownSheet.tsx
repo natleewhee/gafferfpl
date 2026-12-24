@@ -6,6 +6,9 @@ import { availabilityFlag } from "@/lib/availability";
 import { OppChip } from "./Pitch";
 import BottomSheet from "./BottomSheet";
 import { Market, RecentForm } from "./PlayerStats";
+import { returnChance } from "@/lib/returnChance";
+
+const ELEMENT_TYPE: Record<string, number> = { GKP: 1, DEF: 2, MID: 3, FWD: 4 };
 
 const COMPONENT_LABEL: Record<keyof ProjectionComponents, string> = {
   appearance: "Appearance",
@@ -76,6 +79,8 @@ export default function PlayerBreakdownSheet({
   const multiplier = b.availabilityMultiplier;
   const doubt = availabilityFlag(player.availability);
   const source = sourceLabel(b.rateSource);
+  // the captain shortlist's goal-or-assist chance, for any player (target gameweek only: the components are)
+  const ret = components ? returnChance(ELEMENT_TYPE[player.position], components) : null;
 
   return (
     <BottomSheet label={`${player.webName} xP breakdown`} onClose={onClose}
@@ -107,6 +112,18 @@ export default function PlayerBreakdownSheet({
         <p className="mt-3 text-xs text-ink-soft" data-testid="new-to-fpl">
           New to FPL since last night&apos;s update, so there&apos;s no forecast for him yet. He&apos;s shown at 0 xP
           and won&apos;t be picked as captain until the next nightly rebuild.
+        </p>
+      )}
+
+      {ret && ret.atLeastOne >= 0.01 && (
+        <p className="mt-3 text-xs text-ink-soft" data-testid="sheet-return">
+          <span className="font-mono font-semibold text-ink">{Math.round(ret.atLeastOne * 100)}%</span> chance of a goal or
+          assist this GW · <span className="font-mono font-semibold text-ink">{Math.round(ret.twoPlus * 100)}%</span> two or
+          more (goals + assists)
+          <span className="text-ink-faint">
+            {" "}
+            (expected {ret.xg.toFixed(2)} goals, {ret.xa.toFixed(2)} assists, chance of playing included)
+          </span>
         </p>
       )}
 
