@@ -1,5 +1,6 @@
 "use client";
 
+import { chipPlan, chipPlanText } from "@/lib/chipPlan";
 import { useEffect, useState } from "react";
 import type { Forecast } from "@/lib/snapshots";
 import type { PendingSwap } from "@/lib/squadView";
@@ -138,6 +139,7 @@ export default function NextDigest({
   const buyFirst = move.kind === "move" ? pricey(move.inIds, move.in, "rise") : [];
   // chips: only when one runs out within three deadlines (the decisions card's amber), else it's noise here
   const chips = chipChecklist(forecast.chips, forecast.targetGameweek);
+  const chipWeeks = chipPlan({ ...forecast, squadPlayers: forecast.squad.players });
 
   // against the Top 1k (the card below the pitch has the detail)
   const vs = fieldNext && fieldNext.gw === forecast.targetGameweek ? modelEdge(forecast, fieldNext).base : null;
@@ -226,7 +228,7 @@ export default function NextDigest({
             </>
           )}
         </Row>
-        {chips.soonest && (
+        {(chips.soonest || chipWeeks.length > 0) && (
           <Row
             label="Chips"
             tone="warn"
@@ -234,7 +236,7 @@ export default function NextDigest({
             testId="digest-chips"
             goesTo="this week's decisions"
           >
-            {chips.soonest}
+            {chipWeeks.length > 0 ? chipPlanText(chipWeeks) : chips.soonest}
           </Row>
         )}
         {vs && (

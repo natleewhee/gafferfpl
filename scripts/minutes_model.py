@@ -126,6 +126,29 @@ def personal_prior(
     return prior_minutes, prior_per90
 
 
+def shrunk_appearance_rate(appearances: int, games: int, position_rate: float) -> float:
+    """The player's share of games with minutes, pulled towards his position's share with
+    MINUTES_SHRINKAGE_GAMES pseudo-games, so five blanks (an injury, a new signing yet to
+    debut) don't read as "will never play"."""
+    return (appearances + MINUTES_SHRINKAGE_GAMES * position_rate) / (games + MINUTES_SHRINKAGE_GAMES)
+
+
+def position_prior_minutes(appearance_minutes: list[int], appearance_rate: float) -> float:
+    """The position prior for a player with no prior-season row: the position's
+    minutes per APPEARANCE (games with minutes > 0), times this player's own
+    appearance rate in the window.
+
+    Averaging over every row instead (the old prior) counts the squad fillers who
+    never play: 54% of DEF rows are 0 minutes, so the DEF prior was 33.8 and every
+    nailed newcomer was pulled down by ~20 minutes (Jacquet and Muharemović, five
+    straight 90s, showed 68.9). Averaging over appearances alone would push the
+    other way and lift fillers who never play; scaling by the player's own
+    (shrunk) appearance rate keeps them low."""
+    if not appearance_minutes:
+        return 0.0
+    return sum(appearance_minutes) / len(appearance_minutes) * max(0.0, min(1.0, appearance_rate))
+
+
 def bucket(minutes: int) -> str:
     if minutes >= 60:
         return "start"
@@ -174,9 +197,6 @@ def main() -> int:
             position_minutes.setdefault(etype, []).append(minutes)
             position_points_per_min.setdefault(etype, []).append((minutes, points))
 
-    def position_prior_minutes(etype: int) -> float:
-        vals = position_minutes.get(etype, [0])
-        return sum(vals) / len(vals)
 
     def position_prior_per90(etype: int) -> float:
         pairs = position_points_per_min.get(etype, [])
@@ -206,7 +226,11 @@ def main() -> int:
             prior_source = f"{PRIOR_SEASON}-personal"
             personal_prior_hits += 1
         else:
-            prior_minutes = position_prior_minutes(etype)
+            rows = position_minutes.get(etype, [])
+            apps = [m for m in rows if m > 0]
+            position_rate = len(apps) / len(rows) if rows else 0.0
+            rate = shrunk_appearance_rate(sum(1 for m in minutes_list if m > 0), n, position_rate)
+            prior_minutes = position_prior_minutes(apps, rate)
             prior_per90 = position_prior_per90(etype)
 
         shrunk_minutes = (

@@ -25,14 +25,28 @@ from scripts import compute_forecast as cf
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
-def upcoming_event(bootstrap: dict) -> dict | None:
-    """The first gameweek that is not finished."""
-    return next((e for e in bootstrap.get("events", []) if not e.get("finished")), None)
-
-
 def hours_until(deadline_iso: str, now: datetime) -> float:
     deadline = datetime.fromisoformat(deadline_iso.replace("Z", "+00:00"))
     return (deadline - now).total_seconds() / 3600.0
+
+
+def upcoming_event(bootstrap: dict, now: datetime) -> dict | None:
+    """The first unfinished gameweek whose deadline is still ahead.
+
+    Not simply "the first unfinished gameweek": FPL marks a gameweek finished
+    only once its points are confirmed, which can be after the NEXT deadline
+    opens its window. On 4 Dec GW13 was still unfinished while GW14's deadline
+    was a day away, so the logger looked at GW13's passed deadline, did nothing,
+    and GW14 was never frozen. Festive weeks (deadlines two days apart) make the
+    same overlap likely again."""
+    return next(
+        (
+            e
+            for e in bootstrap.get("events", [])
+            if not e.get("finished") and e.get("deadline_time") and hours_until(e["deadline_time"], now) >= 0
+        ),
+        None,
+    )
 
 
 def main(now: datetime | None = None) -> int:
@@ -43,9 +57,9 @@ def main(now: datetime | None = None) -> int:
         print("No bootstrap-static snapshot yet — run scripts/snapshot.py first", file=sys.stderr)
         return 1
 
-    event = upcoming_event(bootstrap)
+    event = upcoming_event(bootstrap, now)
     if event is None:
-        print("No unfinished gameweek — season over, nothing to log")
+        print("No unfinished gameweek with a deadline ahead — nothing to log")
         return 0
 
     gw = event["id"]

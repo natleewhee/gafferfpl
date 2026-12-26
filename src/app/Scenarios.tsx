@@ -1,5 +1,6 @@
 "use client";
 
+import { chipPlan, chipPlanText, freeHitGains, type ChipAssignment, type ChipGain } from "@/lib/chipPlan";
 import { createContext, useContext, useMemo, useState } from "react";
 import { priceSignal, type PriceSignal } from "@/lib/priceWatch";
 import { recordError } from "@/lib/errorLog";
@@ -867,10 +868,23 @@ function median(values: number[]): number {
 }
 
 /** Free Hit timing: the gain over your own XI for each projected week, best week marked. */
-function FreeHitTiming({ weeks, pick, expiresGw }: { weeks: FreeHitWeek[]; pick: FreeHitWeek; expiresGw: number }) {
+function FreeHitTiming({
+  weeks,
+  pick,
+  expiresGw,
+  seesAllOfWindow,
+}: {
+  /** gain per week, already measured over your best free-transfer plan where the plan reaches */
+  weeks: ChipGain[];
+  pick: ChipGain;
+  expiresGw: number;
+  /** the forecast reaches the chip's last week: "save it for a blank or double" no longer applies */
+  seesAllOfWindow: boolean;
+}) {
   const typical = median(weeks.map((w) => w.gain));
   const standout = weeks.length > 1 && pick.gain - typical >= FREE_HIT_STANDOUT_MARGIN;
   const top = Math.max(...weeks.map((w) => w.gain), 1);
+  const over = pick.note ?? "over your XI";
   return (
     <div className="border-t border-line pt-2" data-testid="free-hit-timing">
       <div className="flex items-baseline justify-between gap-2">
@@ -878,14 +892,15 @@ function FreeHitTiming({ weeks, pick, expiresGw }: { weeks: FreeHitWeek[]; pick:
         <p className="text-xs text-ink-faint">use by GW{expiresGw}</p>
       </div>
       <p className="text-xs text-ink-soft">
-        {standout ? (
+        {standout || seesAllOfWindow ? (
           <>
-            Best in <span className="stat text-ink">GW{pick.gameweek}</span>: +{pick.gain.toFixed(1)} pts over your XI
+            {seesAllOfWindow && !standout ? "Use it before it expires: best " : "Best in "}
+            <span className="stat text-ink">GW{pick.gameweek}</span>: +{pick.gain.toFixed(1)} pts {over}
           </>
         ) : (
           <>
-            No standout week yet: best is GW{pick.gameweek} (+{pick.gain.toFixed(1)}), close to a typical week
-            (+{typical.toFixed(1)}). Usually worth saving for a blank or double gameweek.
+            No standout week yet: best is GW{pick.gameweek} (+{pick.gain.toFixed(1)} {over}), close to a typical
+            week (+{typical.toFixed(1)}). Usually worth saving for a blank or double gameweek.
           </>
         )}
       </p>
@@ -914,12 +929,17 @@ function ChipTimingCard({
   chips,
   forecastGw,
   freeHitWeeks,
+  plan,
+  freeHitGainsVsPlan,
 }: {
   upcoming: UpcomingGameweek[];
   squad: ForecastPlayer[];
   chips: ChipWindow[] | null;
   forecastGw: number;
   freeHitWeeks?: FreeHitWeek[] | null;
+  /** one week per expiring chip, no two sharing a week (lib/chipPlan) */
+  plan: ChipAssignment[];
+  freeHitGainsVsPlan: ChipGain[];
 }) {
   if (upcoming.length === 0) return null;
   const squadById = new Map(squad.map((p) => [p.id, p]));
@@ -931,7 +951,7 @@ function ChipTimingCard({
   const tc = chipState(chips, "3xc", forecastGw);
   const fh = chipState(chips, "freehit", forecastGw);
   const gone = (s: ChipState) => s.kind === "closed" && s.nextFromGw == null;
-  const fhWeeks = fh.kind === "open" ? (freeHitWeeks ?? []) : [];
+  const fhWeeks = fh.kind === "open" && freeHitWeeks?.length ? freeHitGainsVsPlan : [];
   if (gone(bboost) && gone(tc) && fhWeeks.length === 0) return null; // nothing left to time
 
   const bboostPick =
@@ -991,6 +1011,12 @@ function ChipTimingCard({
   return (
     <div className="panel space-y-3 p-3">
       <p className="eyebrow">Chip timing</p>
+      {plan.length > 1 && (
+        <p className="text-xs text-ink-soft" data-testid="chip-plan">
+          <span className="font-semibold text-ink">Plan, one chip a week:</span> {chipPlanText(plan)}. They expire by GW
+          {Math.max(...plan.map((a) => a.expiresGw))} and can&rsquo;t share a gameweek.
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <div>
           <p className="text-xs text-ink-faint">Bench Boost</p>
@@ -1021,7 +1047,12 @@ function ChipTimingCard({
         </div>
       </div>
       {fhPick && fh.kind === "open" && (
-        <FreeHitTiming weeks={fhWeeks.filter((w) => w.gameweek <= fh.expiresGw)} pick={fhPick.pick} expiresGw={fh.expiresGw} />
+        <FreeHitTiming
+          weeks={fhWeeks.filter((w) => w.gameweek <= fh.expiresGw)}
+          pick={fhPick.pick}
+          expiresGw={fh.expiresGw}
+          seesAllOfWindow={fhPick.seesAllOfWindow}
+        />
       )}
       <p className="text-xs text-ink-faint">
         Best gameweek in the {upcoming.length}-GW window (up to each chip&rsquo;s last gameweek) to
@@ -1163,7 +1194,15 @@ export default function Scenarios({
         />
       )}
 
-      <ChipTimingCard upcoming={upcoming} squad={squad} chips={chips} forecastGw={forecastGw} freeHitWeeks={scenarios.freeHitWeeks} />
+      <ChipTimingCard
+        upcoming={upcoming}
+        squad={squad}
+        chips={chips}
+        forecastGw={forecastGw}
+        freeHitWeeks={scenarios.freeHitWeeks}
+        plan={chipPlan({ chips, targetGameweek: forecastGw, upcoming, scenarios, squadPlayers: squad })}
+        freeHitGainsVsPlan={freeHitGains(scenarios.freeHitWeeks ?? [], scenarios.plan)}
+      />
     </section>
     </PriceSignals.Provider>
   );

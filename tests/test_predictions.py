@@ -95,6 +95,18 @@ def test_second_run_in_the_window_is_a_no_op(wired, monkeypatch):
     assert path.read_bytes() == tampered  # untouched
 
 
+def test_logs_the_next_gameweek_while_the_last_one_is_not_yet_finished(wired, monkeypatch):
+    # GW14 was lost this way: GW13 still "unfinished" (points not confirmed) with its deadline
+    # gone, and GW14's deadline inside the window. The logger must freeze GW14, not stop at GW13.
+    boot = _bootstrap(NOW - timedelta(days=3), finished_upto=6)
+    boot["events"].append({"id": 8, "finished": False, "deadline_time": (NOW + timedelta(hours=20)).isoformat().replace("+00:00", "Z")})
+    monkeypatch.setattr(lp.cf, "load_bootstrap", lambda: boot)
+
+    assert lp.main(now=NOW) == 0
+    assert (wired / "predictions" / "gw8.json").exists()
+    assert not (wired / "predictions" / "gw7.json").exists()
+
+
 def test_season_over_is_a_clean_exit(wired, monkeypatch):
     boot = _bootstrap(NOW + timedelta(hours=10))
     for e in boot["events"]:

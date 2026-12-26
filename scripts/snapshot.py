@@ -66,6 +66,24 @@ def snapshot_entry() -> None:
     print(f"entry {TEAM_ID}: -> {path}")
 
 
+def snapshot_transfers() -> None:
+    """The team's public transfer history, for FPL selling prices (purchase price + half of any
+    rise). Non-fatal: without it the forecast falls back to today's prices and says so."""
+    if not TEAM_ID:
+        print("transfers: no FPL_TEAM_ID set, skipping")
+        return
+    try:
+        payload = fetch(f"{FPL_BASE}/entry/{TEAM_ID}/transfers/")
+    except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+        print(f"transfers: fetch failed ({exc}) — non-fatal, continuing")
+        return
+    if not isinstance(payload, list):
+        print(f"transfers: unexpected payload ({type(payload).__name__}) — non-fatal, skipping")
+        return
+    path = save(f"transfers-{TEAM_ID}", {"transfers": payload})
+    print(f"transfers {TEAM_ID}: {len(payload)} -> {path}")
+
+
 def snapshot_history() -> None:
     """My chip usage and season-by-season history. Mutates as chips get played,
     so dated like bootstrap-static rather than keyed by gameweek."""
@@ -211,6 +229,7 @@ def main() -> int:
         steps += [
             ("entry", snapshot_entry),
             ("history", snapshot_history),
+            ("transfers", snapshot_transfers),
             ("event-live", lambda: snapshot_event_live_history(bootstrap)),
             ("picks", lambda: snapshot_picks(bootstrap)),
             ("live picks", lambda: snapshot_live_picks(bootstrap)),

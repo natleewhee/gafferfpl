@@ -33,6 +33,7 @@ from engine.config import (
 from engine.features import GONE_STATUSES, POSITIONS, build_feature_frame, team_fixtures
 from engine.history import ColdStart, archive_rates_for, classify, load_history, season_rates
 from engine.model import ModelContext
+from engine.sell_price import selling_prices, with_card_sell_prices
 from engine.optimise import (
     PlanWeek,
     derive_free_transfers,
@@ -312,6 +313,18 @@ def squad_after_free_hit(
     if squad_picks is picks:
         return picks, entry_history, None
     return squad_picks, squad_entry, gw
+
+
+def load_transfers() -> list[dict] | None:
+    """The team's public transfer history (newest snapshot of ``/entry/{id}/transfers/``), for FPL
+    selling prices; None when it hasn't been snapshotted yet."""
+    d = DATA_DIR / f"transfers-{TEAM_ID}"
+    files = sorted(d.glob("*.json")) if d.exists() else []
+    if not files:
+        return None
+    payload = load_json(files[-1])
+    rows = payload.get("transfers") if isinstance(payload, dict) else payload
+    return rows if isinstance(rows, list) else None
 
 
 def load_entry_history() -> dict:
@@ -990,6 +1003,9 @@ def build_scenarios(
     # lets the solver keep him as a dead slot or sell him as a real
     # transfer that credits his sell price.
     pool = with_held_rows(pool, squad_ids, {c["id"]: c for c in squad_cards or []})
+    # The solver budgets with a held row's sellPrice: take it from the squad card (FPL's selling
+    # price when the transfer history is known), on copies, so the shared pool stays at today's price.
+    pool = with_card_sell_prices(pool, squad_ids, squad_cards)
     pool_by_id = {p["id"]: p for p in pool}
     for card in squad_cards or []:
         pool_by_id.setdefault(card["id"], card)
@@ -1337,6 +1353,7 @@ def build_personal_forecast(
     squad_entry_history: dict | None = None,
     free_hit_reverted_from: int | None = None,
     extra_elements: dict | None = None,
+    transfers: list[dict] | None = None,
 ) -> dict:
     """The team-specific half: given one manager's held squad (and their own
     season history, for the par-score/rank calibration), build the full
@@ -1366,6 +1383,16 @@ def build_personal_forecast(
     squad_picks = picks if squad_picks is None else squad_picks
     squad_entry_history = entry_history if squad_entry_history is None else squad_entry_history
     bank = round((squad_entry_history.get("bank") or 0) / 10, 1)
+    # FPL selling prices from the manager's transfer history (purchase price + half of any rise);
+    # empty without a history, when each card falls back to today's price and the bank note says so.
+    # Only players FPL actually holds: a player added by a saved (not yet made) transfer has no buy
+    # on record and would otherwise be read as held since GW1; he sells at today's price.
+    fpl_held = [p["element"] for p in squad_picks if p.get("element") in set(squad_ids)]
+    # A team that joined after GW1 bought its first squad at that week's prices, which no endpoint
+    # keeps: its first gameweek is the earliest row of its season history.
+    played = [r.get("event") for r in (season_history or {}).get("current") or [] if r.get("event")]
+    started_event = min(played) if played else 1
+    sell_by_id = selling_prices(fpl_held, transfers, elements_by_id, started_event)
 
     # Your squad is the anchor: the fifteen held players, each with the model's
     # projection; the planning table (poolUpgrades below) is the sole upgrade
@@ -1380,11 +1407,13 @@ def build_personal_forecast(
             # the caller has it. Without any listing at all there is nothing to show him with.
             held = held_player_card(pid, elements_by_id, extra_elements or {}, teams_by_id)
             if held is not None:
+                if pid in sell_by_id:
+                    held["sellPrice"] = sell_by_id[pid]
                 players.append(held)
             continue
         detail = model.project_detail(feature_frame.loc[pid], target_gw, ctx)
         card = _player_card(pid, elements_by_id, teams_by_id, form_by_id, detail_by_id)
-        sell_price = card["price"]  # public data has no purchase price; assume bought at today's
+        sell_price = sell_by_id.get(pid, card["price"])  # without a transfer history: today's price
         card["sellPrice"] = sell_price
         card["projectedPoints"] = detail.get("points")
         card["windowPoints"] = round(model_window[pid], 2) if model_window.get(pid) is not None else None
@@ -1676,7 +1705,11 @@ def build_personal_forecast(
             "yourBench": your_bench_ids,
             "yourCaptainId": your_captain_id,
             "bank": bank,
-            "bankNote": "sell prices assume each player was bought at today's price",
+            "bankNote": (
+                "sell prices from your transfer history: FPL keeps half of any rise"
+                if sell_by_id and all(pid in sell_by_id for pid in fpl_held)
+                else "sell prices assume each player was bought at today's price"
+            ),
         },
         "lineupAgreement": lineup_agreement,
         "effectiveGap": round(gap_bar, 1),
@@ -1808,6 +1841,7 @@ def main(now: datetime | None = None) -> int:
         squad_picks=squad_picks,
         squad_entry_history=squad_entry_history,
         free_hit_reverted_from=squad_from_gw,
+        transfers=load_transfers(),
     )
     # the owner's armband record; a guest lookup only has one week's picks
     forecast["captainHistory"] = captain_history(pool_ctx["elementsById"])
