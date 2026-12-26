@@ -1,6 +1,6 @@
 {
-  "bootstrapDate": "2026-12-12",
-  "generatedAt": "2026-12-12T17:53:48.803701+00:00",
+  "bootstrapDate": "2026-12-26",
+  "generatedAt": "2026-12-26T09:35:23.026881+00:00",
   "resolved": {
     "1": {
       "bySeason": {
@@ -3442,6 +3442,18 @@
       },
       "webName": "Tavernier"
     },
+    "682": {
+      "bySeason": {
+        "2025-26": 832
+      },
+      "webName": "Ndiaye"
+    },
+    "685": {
+      "bySeason": {
+        "2025-26": 821
+      },
+      "webName": "Whittaker"
+    },
     "69": {
       "bySeason": {
         "2023-24": 644,
@@ -3681,13 +3693,13 @@
       "webName": "Milambo"
     }
   },
-  "resolvedCount": 520,
+  "resolvedCount": 522,
   "seasonsAttempted": [
     "2025-26",
     "2024-25",
     "2023-24"
   ],
-  "totalPlayers": 679,
+  "totalPlayers": 686,
   "unresolved": [
     {
       "ambiguousIn": [],
@@ -4125,6 +4137,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 686,
+      "matchedSeasons": [],
+      "normalizedName": "lucca benetton",
+      "webName": "Benetton"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 247,
       "matchedSeasons": [],
       "normalizedName": "hayden hackney",
@@ -4192,6 +4211,13 @@
       "matchedSeasons": [],
       "normalizedName": "dino kaiser",
       "webName": "Kaiser"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 680,
+      "matchedSeasons": [],
+      "normalizedName": "dan casey",
+      "webName": "Casey"
     },
     {
       "ambiguousIn": [],
@@ -4643,6 +4669,20 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 683,
+      "matchedSeasons": [],
+      "normalizedName": "daniel armer",
+      "webName": "Armer"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 684,
+      "matchedSeasons": [],
+      "normalizedName": "reece munro",
+      "webName": "Munro"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 444,
       "matchedSeasons": [],
       "normalizedName": "ewen jaouen",
@@ -4717,6 +4757,13 @@
       "matchedSeasons": [],
       "normalizedName": "kyran thompson",
       "webName": "Thompson"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 681,
+      "matchedSeasons": [],
+      "normalizedName": "afner bernardinho ca",
+      "webName": "Bernardinho C\u00e1"
     },
     {
       "ambiguousIn": [],
@@ -4803,5 +4850,5 @@
       "webName": "Proctor"
     }
   ],
-  "unresolvedCount": 159
+  "unresolvedCount": 164
 }
