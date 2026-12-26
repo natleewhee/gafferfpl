@@ -386,6 +386,7 @@ test("Scenarios: chip timing prices a Free Hit in each week and only calls out a
   fc.chips = [{ name: "freehit", used: false, availableNow: true, expiresGw: gw + 8, window: { start: 2, stop: gw + 8 } }];
   const week = (i: number, gain: number) => ({ gameweek: gw + i, freeHitPoints: 60 + gain, keepPoints: 60, gain });
   fc.scenarios.freeHitWeeks = [week(0, 4.2), week(1, 3.1), week(2, 5.0)];
+  fc.scenarios.plan = null; // gains over the current XI here; the plan-based gain has its own test
   await context.clearCookies();
   const serve = () =>
     page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...fc, teamName: "Guest FC" }) }));
@@ -401,6 +402,31 @@ test("Scenarios: chip timing prices a Free Hit in each week and only calls out a
   await serve();
   await page.reload();
   await expect(page.getByTestId("free-hit-timing").first()).toContainText(`Best in GW${gw + 1}`);
+});
+
+test("Scenarios: a Free Hit that expires inside the forecast says use it, priced over the free-transfer plan", async ({ page, context }) => {
+  const fc = latestForecast();
+  const gw = fc.targetGameweek;
+  const last = fc.upcoming[fc.upcoming.length - 1].gameweek;
+  fc.chips = [{ name: "freehit", used: false, availableNow: true, expiresGw: last, window: { start: 2, stop: last } }];
+  const plan = (fc.scenarios.plan ?? []).filter((p: { feasible: boolean }) => p.feasible);
+  test.skip(plan.length < 2, "no multi-week plan in this forecast");
+  // the same flat Free Hit everywhere: only the plan's points decide the best week
+  fc.scenarios.freeHitWeeks = plan.map((p: { targetGw: number; weekXp: number; hitCost: number }) => ({
+    gameweek: p.targetGw,
+    freeHitPoints: 70,
+    keepPoints: 60,
+    gain: 10,
+  }));
+  const gains = plan.map((p: { targetGw: number; weekXp: number; hitCost: number }) => ({ gw: p.targetGw, g: 70 - (p.weekXp - p.hitCost) }));
+  const best = gains.reduce((a: { gw: number; g: number }, b: { gw: number; g: number }) => (b.g > a.g ? b : a));
+  await context.clearCookies();
+  await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...fc, teamName: "Guest FC" }) }));
+  await page.goto("/?team=999222&tab=scenarios");
+  const card = page.getByTestId("free-hit-timing").first();
+  await expect(card).not.toContainText("Usually worth saving");
+  await expect(card).toContainText(`GW${best.gw}: +${best.g.toFixed(1)} pts over your best free-transfer plan`);
+  expect(gw).toBeLessThanOrEqual(best.gw);
 });
 
 test("Scenarios: the free-transfer count opens a week-by-week replay", async ({ page, context }) => {

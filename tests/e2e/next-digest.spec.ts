@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { chipPlan, chipPlanText } from "../../src/lib/chipPlan";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeDeadline } from "./beforeDeadline";
@@ -114,7 +115,9 @@ test("chips about to run out, and a price move on the best transfer, show in the
   // chips: shown only when a group runs out within three deadlines, as the decisions card's amber
   const open = (fc.chips ?? []).filter((c: { availableNow: boolean }) => c.availableNow);
   const soon = open.some((c: { expiresGw: number }) => c.expiresGw - fc.targetGameweek + 1 <= 3);
-  if (soon) await expect(digest.getByTestId("digest-chips")).toContainText(/use (by GW\d+|this week)/);
+  const planned = chipPlan({ ...fc, squadPlayers: fc.squad.players });
+  if (planned.length) await expect(digest.getByTestId("digest-chips")).toContainText(chipPlanText(planned));
+  else if (soon) await expect(digest.getByTestId("digest-chips")).toContainText(/use (by GW\d+|this week)/);
   else await expect(digest.getByTestId("digest-chips")).toHaveCount(0);
   // price: the same FPL signal as Scenarios' "sell first" / "buy first"
   type W = { percent?: number; likelihood?: number } | null | undefined;

@@ -1155,6 +1155,8 @@ export default function AppShell({
                     team: p.team,
                     webName: p.webName,
                     price: p.price,
+                    // FPL's selling price from the guest's transfer history (today's price without it)
+                    sellPrice: p.sellPrice,
                   })),
                   bank: forecast.squad.bank,
                   freeTransfers: forecast.scenarios.freeTransfers.value,
@@ -1175,6 +1177,7 @@ export default function AppShell({
             squad={forecast.squad.players}
             allPlayers={bootstrap.players}
             bank={forecast.squad.bank}
+            bankNote={forecast.squad.bankNote}
             pending={pendingTransfers}
             onPendingChange={transferTools.onPendingChange}
             store={transferTools.store}

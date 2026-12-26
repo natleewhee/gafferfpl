@@ -240,6 +240,13 @@ def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
 
     pool_ctx = _get_pool_context(bootstrap, target_gw)
     extra_elements = _listings_for_unknown(squad_ids, pool_ctx["elementsById"])
+    # FPL selling prices need the team's transfer history; without it, today's prices (and the
+    # bank note says so). Never let it fail the forecast.
+    try:
+        transfers = _fpl_get(f"/entry/{team_id}/transfers/", timeout=4)
+        transfers = transfers if isinstance(transfers, list) else None
+    except Exception:  # noqa: BLE001
+        transfers = None
     forecast = compute_forecast.build_personal_forecast(
         bootstrap,
         pool_ctx,
@@ -257,6 +264,7 @@ def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
             reverted_from if reverted_from is not None else (squad_gw if squad_gw != based_on_gw else None)
         ),
         extra_elements=extra_elements,
+        transfers=transfers,
     )
     forecast["teamName"] = entry.get("name")
     forecast["managerName"] = f"{entry.get('player_first_name', '')} {entry.get('player_last_name', '')}".strip()

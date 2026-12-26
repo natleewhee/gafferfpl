@@ -34,6 +34,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
+from engine.sell_price import with_card_sell_prices  # noqa: E402 -- no deps beyond the stdlib
 from engine.optimise import solve_squad, with_held_rows  # noqa: E402
 from engine.scenario_shape import scenario_to_dict as _scenario_to_dict  # noqa: E402
 from engine.ratelimit import RateLimiter, client_ip, too_many_body  # noqa: E402
@@ -94,6 +95,14 @@ def _parse_team(team: dict) -> dict:
             if not 3.5 <= price <= 15.5:
                 raise ValueError(f"player {pid} has an impossible price")
             card.update(price=price, sellPrice=price)
+        # FPL's selling price, as the guest's own forecast worked it out from the transfer history:
+        # only ever at or below a real price, so a request can't buy itself extra budget past FPL's range.
+        sell = row.get("sellPrice")
+        if sell is not None:
+            sell = float(sell)
+            if not 3.5 <= sell <= 15.5 or (price is not None and sell > price):
+                raise ValueError(f"player {pid} has an impossible sell price")
+            card["sellPrice"] = sell
         cards[pid] = card
     if len(cards) != 15:
         raise ValueError("squad has a duplicate player")
@@ -157,6 +166,8 @@ def solve(body: dict) -> tuple[int, dict]:
     # A held player who has left the league has no pool row; give him a 0-xP
     # one so a sale counts as a transfer and credits his sell price.
     pool = with_held_rows(pool, squad_ids, cards)
+    # Held players are budgeted at their selling price (the squad card's), like the forecast's own scenarios.
+    pool = with_card_sell_prices(pool, squad_ids, list(cards.values()))
     pool_by_id = {**pool_by_id, **{p["id"]: p for p in pool}}
 
     if scenario_type == "transfer":

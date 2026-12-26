@@ -1,5 +1,7 @@
 "use client";
 
+import { chipPlan, chipPlanText } from "@/lib/chipPlan";
+import { benchOrderFix, type BenchPlayer } from "@/lib/benchOrder";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Forecast } from "@/lib/snapshots";
 import { chipChecklist } from "@/lib/chips";
@@ -174,11 +176,23 @@ export default function DeadlineChecklist({
   const firstOutfieldSub = firstOutfieldSubId != null ? byId.get(firstOutfieldSubId) : null;
   const subDoubt = firstOutfieldSub ? availabilityFlag(firstOutfieldSub.availability) : null;
   const outfieldStarterDoubts = doubts.filter((d) => d.player.position !== "GKP");
-  const benchStatus: RowStatus = outfieldStarterDoubts.length > 0 && subDoubt != null ? "amber" : "ok";
-  const benchDetail =
-    benchStatus === "amber"
+  // Your own bench order (last week's, which FPL carries over) against the model's xP and minutes risk.
+  const targetUp = forecast.upcoming.find((u) => u.gameweek === forecast.targetGameweek);
+  const yourOutfieldBench: BenchPlayer[] = (forecast.squad.yourBench ?? [])
+    .map((id) => byId.get(id))
+    .filter((p): p is NonNullable<typeof p> => !!p && p.position !== "GKP")
+    .map((p) => {
+      const u = targetUp?.players.find((x) => x.id === p.id);
+      return { id: p.id, webName: p.webName, xp: u?.projectedPoints ?? null, minutesRisk: !!u?.minutesRisk, chance: p.availability?.chance ?? null };
+    });
+  const orderFix = benchOrderFix(yourOutfieldBench);
+  const doubtClash = outfieldStarterDoubts.length > 0 && subDoubt != null;
+  const benchStatus: RowStatus = doubtClash || orderFix ? "amber" : "ok";
+  const benchDetail = orderFix
+    ? `Put ${orderFix.behind.webName} ahead of ${orderFix.ahead.webName} on your bench (${orderFix.reason}): subs come on in bench order.`
+    : doubtClash
       ? `Your bench's likely first sub in, ${firstOutfieldSub?.webName}, is also a doubt (${subDoubt?.label}).`
-      : "Your bench order looks fine against today's doubts.";
+      : "Your bench order looks fine: strongest subs first, and none of them doubts.";
 
   // FPL's own suspension / loan-ban warnings for the whole squad (a benched
   // player still matters if he is the auto-sub). Quoted, never inferred.
@@ -214,7 +228,14 @@ export default function DeadlineChecklist({
               : ""
       }`;
 
-  const chipRow = chipChecklist(forecast.chips, forecast.targetGameweek);
+  const chipBase = chipChecklist(forecast.chips, forecast.targetGameweek);
+  // chips that expire inside the forecast get one week each, so two can't land on the same deadline
+  const chips2 = chipPlan({ ...forecast, squadPlayers: forecast.squad.players });
+  // amber only when a planned week is close (this deadline or the next two), like the expiry rule
+  const chipSoon = chips2.some((a) => a.gameweek - forecast.targetGameweek < 3);
+  const chipRow = chips2.length
+    ? { ...chipBase, status: chipSoon ? ("amber" as const) : chipBase.status, detail: `${chipBase.detail} Plan: ${chipPlanText(chips2)}.` }
+    : chipBase;
 
   // The checks with nothing to act on fold into one "all clear" line; the full sentences stay a tap away.
   const clear: { label: string; short: string; detail: string }[] = [];
