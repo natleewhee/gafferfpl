@@ -2260,8 +2260,9 @@ test.describe("Squad correction from your live squad", () => {
     );
     await page.goto("/?tab=squad");
     await page.getByTestId("squad-sync-banner").waitFor();
-    const scene = page.locator(".floodlit-pitch").filter({ has: page.locator("button[data-flip]") }).first();
-    await scene.locator("button[data-flip]", { hasText: joiner.webName }).first().click();
+    // his card on the open half: the app re-picks the lineup for the live squad, so a low-xP
+    // joiner can land on the bench, outside the pitch (it did with the 28 Dec data: J.Timber, 2.0 xP)
+    await page.locator("button[data-flip]:visible", { hasText: joiner.webName }).first().click();
     const sheet = page.getByRole("dialog");
     await expect(sheet).toContainText("In your FPL squad now");
     await expect(sheet).toContainText(leaver.webName);
