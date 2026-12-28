@@ -1,5 +1,6 @@
 "use client";
 
+import { goToSection, scrollToSection } from "@/lib/sectionNav";
 import { chipPlan, chipPlanText } from "@/lib/chipPlan";
 import { useEffect, useState } from "react";
 import type { Forecast } from "@/lib/snapshots";
@@ -19,20 +20,8 @@ import { BENCH_TOP, sellFirst as sellFirstRuns } from "@/lib/sellFirst";
  * Nat (11 Dec) skipped the pitch and decisions as "too long to scroll to"; at 360px the decisions
  * started ~1,100px down. The pitch stays first below this card, as he chose. */
 
-function jumpTo(...selectors: string[]) {
-  // the first section that is on the page (the captain shortlist can be absent)
-  const el = selectors.map((s) => document.querySelector<HTMLElement>(s)).find((x) => x != null) ?? null;
-  const target = el?.closest<HTMLElement>(".panel") ?? el;
-  if (!target) return;
-  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  // clear of the sticky header, whatever its height
-  const header = document.querySelector("header");
-  const top = target.getBoundingClientRect().top + window.scrollY - (header?.getBoundingClientRect().bottom ?? 0) - 8;
-  window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
-  // keyboard and screen-reader users land there too
-  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-  target.focus({ preventScroll: true });
-}
+// the sections below (and, for the transfer and chips, on the Scenarios tab), clear of the sticky bars
+const jumpTo = scrollToSection;
 
 function Row({
   label,
@@ -40,6 +29,7 @@ function Row({
   onClick,
   testId,
   goesTo,
+  otherTab,
   children,
 }: {
   label: string;
@@ -48,6 +38,8 @@ function Row({
   testId: string;
   /** said to screen readers after the row: where the tap goes */
   goesTo: string;
+  /** the tap opens another tab: an arrow across, not down */
+  otherTab?: boolean;
   children: React.ReactNode;
 }) {
   const dot = tone === "ok" ? "var(--accent)" : tone === "warn" ? "var(--warn)" : "var(--ink-soft)";
@@ -64,7 +56,7 @@ function Row({
         <span className="min-w-0 flex-1 text-xs text-ink">{children}</span>
         <span className="sr-only">, go to {goesTo}</span>
         <span className="shrink-0 text-xs text-ink-faint" aria-hidden>
-          ↓
+          {otherTab ? "→" : "↓"}
         </span>
       </button>
     </li>
@@ -140,6 +132,10 @@ export default function NextDigest({
   // chips: only when one runs out within three deadlines (the decisions card's amber), else it's noise here
   const chips = chipChecklist(forecast.chips, forecast.targetGameweek);
   const chipWeeks = chipPlan({ ...forecast, squadPlayers: forecast.squad.players });
+  // a chip the plan puts on THIS deadline leads its row, so the card never says "make this transfer"
+  // and "Free Hit this week" in two places without tying them together
+  const fhNow = chipWeeks.find((a) => a.chip === "freehit" && a.gameweek === forecast.targetGameweek);
+  const tcNow = chipWeeks.find((a) => a.chip === "3xc" && a.gameweek === forecast.targetGameweek);
 
   // against the Top 1k (the card below the pitch has the detail)
   const vs = fieldNext && fieldNext.gw === forecast.targetGameweek ? modelEdge(forecast, fieldNext).base : null;
@@ -182,6 +178,18 @@ export default function NextDigest({
                 </span>
               )}
               {cap.capMoved && <span className="text-[var(--warn)]"> · moved for your transfers</span>}
+              {tcNow && (
+                <span className="block" data-testid="digest-tc-now">
+                  <span className="font-semibold text-[var(--up)]">Triple Captain this week</span>
+                  {/* the plan's gain is for the forecast's own captain, named so a captain moved
+                      by your saved transfers isn't credited with it */}
+                  <span className="text-ink-soft">
+                    {" "}
+                    · +{tcNow.gain.toFixed(1)}
+                    {tcNow.note ? ` (${tcNow.note})` : ""}
+                  </span>
+                </span>
+              )}
             </>
           ) : (
             "No captain picked yet"
@@ -189,11 +197,21 @@ export default function NextDigest({
         </Row>
         <Row
           label="Transfer"
-          tone="info"
-          onClick={() => jumpTo("[data-testid='decisions']")}
+          tone={fhNow ? "ok" : "info"}
+          onClick={() => goToSection("scenarios", ["[data-testid='scenarios-top']"], { tab: "squad", selectors: ["[data-testid='decisions']"] })}
           testId="digest-transfer"
-          goesTo="this week's decisions"
+          goesTo="the transfer scenarios"
+          otherTab
         >
+          {fhNow && (
+            <span className="block" data-testid="digest-fh-now">
+              <span className="font-semibold text-[var(--up)]">Free Hit this week</span>
+              <span className="text-ink-soft">
+                {" "}
+                · +{fhNow.gain.toFixed(1)} {fhNow.note ?? "over your best free-transfer plan"}. Otherwise:
+              </span>
+            </span>
+          )}
           {move.kind === "none" ? (
             "No transfer scenario yet"
           ) : move.kind === "roll" ? (
@@ -232,9 +250,13 @@ export default function NextDigest({
           <Row
             label="Chips"
             tone="warn"
-            onClick={() => jumpTo("[data-testid='decisions']")}
+            onClick={() => goToSection("scenarios", ["[data-testid='chip-timing']", "[data-testid='chip-card']"], {
+                tab: "squad",
+                selectors: ["[data-testid='decisions']"],
+              })}
             testId="digest-chips"
-            goesTo="this week's decisions"
+            goesTo="chip timing on Scenarios"
+            otherTab
           >
             {chipWeeks.length > 0 ? chipPlanText(chipWeeks) : chips.soonest}
           </Row>

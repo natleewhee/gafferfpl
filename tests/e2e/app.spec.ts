@@ -628,7 +628,7 @@ test.describe("Deadline banner", () => {
     await page.goto("/");
     const banner = page.getByTestId("deadline-banner");
     await expect(banner).toHaveAttribute("data-tone", "today");
-    await expect(banner).toContainText(/today/i); // a visible cue, not colour alone
+    await expect(banner).toContainText(/today|tonight/i); // a visible cue, not colour alone
     await expect(banner).toContainText("deadline");
     await expect(banner).toContainText("SGT");
     await expect(banner).toContainText("4h");

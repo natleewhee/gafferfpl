@@ -738,7 +738,7 @@ function PlanTimeline({
   if (feasibleWeeks.length === 0) return null;
 
   return (
-    <section className="space-y-2">
+    <section className="space-y-2" data-testid="multi-week-plan">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <h2 className="eyebrow">Multi-week plan</h2>
         <span className="text-xs text-ink-faint">spend FT unevenly across the window</span>
@@ -1009,7 +1009,7 @@ function ChipTimingCard({
   );
 
   return (
-    <div className="panel space-y-3 p-3">
+    <div className="panel space-y-3 p-3" data-testid="chip-timing">
       <p className="eyebrow">Chip timing</p>
       {plan.length > 1 && (
         <p className="text-xs text-ink-soft" data-testid="chip-plan">
@@ -1143,7 +1143,7 @@ export default function Scenarios({
 
   return (
     <PriceSignals.Provider value={priceSignals}>
-    <section className="space-y-4">
+    <section className="space-y-4" data-testid="scenarios-top">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <h2 className="eyebrow">Transfer scenarios</h2>
         <div className="segment">
@@ -1156,6 +1156,24 @@ export default function Scenarios({
       </div>
 
       <FreeTransferNote freeTransfers={scenarios.freeTransfers} />
+
+      {(() => {
+        // a chip planned for this deadline leads the tab: the transfer cards below are the
+        // "otherwise", not the answer (the chip plan is the one the digest and checklist show)
+        const now = chipPlan({ chips, targetGameweek: forecastGw, upcoming, scenarios, squadPlayers: squad }).filter(
+          (a) => a.gameweek === forecastGw,
+        );
+        return now.length ? (
+          <p className="rounded-lg border px-3 py-2 text-xs text-ink" data-testid="scenarios-chip-now" style={{ borderColor: "color-mix(in srgb, var(--up) 45%, transparent)" }}>
+            <span className="font-semibold text-[var(--up)]">This week: {now.map((a) => a.label).join(" + ")}</span>
+            <span className="text-ink-soft">
+              {" "}
+              ({now.map((a) => `+${a.gain.toFixed(1)}${a.chip === "freehit" ? ` ${a.note ?? "over your best free-transfer plan"}` : a.note ? `, ${a.note}` : ""}`).join("; ")}).
+              {now.some((a) => a.chip === "freehit") ? " The transfers below are the plan if you keep it." : ""}
+            </span>
+          </p>
+        ) : null;
+      })()}
 
       {scenariosForHorizon.length === 0 ? (
         <div className="panel rise px-3 py-4 text-center">

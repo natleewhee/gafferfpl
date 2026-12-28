@@ -1,5 +1,6 @@
 "use client";
 
+import SectionBar, { type Section } from "./SectionBar";
 import { LEAGUE_ID_KEY, LEAGUE_LIST_KEY } from "@/lib/leagueEoCache";
 import { removeItem } from "@/lib/storage";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
@@ -693,6 +694,24 @@ function TeamIdGate({
   );
 }
 
+/* The section bars' links: the long screens, in page order. Only the ones on the page show. */
+const NEXT_SECTIONS: Section[] = [
+  { id: "glance", label: "Glance", selectors: ["[data-testid='next-digest']"] },
+  { id: "pitch", label: "Pitch", selectors: ["[data-testid='next-pitch']"] },
+  { id: "field", label: "Vs Top 1k", selectors: ["[data-testid='next-vs-field']"] },
+  { id: "decisions", label: "Decisions", selectors: ["[data-testid='decisions']"] },
+  { id: "fixtures", label: "Fixtures", selectors: ["[data-testid='fixture-ticker']"] },
+  { id: "captain", label: "Captain", selectors: ["[data-testid='captain-shortlist']"] },
+  { id: "record", label: "Track record", selectors: ["[data-testid='model-record']"] },
+];
+const SCENARIO_SECTIONS: Section[] = [
+  { id: "transfers", label: "Transfers", selectors: ["[data-testid='scenarios-top']"] },
+  { id: "plan", label: "Multi-week plan", selectors: ["[data-testid='multi-week-plan']"] },
+  { id: "chips", label: "Chips", selectors: ["[data-testid='chip-timing']"] },
+  { id: "teams", label: "Team fixtures", selectors: ["[data-testid='team-fixtures']"] },
+  { id: "log", label: "Log transfer", selectors: ["[aria-controls='transfer-form-body']"] },
+];
+
 export default function AppShell({
   initialForecast,
   poolDeferred = false,
@@ -1114,6 +1133,7 @@ export default function AppShell({
 
   const squadTab = (
     <>
+      <SectionBar label="Next gameweek sections" sections={NEXT_SECTIONS} />
       {/* Next is "what to do": three answers at a glance, the model's XI, then the checks behind them */}
       <NextDigest forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} fieldNext={fieldNext} />
       <Pitch forecast={forecast} transferTools={transferTools} liveSquad={liveSquad} />
@@ -1138,6 +1158,7 @@ export default function AppShell({
 
   const scenariosTab = (
     <>
+      <SectionBar label="Scenarios sections" sections={SCENARIO_SECTIONS} />
       {forecast.scenarios && (
         <Scenarios
           scenarios={forecast.scenarios}
