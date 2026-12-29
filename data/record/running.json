@@ -89,13 +89,19 @@
       "delta": -1.0,
       "gameweek": 16,
       "modelPoints": 77.0
+    },
+    {
+      "baselinePoints": 42.0,
+      "delta": 7.0,
+      "gameweek": 17,
+      "modelPoints": 49.0
     }
   ],
   "summary": {
-    "baselineTotal": 635.0,
-    "gameweeksScored": 13,
+    "baselineTotal": 677.0,
+    "gameweeksScored": 14,
     "meaningful": true,
-    "modelTotal": 703.0,
-    "pooledDeltaPerGw": 5.231
+    "modelTotal": 752.0,
+    "pooledDeltaPerGw": 5.357
   }
 }
