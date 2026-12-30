@@ -5,7 +5,7 @@ import type { Forecast } from "@/lib/snapshots";
 import { buildCaptainShortlist } from "@/lib/captainShortlist";
 import { captainReasons } from "@/lib/whyThisPick";
 import { lineupFor, resolveSwaps, type PendingSwap } from "@/lib/squadView";
-import { Module } from "./PageChrome";
+import { Fold } from "./Fold";
 import { fieldEdge, type FieldNext } from "@/lib/fieldEdge";
 import { returnChance } from "@/lib/returnChance";
 
@@ -48,14 +48,13 @@ export default function CaptainShortlist({
   const rows = s.candidates.filter((_, i) => more || shown.has(i));
   const hiddenCount = s.candidates.length - shown.size;
   return (
-    <Module
-      label={`Captain shortlist · GW${s.gameweek}`}
-      accent={
-        forecast.overridesApplied > 0 ? (
-          <span className="chip chip-warn">{forecast.overridesApplied} manual</span>
-        ) : null
-      }
+    <Fold
+      testId="captain-fold"
+      title="Captain options"
+      summary={s.candidates.slice(0, 2).map((c) => `${c.webName} ${c.xp.toFixed(1)}`).join(" · ")}
     >
+      <div className="flex flex-col gap-2">
+      {forecast.overridesApplied > 0 && <span className="chip chip-warn self-start">{forecast.overridesApplied} manual</span>}
       <ol className="space-y-1.5" data-testid="captain-shortlist">
         {rows.map((c) => (
           <li
@@ -147,9 +146,10 @@ export default function CaptainShortlist({
           rotation risk&rsquo;s chance of one and undersells his chance of two). Ownership is FPL&rsquo;s
           overall figure, not effective ownership.
           {field &&
-            ` The Top 1k captaincy is GW${field.eoGw}'s; the chance to beat them uses the same rough spread as "vs the Top 1k" below: a comparison, not a forecast.`}
+            ` The Top 1k captaincy is GW${field.eoGw}'s; the chance to beat them uses the same rough spread as "Vs the Top 1k" on Scenarios: a comparison, not a forecast.`}
         </p>
       )}
-    </Module>
+      </div>
+    </Fold>
   );
 }

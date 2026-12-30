@@ -12,6 +12,8 @@ export function findSection(...selectors: string[]): HTMLElement | null {
     selectors
       .flatMap((s) => [...document.querySelectorAll<HTMLElement>(s)])
       .find(visible) ?? null;
+  // data-section: a section inside a bigger card (Vs the field in the live card) is its own target
+  if (el?.hasAttribute("data-section")) return el;
   return el?.closest<HTMLElement>(".panel") ?? el;
 }
 
@@ -51,6 +53,7 @@ if (typeof window !== "undefined") {
 export function scrollToSection(...selectors: string[]): boolean {
   const target = findSection(...selectors);
   if (!target) return false;
+  if (target instanceof HTMLDetailsElement) target.open = true; // a jump to a folded card opens it
   let reduce = false;
   try {
     reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

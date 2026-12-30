@@ -8,7 +8,6 @@ import type {
   BootstrapSnapshot,
   Forecast,
   OverridesFile,
-  ParCalibration,
 } from "@/lib/snapshots";
 import {
   OWNER_TEAM_ID,
@@ -17,12 +16,12 @@ import {
   getUrlTeamId,
   setUrlTeamId,
 } from "@/lib/teamId";
-import { Header, Module, Panel, Shell } from "./PageChrome";
+import { Header, Panel, Shell } from "./PageChrome";
 import Pitch from "./Pitch";
 import { PitchDataProvider } from "./pitch3d/Pitch3D";
 import type { PitchKits, PitchLooks } from "@/lib/appearance";
 import { usableLiveSquad, type LiveSquadFeed } from "@/lib/squadSync";
-import DeadlineChecklist from "./DeadlineChecklist";
+import BottomSheet from "./BottomSheet";
 import DeadlineBanner from "./DeadlineBanner";
 import TransferStatus from "./TransferStatus";
 import SinceLastVisit from "./SinceLastVisit";
@@ -76,45 +75,6 @@ const MENU_ITEMS = "[role=menuitem],[role=menuitemcheckbox]";
 /** Thrown for a message that is already fit to show a person. */
 class ForecastRequestError extends Error {}
 
-function ParCalibrationModule({ calibration }: { calibration: ParCalibration | null }) {
-  if (!calibration || calibration.gameweeksScored === 0) {
-    return (
-      <Module label="Par calibration">
-        <p className="text-xs text-ink-soft">
-          Fills in as gameweeks are scored — how often the live tracker&apos;s par verdict
-          correctly called whether your overall rank held.
-        </p>
-      </Module>
-    );
-  }
-  const { hitRate, hitRateByVerdict } = calibration;
-  const pct = (r: number | null) => (r == null ? "—" : `${Math.round(r * 100)}%`);
-  return (
-    <Module label={`Par calibration · ${calibration.gameweeksScored} GW`}>
-      <div className="flex items-end gap-4">
-        <div>
-          <div className="stat stat-glow text-2xl leading-none">{pct(hitRate)}</div>
-          <div className="eyebrow mt-1">hit rate</div>
-        </div>
-        <div className="flex gap-3 text-xs text-ink-soft">
-          <span className="stat text-[var(--accent)]">
-            {pct(hitRateByVerdict.green)}
-            <span className="ml-1 font-sans font-normal text-ink-faint">green</span>
-          </span>
-          <span className="stat text-[var(--warn)]">
-            {pct(hitRateByVerdict.amber)}
-            <span className="ml-1 font-sans font-normal text-ink-faint">amber</span>
-          </span>
-          <span className="stat text-[var(--danger)]">
-            {pct(hitRateByVerdict.red)}
-            <span className="ml-1 font-sans font-normal text-ink-faint">red</span>
-          </span>
-        </div>
-      </div>
-    </Module>
-  );
-}
-
 /** Builds the problem report from what's on screen and puts it on the clipboard. Nothing is sent. */
 async function copyProblemReport(ctx: { teamId: string | null; build?: string | null; forecast: Forecast | null }): Promise<boolean> {
   const tab = document.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim() ?? "";
@@ -151,12 +111,15 @@ function TeamMenu({
   teamName,
   onChangeTeam,
   onAbout,
+  onModel,
   onReport,
 }: {
   teamId: string;
   teamName?: string;
   onChangeTeam: () => void;
   onAbout: () => void;
+  /** opens the model's track record (and, for the app's own team, Rebuild) */
+  onModel?: () => void;
   /** Copies the problem report; resolves true when it reached the clipboard. */
   onReport: () => Promise<boolean>;
 }) {
@@ -353,6 +316,19 @@ function TeamMenu({
               </button>
             )}
             <div role="separator" className="border-t border-line" />
+            {onModel && (
+              <button
+                type="button"
+                role="menuitem"
+                className={itemClass}
+                onClick={() => {
+                  closeMenu(false);
+                  onModel();
+                }}
+              >
+                Model track record
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"
@@ -421,7 +397,7 @@ function TeamIdBar({
   }, [focusTick]);
 
   return (
-    <div className="space-y-2 px-1 pb-1 pt-2" data-testid="team-bar">
+    <div className="space-y-2 px-1 pb-1 pt-1.5" data-testid="team-bar">
       <p className="truncate text-xs text-ink-soft">
         {loading ? (
           "Loading…"
@@ -698,17 +674,22 @@ function TeamIdGate({
 const NEXT_SECTIONS: Section[] = [
   { id: "glance", label: "Glance", selectors: ["[data-testid='next-digest']"] },
   { id: "pitch", label: "Pitch", selectors: ["[data-testid='next-pitch']"] },
-  { id: "field", label: "Vs Top 1k", selectors: ["[data-testid='next-vs-field']"] },
-  { id: "decisions", label: "Decisions", selectors: ["[data-testid='decisions']"] },
   { id: "fixtures", label: "Fixtures", selectors: ["[data-testid='fixture-ticker']"] },
-  { id: "captain", label: "Captain", selectors: ["[data-testid='captain-shortlist']"] },
-  { id: "record", label: "Track record", selectors: ["[data-testid='model-record']"] },
+  { id: "captain", label: "Captain", selectors: ["[data-testid='captain-fold']"] },
+];
+const NOW_SECTIONS: Section[] = [
+  { id: "live", label: "Live", selectors: ["[data-testid='live-panel']"] },
+  { id: "now-field", label: "Vs field", selectors: ["[data-testid='vs-field']"] },
+  { id: "recap", label: "Recap", selectors: ["[data-testid='recap']"] },
+  { id: "season", label: "Season", selectors: ["[data-testid='season-stats']"] },
+  { id: "history", label: "History", selectors: ["[data-testid='history']"] },
 ];
 const SCENARIO_SECTIONS: Section[] = [
   { id: "transfers", label: "Transfers", selectors: ["[data-testid='scenarios-top']"] },
-  { id: "plan", label: "Multi-week plan", selectors: ["[data-testid='multi-week-plan']"] },
+  { id: "vs", label: "Vs Top 1k", selectors: ["[data-testid='next-vs-field']"] },
+  { id: "plan", label: "Plan", selectors: ["[data-testid='multi-week-plan']"] },
   { id: "chips", label: "Chips", selectors: ["[data-testid='chip-timing']"] },
-  { id: "teams", label: "Team fixtures", selectors: ["[data-testid='team-fixtures']"] },
+  { id: "teams", label: "Fixtures", selectors: ["[data-testid='team-fixtures']"] },
   { id: "log", label: "Log transfer", selectors: ["[aria-controls='transfer-form-body']"] },
 ];
 
@@ -772,6 +753,11 @@ export default function AppShell({
   const teamIdRef = useRef<string | null>(null);
   const forecastRef = useRef<Forecast | null>(null);
   const reportContext = () => ({ teamId: teamIdRef.current, build, forecast: forecastRef.current });
+  const [modelOpen, setModelOpen] = useState(false);
+  const closeModel = useCallback(() => {
+    setModelOpen(false);
+    document.querySelector<HTMLElement>("[data-testid='team-menu-button']")?.focus();
+  }, []);
   const aboutSheet = aboutOpen ? (
     <AboutSheet build={build} onClose={closeAbout} onReport={() => copyProblemReport(reportContext())} />
   ) : null;
@@ -1113,6 +1099,7 @@ export default function AppShell({
 
   const liveTab = (
     <>
+      <SectionBar label="This season sections" sections={NOW_SECTIONS} />
       <LiveTracker
         key={teamId ?? "none"} // a new team starts fresh: its own live feed and its own leagues in Vs the field
         teamId={isViewingSharedLink ? teamId : null}
@@ -1134,25 +1121,13 @@ export default function AppShell({
   const squadTab = (
     <>
       <SectionBar label="Next gameweek sections" sections={NEXT_SECTIONS} />
-      {/* Next is "what to do": three answers at a glance, the model's XI, then the checks behind them */}
+      {/* Next is "what to do": the answers and warnings at a glance, the model's XI, then two closed
+          cards behind them. How good the model is, and Rebuild, are in the header menu (Nat, 30 Dec:
+          "help the user to make critical infos, not just spam info") */}
       <NextDigest forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} fieldNext={fieldNext} />
       <Pitch forecast={forecast} transferTools={transferTools} liveSquad={liveSquad} />
-      <NextVsField forecast={forecast} next={fieldNext} overall={fieldOverall} />
-      <DeadlineChecklist forecast={forecast} liveSquad={liveSquad} pending={transferTools.pending} pool={transferTools.pool} phonePlan={isGuest} />
       <FixtureTicker forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} />
       <CaptainShortlist forecast={forecast} liveSquad={liveSquad} pending={transferTools?.pending} pool={transferTools?.pool} fieldNext={fieldNext} />
-
-      {/* how far to trust the picks above */}
-      <ModelRecordCard record={modelRecord} />
-
-      {!isGuest && <ParCalibrationModule calibration={forecast.parCalibration} />}
-
-      {/* Rarely needed, so it sits at the bottom. Own team only. */}
-      {!isGuest && (
-        <div className="panel rise p-3">
-          <RebuildButton builtAt={forecast.generatedAt} />
-        </div>
-      )}
     </>
   );
 
@@ -1167,6 +1142,7 @@ export default function AppShell({
           forecastGw={forecast.targetGameweek}
           upcoming={forecast.upcoming}
           chips={forecast.chips ?? null}
+          vsField={<NextVsField forecast={forecast} next={fieldNext} overall={fieldOverall} />}
           guestTeam={
             isGuest
               ? {
@@ -1211,7 +1187,7 @@ export default function AppShell({
   return (
     <>
       <Header
-        actions={<TeamMenu teamId={teamId} teamName={forecast.teamName} onChangeTeam={() => { setError(null); setTeamEditing(true); setTeamFocusTick((t) => t + 1); }} onAbout={openAbout} onReport={() => copyProblemReport(reportContext())} />}
+        actions={<TeamMenu teamId={teamId} teamName={forecast.teamName} onChangeTeam={() => { setError(null); setTeamEditing(true); setTeamFocusTick((t) => t + 1); }} onAbout={openAbout} onModel={modelRecord || !isGuest ? () => setModelOpen(true) : undefined} onReport={() => copyProblemReport(reportContext())} />}
         subtitle={
           <HeaderTicker
             gameweek={forecast.targetGameweek}
@@ -1288,6 +1264,16 @@ export default function AppShell({
         </div>
       </Shell>
       {aboutSheet}
+      {modelOpen && (
+        <BottomSheet label="Forecast model" onClose={closeModel}>
+          <div className="space-y-3" data-testid="model-sheet">
+            <h2 className="text-base font-semibold text-ink">Forecast model</h2>
+            <ModelRecordCard record={modelRecord} />
+            {/* own team only */}
+            {!isGuest && <RebuildButton builtAt={forecast.generatedAt} />}
+          </div>
+        </BottomSheet>
+      )}
     </>
   );
 }

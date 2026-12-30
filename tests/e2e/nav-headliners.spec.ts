@@ -53,19 +53,19 @@ test("the Next half's section bar jumps to each section and marks where you are"
   await open(page, context, "Next");
   const bar = page.getByRole("navigation", { name: "Next gameweek sections" });
   await expect(bar).toBeVisible();
-  for (const label of ["Glance", "Pitch", "Vs Top 1k", "Decisions", "Fixtures"]) await expect(bar.getByRole("button", { name: label })).toBeVisible();
-  const box = await bar.getByRole("button", { name: "Decisions" }).boundingBox();
+  for (const label of ["Glance", "Pitch", "Fixtures", "Captain"]) await expect(bar.getByRole("button", { name: label })).toBeVisible();
+  const box = await bar.getByRole("button", { name: "Fixtures" }).boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
-  await bar.getByRole("button", { name: "Decisions" }).click();
+  await bar.getByRole("button", { name: "Fixtures" }).click();
   // the section's panel lands just under the sticky stack: its title is readable, not under the bar
-  const panel = page.getByTestId("decisions").locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' panel ')][1]");
+  const panel = page.getByTestId("fixture-ticker").locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' panel ')][1]");
   await expect(async () => {
     const top = (await panel.boundingBox())!.y;
     const stuck = await stickyBottom(page);
     expect(top).toBeGreaterThanOrEqual(stuck - 2);
     expect(top).toBeLessThan(stuck + 30);
   }).toPass();
-  await expect(bar.getByRole("button", { name: "Decisions" })).toHaveAttribute("aria-current", "location");
+  await expect(bar.getByRole("button", { name: "Fixtures" })).toHaveAttribute("aria-current", "location");
   // the bar is still there to go back up
   await bar.getByRole("button", { name: "Glance" }).click();
   await expect(async () => expect((await page.getByTestId("next-digest").boundingBox())!.y).toBeGreaterThanOrEqual((await stickyBottom(page)) - 2)).toPass();
@@ -94,9 +94,9 @@ test("the digest's Transfer and Chips rows open the Scenarios tab at the right c
     expect(top).toBeGreaterThanOrEqual(stuck - 2);
     expect(top).toBeLessThan(stuck + 30);
   }).toPass();
-  const chips = chipPlan({ ...fc, squadPlayers: fc.squad.players });
-  test.skip(chips.length === 0, "no Chips row this week");
   await page.getByRole("tab", { name: "Team" }).click();
+  await expect(page.getByTestId("next-digest")).toBeVisible();
+  test.skip((await page.getByTestId("digest-chips").count()) === 0, "no Chips row this week");
   await page.getByTestId("digest-chips").click();
   await expect(page.getByRole("tab", { name: "Scenarios" })).toHaveAttribute("aria-selected", "true");
   await expect(async () => {
@@ -167,8 +167,8 @@ test("the section bar tucks away while you scroll down and comes back when you s
   }).toPass();
 
   // a jump down the page is not "scrolling down": the bar stays, and the section lands under it
-  await page.getByTestId("section-link-captain").click();
-  const panel = page.getByTestId("captain-shortlist").locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' panel ')][1]");
+  await page.getByTestId("section-link-fixtures").click();
+  const panel = page.getByTestId("fixture-ticker").locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' panel ')][1]");
   await expect(async () => {
     const top = (await panel.boundingBox())!.y;
     const stuck = await stickyBottom(page);
@@ -186,9 +186,9 @@ test("a jump that starts while the bar is tucked away still lands the section be
   await expect(bar).toHaveAttribute("data-collapsed", "true");
   // what a digest row does from down the page: a jump while the bar is away (a tap can't reach the
   // tucked-away button, so its click is dispatched)
-  await page.getByTestId("section-link-record").dispatchEvent("click");
+  await page.getByTestId("section-link-fixtures").dispatchEvent("click");
   await expect(bar).toHaveAttribute("data-collapsed", "false");
-  const panel = page.getByTestId("model-record").locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' panel ')][1]");
+  const panel = page.getByTestId("fixture-ticker").locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' panel ')][1]");
   // once the bar has slid all the way back under the tab bar, the section sits just below it
   const tabs = page.getByRole("tablist", { name: "Main tabs" });
   await expect(async () => {

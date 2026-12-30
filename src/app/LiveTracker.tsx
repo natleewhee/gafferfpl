@@ -307,9 +307,9 @@ function TrackerPanel({
   // popular players you don't own are ranked by the group you compare with (plain ownership when none is loaded)
   const threatLines = buildRankThreats(payload, prev, view, vs.group);
   // When the Vs the field card is up it already lists the players you don't own (by the chosen group), so
-  // Still to play keeps only your own lines; without the card, it still carries them.
+  // the pitch and the count under the score say the rest; without the card, Still to play carries them.
   const vsCardShown = Boolean(payload.eoGroups?.top1k || payload.eoGroups?.overall) && vs.chosen != null;
-  const stillToPlayLines = vsCardShown ? threatLines.filter((l) => l.kind === "yours") : threatLines;
+  const { toPlay, side } = stillToPlayCount(view);
   const currentScore = scoreSoFar(view);
 
   // Safety score: score above this and you're in the clear (green) --
@@ -323,7 +323,7 @@ function TrackerPanel({
   };
 
   return (
-    <div className="panel rise space-y-4 p-4">
+    <div className="panel rise space-y-4 p-4" data-testid="live-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="eyebrow">
           Live · GW{payload.gameweek}
@@ -377,6 +377,11 @@ function TrackerPanel({
           </div>
         )}
       </div>
+      {toPlay > 0 && vsCardShown && (
+        <p className="-mt-1 text-xs text-ink-soft" data-testid="to-play-line">
+          <span className="font-semibold text-ink">{toPlay}</span> of your {side} still to play
+        </p>
+      )}
       {view.hit > 0 && (
         // its own line: in a three-column row "score · 52 − 4 hit" wrapped to three lines at 360px
         <p className="-mt-1 text-xs text-ink-faint" data-testid="hit-note">
@@ -422,7 +427,7 @@ function TrackerPanel({
       {/* the live answer people look for next: am I gaining or losing on the field */}
       <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} form={beforeWeek(form, payload.gameweek)} />
 
-      <StillToPlayCard view={view} lines={stillToPlayLines} />
+      {!vsCardShown && <StillToPlayCard view={view} lines={threatLines} />}
 
       <details className="text-xs text-ink-faint">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-ink-soft hover:text-ink">

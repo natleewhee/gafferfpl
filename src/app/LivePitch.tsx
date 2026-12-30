@@ -1,5 +1,6 @@
 "use client";
 
+import { Note } from "./Fold";
 import { useCallback, useRef, useState } from "react";
 import { liveLegs, type BenchCoverItem, type TrackerRow } from "@/lib/liveBlend";
 import { eventCounts } from "@/lib/liveLabels";
@@ -324,7 +325,7 @@ export default function LivePitch({
           </button>}
         </div>
       </div>
-      <LiveFeed feed={fx.feed} showEmpty={mood !== "pre"} />
+      <LiveFeed feed={fx.feed} />
       {view === "3d" ? (
         <>
           <Pitch3D
@@ -337,9 +338,9 @@ export default function LivePitch({
             floats={fx.floats}
             oppBelow
           />
-          <p className="mt-2 text-xs leading-snug text-ink-faint">
+          <Note label="What the colours and marks mean">
             Number = points so far (minutes while playing, else kickoff time) · icons = goals, assists, clean sheet, cards, bonus · faded = yet to play, off or did not play · C captain, V vice · coloured block = this week&rsquo;s opponent, H home, A away, green easy to red hard (FPL&rsquo;s difficulty) · tap a player for the breakdown · times in SGT
-          </p>
+          </Note>
         </>
       ) : (
         <>
@@ -364,10 +365,10 @@ export default function LivePitch({
         </div>
       </PitchScene>
 
-      <p className="mt-2 text-xs leading-snug text-ink-faint">
+      <Note label="What the colours and marks mean">
         Outline fills with minutes played and glows while playing · dashed = yet to start · ★ bonus not added yet · bar under a name = points against the model&rsquo;s expected
         (white tick) · coloured block = this week&rsquo;s opponent, H home, A away, green easy to red hard (FPL&rsquo;s difficulty) · tap a player for the breakdown · times in SGT
-      </p>
+      </Note>
 
       {benched.length > 0 && (
         <div className="mt-3">

@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeDeadline } from "./beforeDeadline";
+import { openFold } from "./folds";
 
 /* Each captain candidate's chance of a goal or assist (Nat, 22 Dec: stats and decisions), recomputed here
  * from the forecast's components. */
@@ -21,6 +22,7 @@ test("the shortlist gives each candidate's chance of a goal or assist, and of tw
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/?tab=squad");
   await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
+  await openFold(page, "captain-fold");
   const rows = page.getByTestId("captain-shortlist").locator("li");
   await expect(rows.first()).toBeVisible();
   const n = await rows.count();

@@ -11,7 +11,7 @@ import { beforeDeadline } from "./beforeDeadline";
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
 const DIR = join(__dirname, "..", "..", "data", "forecast");
 
-test("the deadline checklist and the chip card carry the same one-chip-a-week plan", async ({ context, page }) => {
+test("At a glance and the chip card carry the same one-chip-a-week plan", async ({ context, page }) => {
   const f = readdirSync(DIR).filter((x) => /^gw\d+\.json$/.test(x)).sort((a, b) => Number(a.slice(2, -5)) - Number(b.slice(2, -5))).at(-1)!;
   const fc = JSON.parse(readFileSync(join(DIR, f), "utf8")) as Forecast;
   const plan = chipPlan({ ...fc, squadPlayers: fc.squad.players });
@@ -25,7 +25,10 @@ test("the deadline checklist and the chip card carry the same one-chip-a-week pl
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/?tab=squad");
   await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
-  await expect(page.getByTestId("decisions")).toContainText(`Plan: ${text}.`);
+  // a Triple Captain or Free Hit for this week alone is said on the captain or transfer row instead
+  const said = plan.every((a) => a.gameweek === fc.targetGameweek && (a.chip === "3xc" || a.chip === "freehit"));
+  if (said) await expect(page.getByTestId("digest-chips")).toHaveCount(0);
+  else await expect(page.getByTestId("digest-chips")).toContainText(text);
 
   await page.goto("/?tab=scenarios");
   if (plan.length > 1) await expect(page.getByTestId("chip-plan")).toContainText(text);

@@ -139,7 +139,7 @@ export default function TeamTab({
           <span className="block text-sm font-bold">Next</span>
           <span className="block text-xs opacity-80">
             GW{nextGameweek}
-            {deadlineText ? ` · deadline ${deadlineText}` : ""}
+            {deadlineText ? ` · ${deadlineText}` : ""}
           </span>
         </button>
       </div>

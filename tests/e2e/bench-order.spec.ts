@@ -9,7 +9,7 @@ import { beforeDeadline } from "./beforeDeadline";
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
 const DIR = join(__dirname, "..", "..", "data", "forecast");
 
-test("the checklist tells you to reorder your bench when a stronger sub sits behind a weaker one", async ({ context, page }) => {
+test("At a glance tells you to reorder your bench when a stronger sub sits behind a weaker one", async ({ context, page }) => {
   const f = readdirSync(DIR).filter((x) => /^gw\d+\.json$/.test(x)).sort((a, b) => Number(a.slice(2, -5)) - Number(b.slice(2, -5))).at(-1)!;
   const fc = JSON.parse(readFileSync(join(DIR, f), "utf8"));
   type P = { id: number; webName: string; position: string; availability?: { chance: number | null } };
@@ -37,5 +37,5 @@ test("the checklist tells you to reorder your bench when a stronger sub sits beh
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/?tab=squad");
   await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
-  await expect(page.getByTestId("decisions")).toContainText(`Put ${fix!.b.name} ahead of ${fix!.a.name} on your bench`);
+  await expect(page.getByTestId("digest-watch")).toContainText(`Put ${fix!.b.name} ahead of ${fix!.a.name} on your bench`);
 });

@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { openFold } from "./folds";
 
 /* A real double and blank gameweek on screen. tests/test_double_blank_replay.py runs FPL's real
  * 2025/26 GW33 (six teams twice) and GW34 (six teams without a game) through the forecast builder as
@@ -52,6 +53,7 @@ test("the replayed real double and blank weeks render on the Team tab at 360px",
   await expect(ticker.locator("[data-cell=blank]").first()).toHaveText("–");
   // the captain shortlist knows the pick has two games
   if (doubles.includes(gw11.captainId)) {
+    await openFold(page, "captain-fold");
     await expect(page.getByTestId("captain-shortlist").locator("li[data-pick=true]")).toContainText("Double GW");
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);

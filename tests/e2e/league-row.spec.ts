@@ -1,12 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-/* A league row's status line ("C: Haaland · 6 played · 1 live · 4 to play") wraps instead of cutting
- * off the counts, at the narrowest phone width. */
+/* A league row's status line ("C: Haaland · 5 left") cuts a long captain name, never the count, at the narrowest phone width. */
 
 const OWNER = "1168513";
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
 
-test("the played / live / to play counts are never cut, even next to a long captain name", async ({ page, context }) => {
+test("the players-left count is never cut, even next to a long captain name", async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await context.addCookies([{ name: "fpl_team_id", value: OWNER, url: ORIGIN }]);
   await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
@@ -30,7 +29,7 @@ test("the played / live / to play counts are never cut, even next to a long capt
   );
   await page.goto("/?tab=leagues");
   const status = page.getByTestId("league-row-status").first();
-  await expect(status).toContainText("4 to play");
+  await expect(status).toContainText("5 left"); // 1 on the pitch, 4 to come;
   // no part of the line runs past the row's cell
   const { parts, captainCut } = await status.evaluate((el) => {
     const line = el.getBoundingClientRect();
@@ -41,11 +40,11 @@ test("the played / live / to play counts are never cut, even next to a long capt
       captainCut: captain.scrollWidth > captain.clientWidth && captain.getBoundingClientRect().right <= line.right + 0.5,
     };
   });
-  expect(parts).toHaveLength(3);
+  expect(parts).toHaveLength(1);
   for (const o of parts) expect(o).toBeLessThanOrEqual(0.5);
   expect(captainCut).toBe(true);
-  // the whole counts phrase is on screen, not clipped by the row
-  await expect(status.getByText("to play")).toBeInViewport();
+  // the whole count is on screen, not clipped by the row
+  await expect(status.locator("[data-part=left]")).toBeInViewport();
 });
 
 test("a long team name is cut on its own, and the YOU and chip badges stay in the row", async ({ page, context }) => {
