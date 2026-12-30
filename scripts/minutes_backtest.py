@@ -42,6 +42,7 @@ from typing import Callable, Mapping
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from engine.live import match_minutes  # noqa: E402
 from scripts.minutes_model import (  # noqa: E402
     DATA_DIR,
     MAX_MATCH_MINUTES,
@@ -51,7 +52,6 @@ from scripts.minutes_model import (  # noqa: E402
     latest_bootstrap,
     load_entity_resolution,
     load_json,
-    match_minutes,
     minutes_per_appearance,
     personal_prior,
     personal_prior_minutes,

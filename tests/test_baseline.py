@@ -127,3 +127,21 @@ def test_baseline_source_names_no_model_only_signal():
 def test_weights_are_the_documented_equal_split():
     assert sum(BASELINE_WEIGHTS.values()) == pytest.approx(1.0)
     assert len(set(BASELINE_WEIGHTS.values())) == 1
+
+
+def test_a_double_gameweek_counts_as_two_matches_and_a_blank_as_none():
+    def el(pid, points, ict, matches):
+        return {"id": pid, "stats": {"total_points": points, "minutes": sum(matches), "ict_index": ict},
+                "explain": [{"stats": [{"identifier": "minutes", "value": m}]} for m in matches]}
+
+    # the same four matches: 1 plays them in four weeks, 2 in a double, a blank and two singles
+    weeks = [
+        {"elements": [el(1, 5, "4.0", [90]), el(2, 10, "8.0", [90, 90])]},
+        {"elements": [el(1, 5, "4.0", [90]), el(2, 0, "0.0", [])]},
+        {"elements": [el(1, 2, "3.0", [90]), el(2, 2, "3.0", [90])]},
+        {"elements": [el(1, 0, "0.0", [0]), el(2, 0, "0.0", [0])]},
+    ]
+    players = [{"id": i, "element_type": 3, "team": 1} for i in (1, 2)]
+    frame = build_feature_frame(players, weeks, lambda _: False, 5)
+    for column in ("hist_scoring_avg", "form_recent", "ict_recent", "games_recent"):
+        assert frame.loc[2, column] == pytest.approx(frame.loc[1, column]), column
