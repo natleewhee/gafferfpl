@@ -1,6 +1,19 @@
 {
   "allPlayers": {
     "all": {
+      "BLEND": {
+        "MAE": 16.209,
+        "RMSE": 24.329,
+        "bias": 1.708,
+        "meanPred": 30.88
+      },
+      "BLENDminusNOW_RMSE": -0.178,
+      "CAP": {
+        "MAE": 15.914,
+        "RMSE": 24.679,
+        "bias": 0.191,
+        "meanPred": 29.36
+      },
       "NEW": {
         "MAE": 23.006,
         "RMSE": 31.66,
@@ -40,6 +53,19 @@
     },
     "byPosition": {
       "DEF": {
+        "BLEND": {
+          "MAE": 18.735,
+          "RMSE": 27.205,
+          "bias": 1.467,
+          "meanPred": 35.44
+        },
+        "BLENDminusNOW_RMSE": -0.059,
+        "CAP": {
+          "MAE": 18.542,
+          "RMSE": 27.559,
+          "bias": 0.287,
+          "meanPred": 34.26
+        },
         "NEW": {
           "MAE": 23.69,
           "RMSE": 31.42,
@@ -78,6 +104,19 @@
         }
       },
       "FWD": {
+        "BLEND": {
+          "MAE": 14.221,
+          "RMSE": 21.805,
+          "bias": 2.928,
+          "meanPred": 25.33
+        },
+        "BLENDminusNOW_RMSE": -0.506,
+        "CAP": {
+          "MAE": 13.863,
+          "RMSE": 22.116,
+          "bias": 0.801,
+          "meanPred": 23.2
+        },
         "NEW": {
           "MAE": 25.119,
           "RMSE": 34.785,
@@ -116,6 +155,19 @@
         }
       },
       "GKP": {
+        "BLEND": {
+          "MAE": 6.918,
+          "RMSE": 12.926,
+          "bias": 0.995,
+          "meanPred": 24.91
+        },
+        "BLENDminusNOW_RMSE": -0.017,
+        "CAP": {
+          "MAE": 6.915,
+          "RMSE": 13.002,
+          "bias": 0.964,
+          "meanPred": 24.88
+        },
         "NEW": {
           "MAE": 12.043,
           "RMSE": 20.175,
@@ -154,6 +206,19 @@
         }
       },
       "MID": {
+        "BLEND": {
+          "MAE": 17.217,
+          "RMSE": 24.916,
+          "bias": 1.741,
+          "meanPred": 30.5
+        },
+        "BLENDminusNOW_RMSE": -0.223,
+        "CAP": {
+          "MAE": 16.79,
+          "RMSE": 25.319,
+          "bias": -0.234,
+          "meanPred": 28.52
+        },
         "NEW": {
           "MAE": 24.696,
           "RMSE": 33.284,
@@ -193,6 +258,19 @@
       }
     },
     "fivePlusAppsNailed": {
+      "BLEND": {
+        "MAE": 19.8,
+        "RMSE": 27.727,
+        "bias": 2.471,
+        "meanPred": 69.24
+      },
+      "BLENDminusNOW_RMSE": -0.45,
+      "CAP": {
+        "MAE": 19.869,
+        "RMSE": 27.945,
+        "bias": 1.235,
+        "meanPred": 68.01
+      },
       "NEW": {
         "MAE": 20.509,
         "RMSE": 31.848,
@@ -231,6 +309,19 @@
       }
     },
     "fourPlusApps": {
+      "BLEND": {
+        "MAE": 22.941,
+        "RMSE": 30.007,
+        "bias": 2.365,
+        "meanPred": 62.69
+      },
+      "BLENDminusNOW_RMSE": -0.391,
+      "CAP": {
+        "MAE": 22.846,
+        "RMSE": 30.268,
+        "bias": 0.706,
+        "meanPred": 61.03
+      },
       "NEW": {
         "MAE": 23.945,
         "RMSE": 33.899,
@@ -268,7 +359,71 @@
         }
       }
     },
+    "impactSubs": {
+      "BLEND": {
+        "MAE": 18.468,
+        "RMSE": 24.567,
+        "bias": 0.635,
+        "meanPred": 18.35
+      },
+      "BLENDminusNOW_RMSE": -1.091,
+      "CAP": {
+        "MAE": 16.586,
+        "RMSE": 25.823,
+        "bias": -7.607,
+        "meanPred": 10.11
+      },
+      "NEW": {
+        "MAE": 28.516,
+        "RMSE": 33.076,
+        "bias": 17.395,
+        "meanPred": 35.11
+      },
+      "NEWminusOLD_MAE": 0.683,
+      "NOW": {
+        "MAE": 21.387,
+        "RMSE": 25.658,
+        "bias": 6.91,
+        "meanPred": 24.63
+      },
+      "NOWminusNEW_MAE": -7.129,
+      "NOWminusNEW_RMSE": -7.418,
+      "OLD": {
+        "MAE": 27.833,
+        "RMSE": 32.845,
+        "bias": 15.975,
+        "meanPred": 33.69
+      },
+      "changedPredictions": 133,
+      "meanActual": 17.72,
+      "n": 342,
+      "reference": {
+        "lastGW": {
+          "MAE": 16.801,
+          "RMSE": 25.872,
+          "bias": -6.778
+        },
+        "windowMean": {
+          "MAE": 16.652,
+          "RMSE": 25.664,
+          "bias": -6.971
+        }
+      }
+    },
     "oneToThreeApps": {
+      "BLEND": {
+        "MAE": 24.914,
+        "RMSE": 31.583,
+        "bias": -2.176,
+        "meanPred": 21.85
+      },
+      "BLENDminusNOW_RMSE": 0.04,
+      "CAP": {
+        "MAE": 23.713,
+        "RMSE": 32.383,
+        "bias": -6.214,
+        "meanPred": 17.81
+      },
       "NEW": {
         "MAE": 31.567,
         "RMSE": 36.639,
@@ -431,6 +586,19 @@
       ]
     },
     "zeroMinutesAllWindow": {
+      "BLEND": {
+        "MAE": 4.576,
+        "RMSE": 7.832,
+        "bias": 2.952,
+        "meanPred": 3.91
+      },
+      "BLENDminusNOW_RMSE": 0.0,
+      "CAP": {
+        "MAE": 4.576,
+        "RMSE": 7.832,
+        "bias": 2.952,
+        "meanPred": 3.91
+      },
       "NEW": {
         "MAE": 17.709,
         "RMSE": 26.309,
@@ -469,11 +637,12 @@
       }
     }
   },
-  "bootstrapDate": "2026-12-29",
+  "bootstrapDate": "2026-12-30",
   "caveats": [
     "positions and teams come from the latest bootstrap, not as of each GW",
     "personal prior uses the latest entity-resolution run (last season's data, so no in-season leakage)",
     "OLD and NEW differ only for position-prior players; 'positionPriorOnly' measures that change",
+    "NOW and BLEND differ for every player with a window appearance",
     "NEW and NOW differ only for personal-prior players; 'personalPriorOnly' measures that change",
     "per-GW bootstrap ignores correlation between overlapping windows",
     "this scores expectedMinutes only; downstream points effects are not measured",
@@ -483,11 +652,24 @@
   "excluded": {
     "noWindowRowsOrUntyped": 24
   },
-  "fixturesFile": "2026-12-29.json",
-  "generatedAt": "2026-12-30T07:25:12+00:00",
+  "fixturesFile": "2026-12-30.json",
+  "generatedAt": "2026-12-30T14:43:41+00:00",
   "personalPrior": "personal prior from latest entity-resolution for 406 players",
   "personalPriorOnly": {
     "all": {
+      "BLEND": {
+        "MAE": 18.335,
+        "RMSE": 26.663,
+        "bias": 1.748,
+        "meanPred": 37.46
+      },
+      "BLENDminusNOW_RMSE": -0.228,
+      "CAP": {
+        "MAE": 17.97,
+        "RMSE": 27.104,
+        "bias": 0.144,
+        "meanPred": 35.85
+      },
       "NEW": {
         "MAE": 29.375,
         "RMSE": 37.283,
@@ -527,6 +709,19 @@
     },
     "byPosition": {
       "DEF": {
+        "BLEND": {
+          "MAE": 20.59,
+          "RMSE": 29.395,
+          "bias": 1.306,
+          "meanPred": 40.36
+        },
+        "BLENDminusNOW_RMSE": -0.043,
+        "CAP": {
+          "MAE": 20.308,
+          "RMSE": 29.799,
+          "bias": 0.248,
+          "meanPred": 39.3
+        },
         "NEW": {
           "MAE": 28.261,
           "RMSE": 35.454,
@@ -565,6 +760,19 @@
         }
       },
       "FWD": {
+        "BLEND": {
+          "MAE": 16.531,
+          "RMSE": 24.183,
+          "bias": 3.482,
+          "meanPred": 30.73
+        },
+        "BLENDminusNOW_RMSE": -0.689,
+        "CAP": {
+          "MAE": 16.134,
+          "RMSE": 24.59,
+          "bias": 1.063,
+          "meanPred": 28.31
+        },
         "NEW": {
           "MAE": 33.845,
           "RMSE": 42.063,
@@ -603,6 +811,19 @@
         }
       },
       "GKP": {
+        "BLEND": {
+          "MAE": 8.461,
+          "RMSE": 15.418,
+          "bias": -0.398,
+          "meanPred": 42.13
+        },
+        "BLENDminusNOW_RMSE": -0.037,
+        "CAP": {
+          "MAE": 8.407,
+          "RMSE": 15.424,
+          "bias": -0.446,
+          "meanPred": 42.08
+        },
         "NEW": {
           "MAE": 20.884,
           "RMSE": 28.64,
@@ -641,6 +862,19 @@
         }
       },
       "MID": {
+        "BLEND": {
+          "MAE": 18.787,
+          "RMSE": 26.65,
+          "bias": 1.97,
+          "meanPred": 36.33
+        },
+        "BLENDminusNOW_RMSE": -0.288,
+        "CAP": {
+          "MAE": 18.32,
+          "RMSE": 27.178,
+          "bias": -0.074,
+          "meanPred": 34.28
+        },
         "NEW": {
           "MAE": 30.416,
           "RMSE": 38.492,
@@ -680,6 +914,19 @@
       }
     },
     "fivePlusAppsNailed": {
+      "BLEND": {
+        "MAE": 19.271,
+        "RMSE": 27.935,
+        "bias": 3.916,
+        "meanPred": 71.25
+      },
+      "BLENDminusNOW_RMSE": -0.541,
+      "CAP": {
+        "MAE": 19.089,
+        "RMSE": 28.127,
+        "bias": 3.127,
+        "meanPred": 70.46
+      },
       "NEW": {
         "MAE": 19.866,
         "RMSE": 33.324,
@@ -718,6 +965,19 @@
       }
     },
     "fourPlusApps": {
+      "BLEND": {
+        "MAE": 22.669,
+        "RMSE": 30.238,
+        "bias": 3.06,
+        "meanPred": 64.68
+      },
+      "BLENDminusNOW_RMSE": -0.466,
+      "CAP": {
+        "MAE": 22.393,
+        "RMSE": 30.519,
+        "bias": 1.714,
+        "meanPred": 63.33
+      },
       "NEW": {
         "MAE": 23.693,
         "RMSE": 35.334,
@@ -755,7 +1015,71 @@
         }
       }
     },
+    "impactSubs": {
+      "BLEND": {
+        "MAE": 20.093,
+        "RMSE": 26.403,
+        "bias": -0.302,
+        "meanPred": 19.62
+      },
+      "BLENDminusNOW_RMSE": -1.18,
+      "CAP": {
+        "MAE": 17.992,
+        "RMSE": 28.1,
+        "bias": -9.938,
+        "meanPred": 9.98
+      },
+      "NEW": {
+        "MAE": 35.14,
+        "RMSE": 38.39,
+        "bias": 24.203,
+        "meanPred": 44.12
+      },
+      "NEWminusOLD_MAE": 0.0,
+      "NOW": {
+        "MAE": 23.473,
+        "RMSE": 27.583,
+        "bias": 7.046,
+        "meanPred": 26.96
+      },
+      "NOWminusNEW_MAE": -11.667,
+      "NOWminusNEW_RMSE": -10.807,
+      "OLD": {
+        "MAE": 35.14,
+        "RMSE": 38.39,
+        "bias": 24.203,
+        "meanPred": 44.12
+      },
+      "changedPredictions": 0,
+      "meanActual": 19.92,
+      "n": 209,
+      "reference": {
+        "lastGW": {
+          "MAE": 18.593,
+          "RMSE": 28.279,
+          "bias": -8.823
+        },
+        "windowMean": {
+          "MAE": 18.051,
+          "RMSE": 27.902,
+          "bias": -9.258
+        }
+      }
+    },
     "oneToThreeApps": {
+      "BLEND": {
+        "MAE": 26.963,
+        "RMSE": 33.286,
+        "bias": -2.017,
+        "meanPred": 23.69
+      },
+      "BLENDminusNOW_RMSE": 0.091,
+      "CAP": {
+        "MAE": 25.931,
+        "RMSE": 34.305,
+        "bias": -6.267,
+        "meanPred": 19.44
+      },
       "NEW": {
         "MAE": 37.116,
         "RMSE": 40.626,
@@ -918,6 +1242,19 @@
       ]
     },
     "zeroMinutesAllWindow": {
+      "BLEND": {
+        "MAE": 4.7,
+        "RMSE": 8.774,
+        "bias": 2.498,
+        "meanPred": 3.81
+      },
+      "BLENDminusNOW_RMSE": 0.0,
+      "CAP": {
+        "MAE": 4.7,
+        "RMSE": 8.774,
+        "bias": 2.498,
+        "meanPred": 3.81
+      },
       "NEW": {
         "MAE": 32.676,
         "RMSE": 37.691,
@@ -959,6 +1296,19 @@
   "population": "per target GW g: players with >=1 row in GWs g-5..g-1, a row in GW g, an element_type in the latest bootstrap, and exactly one fixture for their bootstrap team in GW g",
   "positionPriorOnly": {
     "all": {
+      "BLEND": {
+        "MAE": 12.987,
+        "RMSE": 20.286,
+        "bias": 1.648,
+        "meanPred": 20.91
+      },
+      "BLENDminusNOW_RMSE": -0.081,
+      "CAP": {
+        "MAE": 12.798,
+        "RMSE": 20.462,
+        "bias": 0.263,
+        "meanPred": 19.52
+      },
       "NEW": {
         "MAE": 13.354,
         "RMSE": 20.367,
@@ -998,6 +1348,19 @@
     },
     "byPosition": {
       "DEF": {
+        "BLEND": {
+          "MAE": 15.644,
+          "RMSE": 23.102,
+          "bias": 1.734,
+          "meanPred": 27.25
+        },
+        "BLENDminusNOW_RMSE": -0.093,
+        "CAP": {
+          "MAE": 15.601,
+          "RMSE": 23.356,
+          "bias": 0.352,
+          "meanPred": 25.87
+        },
         "NEW": {
           "MAE": 16.077,
           "RMSE": 23.195,
@@ -1036,6 +1399,19 @@
         }
       },
       "FWD": {
+        "BLEND": {
+          "MAE": 10.469,
+          "RMSE": 17.257,
+          "bias": 2.028,
+          "meanPred": 16.54
+        },
+        "BLENDminusNOW_RMSE": -0.108,
+        "CAP": {
+          "MAE": 10.175,
+          "RMSE": 17.361,
+          "bias": 0.376,
+          "meanPred": 14.89
+        },
         "NEW": {
           "MAE": 10.946,
           "RMSE": 17.365,
@@ -1074,6 +1450,19 @@
         }
       },
       "GKP": {
+        "BLEND": {
+          "MAE": 5.838,
+          "RMSE": 10.844,
+          "bias": 1.971,
+          "meanPred": 12.85
+        },
+        "BLENDminusNOW_RMSE": 0.002,
+        "CAP": {
+          "MAE": 5.87,
+          "RMSE": 10.991,
+          "bias": 1.951,
+          "meanPred": 12.83
+        },
         "NEW": {
           "MAE": 5.849,
           "RMSE": 10.842,
@@ -1112,6 +1501,19 @@
         }
       },
       "MID": {
+        "BLEND": {
+          "MAE": 14.549,
+          "RMSE": 21.654,
+          "bias": 1.353,
+          "meanPred": 20.6
+        },
+        "BLENDminusNOW_RMSE": -0.089,
+        "CAP": {
+          "MAE": 14.191,
+          "RMSE": 21.801,
+          "bias": -0.506,
+          "meanPred": 18.74
+        },
         "NEW": {
           "MAE": 14.978,
           "RMSE": 21.743,
@@ -1151,6 +1553,19 @@
       }
     },
     "fivePlusAppsNailed": {
+      "BLEND": {
+        "MAE": 21.27,
+        "RMSE": 27.142,
+        "bias": -1.545,
+        "meanPred": 63.66
+      },
+      "BLENDminusNOW_RMSE": -0.188,
+      "CAP": {
+        "MAE": 22.036,
+        "RMSE": 27.435,
+        "bias": -4.024,
+        "meanPred": 61.18
+      },
       "NEW": {
         "MAE": 22.297,
         "RMSE": 27.33,
@@ -1189,6 +1604,19 @@
       }
     },
     "fourPlusApps": {
+      "BLEND": {
+        "MAE": 23.7,
+        "RMSE": 29.353,
+        "bias": 0.421,
+        "meanPred": 57.15
+      },
+      "BLENDminusNOW_RMSE": -0.171,
+      "CAP": {
+        "MAE": 24.11,
+        "RMSE": 29.556,
+        "bias": -2.111,
+        "meanPred": 54.61
+      },
       "NEW": {
         "MAE": 24.648,
         "RMSE": 29.524,
@@ -1226,7 +1654,71 @@
         }
       }
     },
+    "impactSubs": {
+      "BLEND": {
+        "MAE": 15.914,
+        "RMSE": 21.365,
+        "bias": 2.107,
+        "meanPred": 16.36
+      },
+      "BLENDminusNOW_RMSE": -0.933,
+      "CAP": {
+        "MAE": 14.377,
+        "RMSE": 21.768,
+        "bias": -3.946,
+        "meanPred": 10.31
+      },
+      "NEW": {
+        "MAE": 18.108,
+        "RMSE": 22.298,
+        "bias": 6.696,
+        "meanPred": 20.95
+      },
+      "NEWminusOLD_MAE": 1.757,
+      "NOW": {
+        "MAE": 18.108,
+        "RMSE": 22.298,
+        "bias": 6.696,
+        "meanPred": 20.95
+      },
+      "NOWminusNEW_MAE": 0.0,
+      "NOWminusNEW_RMSE": 0.0,
+      "OLD": {
+        "MAE": 16.351,
+        "RMSE": 21.403,
+        "bias": 3.046,
+        "meanPred": 17.3
+      },
+      "changedPredictions": 133,
+      "meanActual": 14.26,
+      "n": 133,
+      "reference": {
+        "lastGW": {
+          "MAE": 13.985,
+          "RMSE": 21.551,
+          "bias": -3.564
+        },
+        "windowMean": {
+          "MAE": 14.453,
+          "RMSE": 21.686,
+          "bias": -3.377
+        }
+      }
+    },
     "oneToThreeApps": {
+      "BLEND": {
+        "MAE": 21.376,
+        "RMSE": 28.403,
+        "bias": -2.451,
+        "meanPred": 18.67
+      },
+      "BLENDminusNOW_RMSE": -0.064,
+      "CAP": {
+        "MAE": 19.883,
+        "RMSE": 28.764,
+        "bias": -6.123,
+        "meanPred": 15.0
+      },
       "NEW": {
         "MAE": 21.985,
         "RMSE": 28.467,
@@ -1389,6 +1881,19 @@
       ]
     },
     "zeroMinutesAllWindow": {
+      "BLEND": {
+        "MAE": 4.465,
+        "RMSE": 6.892,
+        "bias": 3.355,
+        "meanPred": 4.0
+      },
+      "BLENDminusNOW_RMSE": 0.0,
+      "CAP": {
+        "MAE": 4.465,
+        "RMSE": 6.892,
+        "bias": 3.355,
+        "meanPred": 4.0
+      },
       "NEW": {
         "MAE": 4.465,
         "RMSE": 6.892,

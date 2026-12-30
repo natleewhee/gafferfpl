@@ -1,0 +1,282 @@
+{
+  "priorAppearanceWeight": 5,
+  "seasons": {
+    "2023-24": {
+      "anchors": {
+        "midpoint": {
+          "RMSE": 27.312,
+          "bias": 1.345,
+          "n": 13362
+        },
+        "position": {
+          "RMSE": 27.349,
+          "bias": 0.901,
+          "n": 13362
+        },
+        "start": {
+          "RMSE": 27.407,
+          "bias": 1.789,
+          "n": 13362
+        }
+      },
+      "doublesInWindow": {
+        "split": {
+          "RMSE": 22.928,
+          "bias": 1.084,
+          "n": 2957
+        },
+        "summed": {
+          "RMSE": 23.993,
+          "bias": 5.409,
+          "maxPrediction": 110.2,
+          "n": 2957
+        }
+      },
+      "methods": {
+        "BLEND": {
+          "all": {
+            "RMSE": 23.927,
+            "bias": 1.531,
+            "n": 25236
+          },
+          "impactSubs": {
+            "RMSE": 26.853,
+            "bias": -2.354,
+            "n": 436
+          }
+        },
+        "CAP": {
+          "all": {
+            "RMSE": 24.259,
+            "bias": 0.369,
+            "n": 25236
+          },
+          "impactSubs": {
+            "RMSE": 29.157,
+            "bias": -11.133,
+            "n": 436
+          }
+        },
+        "NOW": {
+          "all": {
+            "RMSE": 23.997,
+            "bias": 2.189,
+            "n": 25236
+          },
+          "impactSubs": {
+            "RMSE": 27.098,
+            "bias": 4.037,
+            "n": 436
+          }
+        },
+        "windowMean": {
+          "all": {
+            "RMSE": 24.415,
+            "bias": 0.11,
+            "n": 25236
+          },
+          "impactSubs": {
+            "RMSE": 28.921,
+            "bias": -10.393,
+            "n": 436
+          }
+        }
+      },
+      "paired": {
+        "RMSE_BLENDminusNOW": -0.07,
+        "bootstrap95CI": [
+          -0.102,
+          -0.039
+        ],
+        "gameweeks": 33,
+        "gameweeksBlendBetter": 27
+      }
+    },
+    "2024-25": {
+      "anchors": {
+        "midpoint": {
+          "RMSE": 26.582,
+          "bias": 1.579,
+          "n": 13633
+        },
+        "position": {
+          "RMSE": 26.644,
+          "bias": 1.319,
+          "n": 13633
+        },
+        "start": {
+          "RMSE": 26.637,
+          "bias": 1.839,
+          "n": 13633
+        }
+      },
+      "doublesInWindow": {
+        "split": {
+          "RMSE": 22.403,
+          "bias": 1.59,
+          "n": 1316
+        },
+        "summed": {
+          "RMSE": 23.939,
+          "bias": 7.034,
+          "maxPrediction": 108.4,
+          "n": 1316
+        }
+      },
+      "methods": {
+        "BLEND": {
+          "all": {
+            "RMSE": 24.394,
+            "bias": 1.69,
+            "n": 23585
+          },
+          "impactSubs": {
+            "RMSE": 25.805,
+            "bias": -1.319,
+            "n": 481
+          }
+        },
+        "CAP": {
+          "all": {
+            "RMSE": 24.652,
+            "bias": 0.364,
+            "n": 23585
+          },
+          "impactSubs": {
+            "RMSE": 27.747,
+            "bias": -10.389,
+            "n": 481
+          }
+        },
+        "NOW": {
+          "all": {
+            "RMSE": 24.511,
+            "bias": 2.532,
+            "n": 23585
+          },
+          "impactSubs": {
+            "RMSE": 26.673,
+            "bias": 5.495,
+            "n": 481
+          }
+        },
+        "windowMean": {
+          "all": {
+            "RMSE": 24.836,
+            "bias": 0.14,
+            "n": 23585
+          },
+          "impactSubs": {
+            "RMSE": 27.506,
+            "bias": -9.712,
+            "n": 481
+          }
+        }
+      },
+      "paired": {
+        "RMSE_BLENDminusNOW": -0.117,
+        "bootstrap95CI": [
+          -0.157,
+          -0.079
+        ],
+        "gameweeks": 33,
+        "gameweeksBlendBetter": 28
+      }
+    },
+    "2025-26": {
+      "anchors": {
+        "midpoint": {
+          "RMSE": 27.635,
+          "bias": 1.223,
+          "n": 13386
+        },
+        "position": {
+          "RMSE": 27.687,
+          "bias": 0.74,
+          "n": 13386
+        },
+        "start": {
+          "RMSE": 27.713,
+          "bias": 1.706,
+          "n": 13386
+        }
+      },
+      "doublesInWindow": {
+        "split": {
+          "RMSE": 24.453,
+          "bias": 1.1,
+          "n": 1406
+        },
+        "summed": {
+          "RMSE": 25.963,
+          "bias": 5.848,
+          "maxPrediction": 109.8,
+          "n": 1406
+        }
+      },
+      "methods": {
+        "BLEND": {
+          "all": {
+            "RMSE": 23.701,
+            "bias": 1.524,
+            "n": 25650
+          },
+          "impactSubs": {
+            "RMSE": 27.438,
+            "bias": -2.822,
+            "n": 433
+          }
+        },
+        "CAP": {
+          "all": {
+            "RMSE": 24.019,
+            "bias": 0.338,
+            "n": 25650
+          },
+          "impactSubs": {
+            "RMSE": 29.947,
+            "bias": -12.292,
+            "n": 433
+          }
+        },
+        "NOW": {
+          "all": {
+            "RMSE": 23.786,
+            "bias": 2.262,
+            "n": 25650
+          },
+          "impactSubs": {
+            "RMSE": 27.757,
+            "bias": 4.095,
+            "n": 433
+          }
+        },
+        "windowMean": {
+          "all": {
+            "RMSE": 24.229,
+            "bias": 0.114,
+            "n": 25650
+          },
+          "impactSubs": {
+            "RMSE": 29.674,
+            "bias": -11.621,
+            "n": 433
+          }
+        }
+      },
+      "paired": {
+        "RMSE_BLENDminusNOW": -0.085,
+        "bootstrap95CI": [
+          -0.132,
+          -0.037
+        ],
+        "gameweeks": 33,
+        "gameweeksBlendBetter": 25
+      }
+    }
+  },
+  "tuningSeasons": [
+    "2023-24",
+    "2024-25"
+  ]
+}

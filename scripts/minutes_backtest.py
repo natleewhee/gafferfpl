@@ -1,5 +1,6 @@
 """Walk-forward backtest of the minutes model's priors: OLD (before commit 0c05f35), NEW (0c05f35's
-position prior) and NOW (NEW plus the personal prior scaled by how often the player features now).
+position prior), NOW (NEW plus the personal prior scaled by how often the player features now, #243),
+CAP (NOW with an impact sub's prior capped at his own window average; tried and rejected) and BLEND (NOW with minutes per appearance blended with the window's own; what minutes_model runs).
 
 Question: did the "minutes prior" fix (position prior = minutes per APPEARANCE x
 the player's shrunk appearance rate) predict next-gameweek minutes better than
@@ -43,12 +44,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts.minutes_model import (  # noqa: E402
     DATA_DIR,
+    MAX_MATCH_MINUTES,
     MINUTES_SHRINKAGE_GAMES,
     ROLLING_WINDOW,
     fetch_prior_season_stats,
     latest_bootstrap,
     load_entity_resolution,
     load_json,
+    match_minutes,
+    minutes_per_appearance,
     personal_prior,
     personal_prior_minutes,
     personal_start_rate,
@@ -78,13 +82,40 @@ def new_position_prior(rows: list[int], player_minutes: list[int]) -> float:
     return position_prior_minutes(apps, rate)
 
 
+def capped_minutes(prior: float, minutes: list[int]) -> float:
+    """The rejected impact-sub fix: under 60 minutes per window appearance, never above that average."""
+    played = [m for m in minutes if m > 0]
+    own = sum(played) / len(played) if played else MAX_MATCH_MINUTES
+    return min(prior, own) if own < 60 else prior
+
+
+# methods that adjust the prior's minutes per appearance using the player's own window
+PER_APPEARANCE: dict[str, Callable[[float, list[int]], float]] = {
+    "CAP": capped_minutes,
+    "BLEND": minutes_per_appearance,  # what minutes_model.main runs
+}
+
+
+def own_position_prior(per_appearance: Callable[[float, list[int]], float]) -> Callable[[list[int], list[int]], float]:
+    """NEW, with the position's minutes per appearance adjusted by the player's own."""
+    def prior(rows: list[int], player_minutes: list[int]) -> float:
+        apps = [m for m in rows if m > 0]
+        if not apps:
+            return 0.0
+        rate = shrunk_appearance_rate(sum(1 for m in player_minutes if m > 0), len(player_minutes), len(apps) / len(rows))
+        return per_appearance(sum(apps) / len(apps), player_minutes) * rate
+    return prior
+
+
 METHODS: dict[str, Callable[[list[int], list[int]], float]] = {
     "OLD": old_position_prior,
     "NEW": new_position_prior,
     "NOW": new_position_prior,
+    "CAP": own_position_prior(capped_minutes),
+    "BLEND": own_position_prior(minutes_per_appearance),
 }
 # methods whose personal prior is scaled by the player's current appearance rate
-SCALED_PERSONAL = {"NOW"}
+SCALED_PERSONAL = {"NOW", "CAP", "BLEND"}
 
 # a personal prior: last season's minutes per start, with his start rate when known (a bare float
 # is minutes per start alone, start rate unknown, treated as 0)
@@ -97,8 +128,11 @@ def fit(
     window: list[dict],
     element_type_by_id: Mapping[int, int],
     personal_minutes_by_id: Mapping[int, "float | tuple[float, float]"],
+    anchor: str = "midpoint",
 ) -> dict[int, dict]:
-    """expectedMinutes per player under both methods, from the window GW payloads only.
+    """expectedMinutes per player under each method, from the window GW payloads only. `anchor`
+    ("midpoint", as shipped, "start" or "position") is what NOW, CAP and BLEND shrink the personal
+    appearance rate towards.
 
     Mirrors minutes_model.main: per-player rows from the window, position rows
     pooled across all typed players, shrink with MINUTES_SHRINKAGE_GAMES pseudo-games
@@ -106,7 +140,7 @@ def fit(
     per_player: dict[int, list[int]] = {}
     for gw in window:
         for el in gw.get("elements", []):
-            per_player.setdefault(el["id"], []).append(el.get("stats", {}).get("minutes", 0))
+            per_player.setdefault(el["id"], []).extend(match_minutes(el))
 
     position_rows: dict[int, list[int]] = {}
     for pid, mins in per_player.items():
@@ -119,6 +153,7 @@ def fit(
         etype = element_type_by_id.get(pid)
         if etype is None:
             continue
+        mins = mins or [0]  # as in minutes_model.main: all blanks
         n = len(mins)
         personal = personal_minutes_by_id.get(pid)
         mps, last_rate = (personal if isinstance(personal, tuple) else (personal, 0.0)) if personal is not None else (None, 0.0)
@@ -130,7 +165,9 @@ def fit(
             elif name in SCALED_PERSONAL:
                 rows_ = position_rows.get(etype, [])
                 pos_rate = sum(1 for m in rows_ if m > 0) / len(rows_) if rows_ else 0.0
-                prior = personal_prior_minutes(mps, apps, n, (last_rate + pos_rate) / 2)
+                rate = {"midpoint": (last_rate + pos_rate) / 2, "start": last_rate, "position": pos_rate}[anchor]
+                per_app = PER_APPEARANCE[name](min(MAX_MATCH_MINUTES, mps), mins) if name in PER_APPEARANCE else mps
+                prior = personal_prior_minutes(per_app, apps, n, rate)
             else:
                 prior = mps
             row[name] = (sum(mins) + MINUTES_SHRINKAGE_GAMES * prior) / (n + MINUTES_SHRINKAGE_GAMES)
@@ -177,6 +214,7 @@ def walk_forward(
     team_by_id: Mapping[int, int] | None = None,
     fixture_counts: Mapping[int, Counter] | None = None,
     window_size: int = ROLLING_WINDOW,
+    anchor: str = "midpoint",
 ) -> tuple[list[dict], dict, dict[int, list[int]]]:
     """(per-prediction records, exclusion counts, GWs read while fitting each target)."""
     available = set(store.numbers())
@@ -188,9 +226,11 @@ def walk_forward(
         if not all(w in available for w in window_gws):
             continue
         before = len(store.reads)
-        preds = fit([store.get(w) for w in window_gws], element_type_by_id, personal_minutes_by_id)
+        preds = fit([store.get(w) for w in window_gws], element_type_by_id, personal_minutes_by_id, anchor)
         fit_reads[g] = store.reads[before:]
-        actual = {el["id"]: el.get("stats", {}).get("minutes", 0) for el in store.get(g).get("elements", [])}
+        # per match, as expectedMinutes is; a single-fixture GW is just his minutes
+        target = {el["id"]: match_minutes(el) for el in store.get(g).get("elements", [])}
+        actual = {pid: sum(m) / len(m) for pid, m in target.items() if m}
 
         for pid in actual.keys() - preds.keys():
             excluded["noWindowRowsOrUntyped"] += 1
@@ -207,6 +247,7 @@ def walk_forward(
             records.append({
                 "gw": g, "id": pid, "etype": p["etype"], "personal": p["personal"],
                 "windowGames": len(p["window"]), "windowApps": apps,
+                "windowMax": max(p["window"]),
                 "actual": actual[pid], **{m: p[m] for m in METHODS},
                 # naive references, not part of either method
                 "windowMean": sum(p["window"]) / len(p["window"]), "lastGW": p["window"][-1],
@@ -232,6 +273,7 @@ def metrics(rows: list[dict]) -> dict:
     out["NEWminusOLD_MAE"] = round(out["NEW"]["MAE"] - out["OLD"]["MAE"], 3)
     out["NOWminusNEW_MAE"] = round(out["NOW"]["MAE"] - out["NEW"]["MAE"], 3)
     out["NOWminusNEW_RMSE"] = round(out["NOW"]["RMSE"] - out["NEW"]["RMSE"], 3)
+    out["BLENDminusNOW_RMSE"] = round(out["BLEND"]["RMSE"] - out["NOW"]["RMSE"], 3)
     out["reference"] = {}
     for ref in ("windowMean", "lastGW"):
         if ref in rows[0]:
@@ -279,6 +321,11 @@ def paired_by_gw(rows: list[dict], seed: int) -> dict:
     }
 
 
+def is_impact_sub(r: dict) -> bool:
+    """3+ window appearances, none reaching 45 minutes."""
+    return r["windowApps"] >= 3 and r["windowMax"] < 45
+
+
 def breakdown(rows: list[dict], seed: int) -> dict:
     by_pos = {POSITION_NAMES.get(t, str(t)): metrics([r for r in rows if r["etype"] == t])
               for t in sorted({r["etype"] for r in rows})}
@@ -288,6 +335,7 @@ def breakdown(rows: list[dict], seed: int) -> dict:
         "oneToThreeApps": metrics([r for r in rows if 1 <= r["windowApps"] <= 3]),
         "fourPlusApps": metrics([r for r in rows if r["windowApps"] >= 4]),
         "fivePlusAppsNailed": metrics([r for r in rows if r["windowApps"] == 5]),
+        "impactSubs": metrics([r for r in rows if is_impact_sub(r)]),
         "byPosition": by_pos,
         "paired": paired_by_gw(rows, seed),
     }
@@ -389,6 +437,7 @@ def main(argv: list[str] | None = None) -> int:
             "positions and teams come from the latest bootstrap, not as of each GW",
             "personal prior uses the latest entity-resolution run (last season's data, so no in-season leakage)",
             "OLD and NEW differ only for position-prior players; 'positionPriorOnly' measures that change",
+            "NOW and BLEND differ for every player with a window appearance",
             "NEW and NOW differ only for personal-prior players; 'personalPriorOnly' measures that change",
             "per-GW bootstrap ignores correlation between overlapping windows",
             "this scores expectedMinutes only; downstream points effects are not measured",
@@ -409,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
         b = result[key]
         groups = [("all", b["all"]), ("0 mins all 5", b["zeroMinutesAllWindow"]),
                   ("1-3 apps", b["oneToThreeApps"]), (">=4 apps", b["fourPlusApps"]),
-                  ("5 apps", b["fivePlusAppsNailed"])]
+                  ("5 apps", b["fivePlusAppsNailed"]), ("impact subs", b["impactSubs"])]
         groups += [(f"pos {k}", v) for k, v in b["byPosition"].items()]
         print(fmt_table(label, groups))
         p = b["paired"]
