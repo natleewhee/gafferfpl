@@ -19,14 +19,33 @@ export function findSection(...selectors: string[]): HTMLElement | null {
  * header, the tab bar and the open screen's section bar. Measured as they will be, not as they are
  * now: before the scroll the section bar isn't stuck yet, and leaving it out landed each section
  * under it. */
-export function stickyOffset(): number {
+export function stickyOffset({ forJump = false }: { forJump?: boolean } = {}): number {
   const css = getComputedStyle(document.documentElement);
   const header = parseFloat(css.getPropertyValue("--sticky-header")) || document.querySelector("header")?.getBoundingClientRect().height || 0;
   const tabs = parseFloat(css.getPropertyValue("--sticky-tabs")) || 0;
   const bar = [...document.querySelectorAll<HTMLElement>("[data-section-bar]")].find(
     (b) => b.offsetParent !== null && !b.closest("[inert], [hidden]"),
   );
-  return header + tabs + (bar?.getBoundingClientRect().height ?? 0);
+  // a bar tucked away under the tab bar (scrolling down) covers nothing, except for a jump: the
+  // jump brings it back, so the section must land under it
+  const barHeight = bar && (forJump || bar.dataset.collapsed !== "true") ? bar.offsetHeight : 0;
+  return header + tabs + barHeight;
+}
+
+// a jump's own smooth scroll runs downwards; the section bar must not read it as "the reader is
+// scrolling down" and tuck itself away while the reader is looking for where they landed
+let jumpUntil = 0;
+let jumpTo = 0;
+export const jumpInProgress = (): boolean => performance.now() < jumpUntil;
+if (typeof window !== "undefined") {
+  // ends when the jump has arrived (its target reached, or the page end in the way); a scrollend
+  // from an earlier scroll still settling doesn't count. The timeout is the fallback for a long
+  // smooth scroll on a browser without scrollend
+  window.addEventListener("scrollend", () => {
+    if (!jumpInProgress()) return;
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    if (Math.abs(window.scrollY - Math.min(jumpTo, maxY)) <= 2) jumpUntil = Math.min(jumpUntil, performance.now() + 100);
+  });
 }
 
 export function scrollToSection(...selectors: string[]): boolean {
@@ -36,7 +55,9 @@ export function scrollToSection(...selectors: string[]): boolean {
   try {
     reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   } catch {}
-  const top = target.getBoundingClientRect().top + window.scrollY - stickyOffset() - 8;
+  jumpUntil = performance.now() + 2500;
+  const top = target.getBoundingClientRect().top + window.scrollY - stickyOffset({ forJump: true }) - 8;
+  jumpTo = Math.max(0, top);
   window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   // keyboard and screen-reader users land there too
   if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
