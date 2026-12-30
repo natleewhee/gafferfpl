@@ -1,6 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { chipChecklist } from "../../src/lib/chips";
 import { compactRank } from "../../src/lib/rankChart";
 
 /* Smoke tests for the screens that have broken before. They use the app's own
@@ -376,9 +377,24 @@ test.describe("Squad and Scenarios tabs", () => {
     });
   }
 
-  test("Scenarios: chip cards keep their numbers and open the XI on tap", async ({ page }) => {
+  test("Scenarios: chip cards keep their numbers and open the XI on tap", async ({ page, context }) => {
+    // a card shows only while the Free Hit or Wildcard is unspent, so give a guest team the newest
+    // committed Free Hit scenario rather than relying on the owner still holding the chip
+    await context.clearCookies();
+    const forecast = latestForecast();
+    const dir = join(__dirname, "..", "..", "data", "forecast");
+    forecast.scenarios.freeHit = readdirSync(dir)
+      .filter((f) => /^gw\d+\.json$/.test(f))
+      .sort((a, b) => Number(b.match(/\d+/)![0]) - Number(a.match(/\d+/)![0]))
+      .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")).scenarios?.freeHit)
+      .find(Boolean);
+    forecast.scenarios.chipsAvailable = { ...forecast.scenarios.chipsAvailable, freeHit: true };
+    forecast.teamName = "Guest FC";
+    await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(forecast) }));
+    await page.clock.install({ time: Date.parse(forecast.deadlineTime) - 5 * 3_600_000 });
     await mockLive(page, { current: "a" });
-    await open(page);
+    await page.goto("/?team=999111&tab=squad");
+    await expect(page.getByText("Guest FC").first()).toBeVisible();
     await openTab(page, "Scenarios");
     const card = page.getByTestId("chip-card").first();
     await card.scrollIntoViewIfNeeded();
@@ -1327,11 +1343,10 @@ test.describe("Screens say things once", () => {
     // scoped to the checklist panel: page-wide text (team bar, manager names) varies by environment
     const checklist = page.locator(".panel").filter({ has: page.getByRole("heading", { name: /this week.s decisions/i }) });
     await expect(checklist.getByText("Chips", { exact: true })).toHaveCount(1);
-    // the owner: wildcard and Bench Boost are spent until GW20, no manager chip; the weeks left follow
-    // the committed forecast's gameweek, which moves on with every nightly snapshot
-    const weeksLeft = 19 - latestForecast().targetGameweek + 1;
-    await expect(checklist.getByText(new RegExp(`chips? left \\(Free Hit, Triple Captain\\); use by GW19 \\(${weeksLeft} GWs? incl\\. this one\\)`))).toBeVisible();
-    await expect(checklist.getByText(/Wildcard, Bench Boost used, next from GW20/)).toBeVisible();
+    // the owner's chips are spent as the season goes, so the wording comes from the committed forecast
+    // (tests/unit covers the wording itself)
+    const { chips, targetGameweek } = latestForecast();
+    await expect(checklist.getByText(chipChecklist(chips, targetGameweek).detail)).toHaveCount(1);
     await expect(checklist.getByText(/manager chip/i)).toHaveCount(0);
   });
 
@@ -1339,8 +1354,11 @@ test.describe("Screens say things once", () => {
     await context.clearCookies();
     // the newest committed forecast, matching the clock below (an older week's forecast reads as out of date)
     const forecast = latestForecast();
-    forecast.chips = forecast.chips.map((c: { name: string; window: { start: number } }) =>
-      c.name === "bboost" && c.window.start === 1 ? { ...c, used: false, availableNow: true } : c);
+    // this guest has spent only the first Wildcard, whatever the owner has played
+    forecast.chips = forecast.chips.map((c: { name: string; window: { start: number } }) => {
+      const open = c.window.start < 20 && c.name !== "wildcard";
+      return { ...c, used: c.window.start < 20 && !open, availableNow: open };
+    });
     forecast.teamName = "Guest FC";
     await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(forecast) }));
     await page.clock.install({ time: Date.parse(latestDeadline()) - 5 * 3_600_000 });
@@ -2166,14 +2184,21 @@ test.describe("Squad correction from your live squad", () => {
       const xp = new Map<number, number>(u.players.map((p: { id: number; projectedPoints: number }) => [p.id, p.projectedPoints]));
       const name = new Map<number, string>(squad.map((p) => [p.id, p.webName]));
       const inSquad = new Set(squad.map((p) => p.id));
-      // the benched defender leaves; the best defender outside the squad joins and beats the weakest starting defender
-      const leaver = (u.bench as number[]).map((id) => squad.find((p) => p.id === id)!).find((p) => p.position === "DEF")!;
-      const startDefs = (u.startingXi as number[]).filter((id) => squad.find((p) => p.id === id)?.position === "DEF");
-      const weakest = startDefs.sort((a, b) => xp.get(a)! - xp.get(b)!)[0];
-      const joiner = (f.pool as { id: number; webName: string; position: string; perGameweek: number[] }[])
-        .filter((p) => p.position === "DEF" && !inSquad.has(p.id))
-        .sort((a, b) => b.perGameweek[0] - a.perGameweek[0])[0];
-      expect(joiner.perGameweek[0]).toBeGreaterThan(xp.get(weakest)! + 0.3);
+      // a benched player leaves and the best player outside the squad at his position joins; use the
+      // position where the joiner beats the weakest starter by most (the snapshot changes nightly)
+      const posOf = (id: number) => squad.find((p) => p.id === id)!.position;
+      const { leaver, joiner, margin } = ["DEF", "MID", "FWD"]
+        .flatMap((position) => {
+          const benched = (u.bench as number[]).find((id) => posOf(id) === position);
+          const starters = (u.startingXi as number[]).filter((id) => posOf(id) === position);
+          const best = (f.pool as { id: number; webName: string; position: string; perGameweek: number[] }[])
+            .filter((p) => p.position === position && !inSquad.has(p.id))
+            .sort((a, b) => b.perGameweek[0] - a.perGameweek[0])[0];
+          if (benched == null || !best) return [];
+          return [{ leaver: squad.find((p) => p.id === benched)!, joiner: best, margin: best.perGameweek[0] - Math.min(...starters.map((id) => xp.get(id)!)) }];
+        })
+        .sort((a, b) => b.margin - a.margin)[0];
+      expect(margin).toBeGreaterThan(0.3);
       const live = squad.map((p) => ({ id: p.id === leaver.id ? joiner.id : p.id, position: p.position }));
       await page.route("**/api/live*", (route) =>
         route.request().url().includes("squad=1")
