@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-/* The Now half at 360px (21 Dec audit): History rows keep each figure with its label, the model/
- * baseline badge never lands inside them, and the season tiles' labels sit on one line. */
+/* The Now half at 360px (21 Dec audit): History rows keep each figure with its label, and the season tiles' labels sit on one line. */
 
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
 
@@ -18,7 +17,7 @@ test.beforeEach(async ({ context, page }) => {
   await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Now/ }).click();
 });
 
-test("History rows: no figure is split from its label, and the m/b badge stays outside them", async ({ page }) => {
+test("History rows: no figure is split from its label", async ({ page }) => {
   const rows = page.locator("#history-rows li");
   await expect(rows.first()).toBeVisible();
   const n = await rows.count();
@@ -28,11 +27,6 @@ test("History rows: no figure is split from its label, and the m/b badge stays o
     const parts = row.getByTestId("history-row-detail").locator(":scope > span.whitespace-nowrap");
     for (const box of await parts.evaluateAll((els) => els.map((e) => ({ t: e.textContent, rects: e.getClientRects().length })))) {
       expect(box.rects, `"${box.t}" on one line`).toBe(1);
-    }
-    const mvb = row.getByTestId("history-row-mvb");
-    if (await mvb.count()) {
-      const [d, m] = await Promise.all([row.getByTestId("history-row-detail").boundingBox(), mvb.boundingBox()]);
-      expect(m!.x, "the badge sits to the right of the figures").toBeGreaterThanOrEqual(d!.x + d!.width - 1);
     }
   }
 });

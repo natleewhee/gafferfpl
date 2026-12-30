@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeDeadline } from "./beforeDeadline";
+import { openFold } from "./folds";
 
 /* The fixture ticker and the captain shortlist on the Squad tab. The owner's view reads the committed
  * forecast; the guest view is served the same payload from a mocked /api/forecast, edited to hold a blank
@@ -72,6 +73,8 @@ for (const width of [360, 390]) {
   test(`owner: the shortlist shows two players, More reveals the third, and marks the model's pick at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await openSquad(page);
+    await expect(page.getByTestId("captain-shortlist")).toBeHidden(); // closed until asked for
+    await openFold(page, "captain-fold");
     const list = page.getByTestId("captain-shortlist");
     await expect(list.locator(":scope > li")).toHaveCount(2);
     await expect(list.locator("li[data-pick=true]")).toHaveCount(1);
@@ -142,6 +145,7 @@ test("guest: a blank and a double gameweek render, and tapping a row opens the p
   }
   expect(await noSideScroll(page)).toBeLessThanOrEqual(1);
   // the shortlist works from the guest payload and shows the double
+  await openFold(page, "captain-fold");
   await expect(page.getByTestId("captain-shortlist").locator(":scope > li")).toHaveCount(2);
   await page.getByRole("button", { name: /^More/ }).click();
   await expect(page.getByTestId("captain-shortlist").locator(":scope > li")).toHaveCount(3);
@@ -155,7 +159,7 @@ test("guest: a blank and a double gameweek render, and tapping a row opens the p
 });
 
 for (const width of [360, 390]) {
-  test(`owner: subs names do not break mid-word at ${width}px, History folds to 3 rows in Now, Rebuild is last in Next`, async ({ page, context }) => {
+  test(`owner: subs names do not break mid-word at ${width}px, and History folds to 3 rows in Now`, async ({ page, context }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript(() => { try { localStorage.setItem("fpl-pitch-view", "3d"); } catch {} });
     await openSquad(page);
@@ -171,10 +175,6 @@ for (const width of [360, 390]) {
       }
     for (const h of await strip.locator("button, [role=group]").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)))
       expect(h, "sub tile meets the 44px rule").toBeGreaterThanOrEqual(43.5);
-    // par calibration and Rebuild (owner) stay in Next, Rebuild last
-    const rec = page.getByText(/Par calibration · \d+ GW/i).first();
-    const rb = page.getByTestId("rebuild").first();
-    expect((await rb.boundingBox())!.y).toBeGreaterThan((await rec.boundingBox())!.y);
     expect(await noSideScroll(page)).toBeLessThanOrEqual(1);
     // History moved to Now (results), since 11 Dec: chart + 3 rows, then "Show all"
     await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Now/ }).click();
@@ -190,22 +190,21 @@ for (const width of [360, 390]) {
   });
 }
 
-test("checklist: all-clear line is compact and an actionable row stays expanded; Rebuild is owner-only", async ({ page, context }) => {
-  const fc = latestForecast();
-  await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
-  for (const p of fc.squad.players) p.availability = { ...p.availability, risks: [] };
-  fc.squad.players[0].availability.risks = [{ kind: "suspension_risk", gameweek: null, notes: "FPL sentence." }];
+test("the model sheet: the owner gets Rebuild now, a guest never does", async ({ page, context }) => {
+  const openModel = async () => {
+    await page.getByRole("button", { name: "Team options" }).click();
+    await page.getByRole("menuitem", { name: "Model track record" }).click();
+    await expect(page.getByTestId("model-sheet")).toBeVisible();
+  };
+  await openSquad(page);
+  await openModel();
+  await expect(page.getByTestId("model-sheet").getByTestId("rebuild")).toBeVisible();
   await context.clearCookies();
+  const fc = latestForecast();
   await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...fc, teamName: "Guest FC" }) }));
-  await page.goto("/?team=999111&tab=squad");
-  const clear = page.getByTestId("checklist-all-clear");
-  await expect(clear).toContainText("All clear:");
-  await expect(clear).not.toContainText("suspension");
-  await expect(page.getByText("Suspension / loan-ban risk (FPL)")).toBeVisible();
-  const btn = page.getByRole("button", { name: /^All clear/ });
-  await expect(btn).toHaveAttribute("aria-expanded", "false");
-  expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
-  await expect(page.getByTestId("rebuild")).toHaveCount(0); // guests never get it
+  await openSquad(page, "/?team=999111&tab=squad");
+  await openModel();
+  await expect(page.getByTestId("rebuild")).toHaveCount(0);
 });
 
 type P = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -220,37 +219,6 @@ const guestWith = (mutate: (fc: FC) => void) => async (page: Page, context: impo
   await page.goto("/?team=999111&tab=squad");
   await page.getByTestId("fixture-ticker").first().waitFor({ state: "attached" });
 };
-
-test("checklist: price data on 1 of 15 players is never folded into 'all clear'", async ({ page, context }) => {
-  await guestWith((fc) => {
-    fc.squad.players.forEach((p: P, i: number) => { p.priceWatch = i === 0 ? { percent: 3, likelihood: 0, hourlyRate: 0, changeThisGw: 0, netTransfers: 10 } : undefined; });
-  })(page, context);
-  await expect(page.getByTestId("checklist-all-clear")).not.toContainText("price");
-  await expect(page.getByText("Price changes (FPL)")).toBeVisible();
-  await expect(page.getByText(/No price data for 14/)).toBeVisible();
-});
-
-test("checklist: a player who already fell this GW keeps the price row open", async ({ page, context }) => {
-  await guestWith((fc) => {
-    fc.squad.players.forEach((p: P, i: number) => { p.priceWatch = { percent: 3, likelihood: 0, hourlyRate: 0, changeThisGw: i === 0 ? -1 : 0, netTransfers: 10 }; });
-  })(page, context);
-  await expect(page.getByTestId("checklist-all-clear")).not.toContainText("price");
-  await expect(page.getByText(/Already fell this GW/)).toBeVisible();
-});
-
-test("checklist: no captain picked is shown, not folded into 'all clear'", async ({ page, context }) => {
-  await guestWith((fc) => { fc.captain = null; fc.viceCaptain = null; })(page, context);
-  await expect(page.getByText("No captain picked yet.")).toBeVisible();
-  await expect(page.getByTestId("checklist-all-clear")).not.toContainText("captain");
-});
-
-test("checklist: risk data on only 1 of 15 players does not say 'FPL flags none'", async ({ page, context }) => {
-  await guestWith((fc) => {
-    fc.squad.players.forEach((p: P, i: number) => { p.availability = { ...p.availability, risks: i === 0 ? [] : undefined }; });
-  })(page, context);
-  await expect(page.getByTestId("checklist-all-clear")).not.toContainText("suspension");
-  await expect(page.getByText(/FPL risk data covers 1 of 15 players/)).toBeVisible();
-});
 
 test("subs strip: a long hyphenated name wraps at the hyphen and is not cut at 360px", async ({ page, context }) => {
   await page.addInitScript(() => { try { localStorage.setItem("fpl-pitch-view", "3d"); } catch {} });
@@ -300,10 +268,10 @@ for (const tab of ["leagues", "live", "squad"]) {
 }
 
 test("switching from deep in Squad to another tab starts at the top of that tab", async ({ page }) => {
-  await page.clock.install({ time: beforeDeadline() }); // before the deadline the checklist makes Squad long enough to scroll deep
+  await page.clock.install({ time: beforeDeadline() }); // before the deadline Next is long enough to scroll deep
   await openSquad(page);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1200);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(900);
   await page.getByRole("tab", { name: /^Scenarios$/ }).click();
   await page.waitForTimeout(900);
   const y = await page.evaluate(() => window.scrollY);
@@ -344,20 +312,23 @@ const swapCaptain = (which: "captainId" | "viceCaptainId") => async (page: Page,
   return leaver.webName as string;
 };
 
-test("checklist: when a transfer sells the captain the row follows the pitch's armband and is not 'all clear'", async ({ page, context }) => {
+test("At a glance: when a transfer sells the captain the row follows the pitch's armband and says it moved", async ({ page, context }) => {
   const sold = await swapCaptain("captainId")(page, context);
+  await openFold(page, "captain-fold");
   const pick = (await page.getByTestId("captain-shortlist").locator(":scope > li").first().locator("span.truncate").innerText()).split(/\s/)[0]; // the shortlist's top pick wears the armband
-  const row = page.locator("div.flex.items-start", { has: page.getByText("Captain", { exact: true }) });
-  await expect(row).toContainText("moved the armband");
-  await expect(row).toContainText(pick);
-  await expect(row).not.toContainText(`${sold},`);
-  await expect(page.getByTestId("checklist-all-clear")).not.toContainText("captain");
+  const row = page.getByTestId("digest-captain");
+  await expect(row).toContainText("moved for your transfers");
+  // the name itself: a planned Triple Captain keeps the captain it was priced for
+  await expect(row.locator(".font-semibold").first()).toContainText(pick);
+  await expect(row.locator(".font-semibold").first()).not.toContainText(sold);
 });
 
-test("checklist: when only the vice changes the captain row says vice adjusted, not that the armband moved", async ({ page, context }) => {
-  await swapCaptain("viceCaptainId")(page, context);
-  await expect(page.getByTestId("checklist-all-clear")).toContainText("vice adjusted");
-  await expect(page.getByText(/moved the armband/)).toHaveCount(0);
+test("At a glance: when only the vice changes the captain row doesn't say the armband moved", async ({ page, context }) => {
+  const sold = await swapCaptain("viceCaptainId")(page, context);
+  const row = page.getByTestId("digest-captain");
+  await expect(row).toContainText("vice ");
+  await expect(row).not.toContainText(`vice ${sold}`);
+  await expect(row).not.toContainText("moved for your transfers");
 });
 
 test("Scenarios: a guest's pinned re-solve sends the guest's own squad", async ({ page, context }) => {
@@ -468,18 +439,14 @@ test("Scenarios: a suggested transfer says why, from the pool's own numbers, whe
   expect(await noSideScroll(page)).toBeLessThanOrEqual(1);
 });
 
-test("the pitch guide says what the 'vs no change', 'vs baseline' and 'agree' chips mean", async ({ page }) => {
+test("the pitch guide says what the 'vs no change' chip means", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/?tab=squad");
   const next = page.locator("[data-team-half='next']");
   await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
   const deltas = next.getByTestId("pitch-deltas");
   await expect(deltas).toContainText("vs no change");
+  await expect(deltas.locator(".chip")).toHaveCount(1); // the one figure that says what the model's changes are worth
   await next.getByRole("button", { name: "How to read the pitch" }).click();
-  const key = next.getByTestId("pitch-chips-key");
-  await expect(key).toContainText("keeping last week’s XI and captain");
-  await expect(key).toContainText("scoring history, form and ICT alone");
-  // the agree clause is there exactly when its chip is
-  const agreeChip = await deltas.getByText(/^agree \d+\/11$/).count();
-  await expect(key.getByText(/agree \d+\/11/)).toHaveCount(agreeChip);
+  await expect(next.getByTestId("pitch-chips-key")).toContainText("keeping last week’s XI and captain");
 });

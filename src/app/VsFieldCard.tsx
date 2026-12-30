@@ -110,7 +110,7 @@ export default function VsFieldCard({
   };
 
   return (
-    <section aria-labelledby="vs-field-h" data-testid="vs-field" className="space-y-3 rounded-xl border border-line p-3">
+    <section aria-labelledby="vs-field-h" data-testid="vs-field" data-section className="space-y-3 rounded-xl border border-line p-3">
       <h3 id="vs-field-h" className="eyebrow">
         Vs the field
       </h3>

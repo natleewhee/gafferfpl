@@ -1,5 +1,6 @@
 "use client";
 
+import { Note } from "./Fold";
 import { useId, useState } from "react";
 import type { CaptainWeek, SeasonHistory } from "@/lib/snapshots";
 import { seasonSummary } from "@/lib/playerStats";
@@ -42,7 +43,7 @@ export default function SeasonStats({
 
   return (
     <div className="panel rise p-4" data-testid="season-stats">
-      <h2 className="font-mono text-[13px] font-bold tracking-[0.12em] text-ink">YOUR SEASON</h2>
+      <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">YOUR SEASON</h2>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Tile
           testId="season-average"
@@ -93,18 +94,27 @@ export default function SeasonStats({
                     {Math.abs(openNet)} so far)
                   </>
                 )}
-                . Raw points, starting or not, each move on its own; not points banked. Wildcard and Free Hit
-                weeks left out.
+.
               </>
             );
           })()}
         </p>
       )}
+      {payback && (
+        <Note label="How transfers are counted">
+          Raw points, starting or not, each move on its own; not points banked. Wildcard and Free Hit weeks left out.
+        </Note>
+      )}
 
       {c && weeks.length > 0 && (
-        <div className="mt-3 border-t border-line pt-3">
-          <div className="flex items-baseline justify-between gap-2">
+        <details className="mt-3 border-t border-line" data-testid="season-captains">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
             <span className="eyebrow">Captain each GW</span>
+            <span className="text-xs text-ink-soft">
+              top scorer {c.bestPicked} of {c.weeks} <span aria-hidden>▾</span>
+            </span>
+          </summary>
+          <div className="flex items-baseline justify-end gap-2">
             <span className="flex items-center gap-3 text-xs text-ink-faint">
               <span><span className="inline-block h-0.5 w-3 rounded-full bg-[var(--accent)] align-middle" /> yours</span>
               <span><span className="inline-block w-3 border-t border-dashed border-[var(--ink-soft)] align-middle" /> best in XI</span>
@@ -174,7 +184,7 @@ export default function SeasonStats({
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
     </div>
   );

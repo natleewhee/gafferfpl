@@ -1,7 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { chipChecklist } from "../../src/lib/chips";
+import { openFold } from "./folds";
 import { compactRank } from "../../src/lib/rankChart";
 
 /* Smoke tests for the screens that have broken before. They use the app's own
@@ -96,7 +96,7 @@ async function open(page: Page) {
 }
 
 /** Opens the team bar's overflow menu and taps one item ("Copy link" or "Change team"). */
-async function openTeamMenu(page: Page, item: "Copy link" | "Invite a friend" | "Change team" | "Report a problem" | "About GafferFPL") {
+async function openTeamMenu(page: Page, item: "Copy link" | "Invite a friend" | "Change team" | "Model track record" | "Report a problem" | "About GafferFPL") {
   await page.getByRole("button", { name: "Team options" }).click();
   await page.getByRole("menuitem", { name: item }).click();
 }
@@ -208,7 +208,7 @@ test.describe("Live tab", () => {
     const poll = { current: "a" as "a" | "b" };
     await mockLive(page, poll);
     await open(page);
-    await expect(page.getByText("appear here live while this page is open")).toBeVisible();
+    await expect(page.getByText("What just happened")).toHaveCount(0); // nothing to say yet, so no empty box
     poll.current = "b";
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     const feed = page.getByText("What just happened").locator("..");
@@ -278,6 +278,7 @@ test.describe("Squad and Scenarios tabs", () => {
     await mockLive(page, { current: "a" });
     await open(page);
     await openTab(page, "Scenarios");
+    await openFold(page, "multi-week-plan");
     const row = page.locator('[data-testid^="plan-row-"]').first();
     await row.scrollIntoViewIfNeeded();
     await row.click();
@@ -290,6 +291,7 @@ test.describe("Squad and Scenarios tabs", () => {
     await mockLive(page, { current: "a" });
     await open(page);
     await openTab(page, "Scenarios");
+    await openFold(page, "multi-week-plan");
     const rows = page.locator('[data-testid^="plan-row-"]');
     expect(await rows.count()).toBeGreaterThan(0);
     for (const r of await rows.all()) await expect(r).toHaveAttribute("aria-expanded", "false");
@@ -332,6 +334,7 @@ test.describe("Squad and Scenarios tabs", () => {
     });
     await mockLive(page, { current: "a" });
     await page.goto("/?tab=scenarios");
+    await openFold(page, "multi-week-plan");
     const row = page.locator('[data-testid^="plan-row-"]').first();
     await row.waitFor();
     const pitch = row.locator("xpath=..").getByTestId("pitch3d"); // this row's own pitch
@@ -351,6 +354,7 @@ test.describe("Squad and Scenarios tabs", () => {
       });
       await mockLive(page, { current: "a" });
       await page.goto("/?tab=scenarios");
+      await openFold(page, "multi-week-plan");
       const row = page.locator('[data-testid^="plan-row-"]', { hasText: /\d transfers?/ }).first();
       await row.waitFor();
       await row.scrollIntoViewIfNeeded();
@@ -585,15 +589,17 @@ test.describe("Rebuild now", () => {
     );
     await mockLive(page, { current: "a" });
     await open(page);
-    await openTab(page, "Squad");
+    await openTeamMenu(page, "Model track record"); // rarely needed, so it sits in the header menu
     const box = page.getByTestId("rebuild").first();
-    // it is rarely needed, so it sits at the bottom of the Squad tab, under the pitch
-    await box.scrollIntoViewIfNeeded();
-    const scene = await visibleScene(page);
-    expect((await box.boundingBox())!.y).toBeGreaterThan((await scene.boundingBox())!.y);
     await box.getByRole("button", { name: "Rebuild now" }).click();
     await expect(box).toContainText("Rebuilding the forecast now");
     await expect(box.getByRole("button")).toBeDisabled(); // a short cool-down, so it can't be mashed
+    // closing the sheet doesn't lose the answer or the cool-down
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("model-sheet")).toHaveCount(0);
+    await openTeamMenu(page, "Model track record");
+    await expect(box).toContainText("Rebuilding the forecast now");
+    await expect(box.getByRole("button")).toBeDisabled();
   });
 
   test("explains why when GitHub won't start one", async ({ page }) => {
@@ -605,7 +611,7 @@ test.describe("Rebuild now", () => {
     );
     await mockLive(page, { current: "a" });
     await open(page);
-    await openTab(page, "Squad");
+    await openTeamMenu(page, "Model track record"); // rarely needed, so it sits in the header menu
     const box = page.getByTestId("rebuild").first();
     await box.getByRole("button", { name: "Rebuild now" }).click();
     await expect(box).toContainText("next daily rebuild");
@@ -966,7 +972,7 @@ test.describe("Team bar overflow menu", () => {
     await page.keyboard.press("Enter");
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     const items = page.getByRole("menuitem");
-    await expect(items).toHaveText(["Copy link", "Invite a friend", "Change team", "Report a problem", "About GafferFPL"]);
+    await expect(items).toHaveText(["Copy link", "Invite a friend", "Change team", "Model track record", "Report a problem", "About GafferFPL"]);
     for (const box of await items.all()) expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(items.first()).toBeFocused(); // keyboard lands inside the menu
     await page.keyboard.press("ArrowDown");
@@ -1190,7 +1196,7 @@ test.describe("Chrome height", () => {
       expect(box.height).toBeLessThan(40); // one text line plus padding, never wrapped
       expect((await page.getByRole("banner").boundingBox())!.height).toBeLessThan(66); // the menu button does not grow the header
       expect((await page.getByTestId("team-bar").boundingBox())!.height).toBeLessThan(40);
-      await expect(banner).not.toContainText(/\bC\s+\w/); // the captain is on the pitch and in the checklist
+      await expect(banner).not.toContainText(/\bC\s+\w/); // the captain is on the pitch and in At a glance
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       await page.screenshot({ path: `test-results/chrome-${width}.png`, clip: { x: 0, y: 0, width, height: 360 } });
     });
@@ -1335,29 +1341,16 @@ test.describe("Screens say things once", () => {
     await expect(page.getByText(/GW\d+ result/)).toHaveCount(0);
   });
 
-  test("chips are listed once on the Squad tab, in the deadline checklist", async ({ page }) => {
-    await page.clock.install({ time: Date.parse(latestDeadline()) - 5 * 3_600_000 });
-    await mockLive(page, { current: "a" });
-    await open(page);
-    await openTab(page, "Squad");
-    // scoped to the checklist panel: page-wide text (team bar, manager names) varies by environment
-    const checklist = page.locator(".panel").filter({ has: page.getByRole("heading", { name: /this week.s decisions/i }) });
-    await expect(checklist.getByText("Chips", { exact: true })).toHaveCount(1);
-    // the owner's chips are spent as the season goes, so the wording comes from the committed forecast
-    // (tests/unit covers the wording itself)
-    const { chips, targetGameweek } = latestForecast();
-    await expect(checklist.getByText(chipChecklist(chips, targetGameweek).detail)).toHaveCount(1);
-    await expect(checklist.getByText(/manager chip/i)).toHaveCount(0);
-  });
-
   test("a guest's chips come from their own forecast, not the owner's", async ({ page, context }) => {
     await context.clearCookies();
     // the newest committed forecast, matching the clock below (an older week's forecast reads as out of date)
     const forecast = latestForecast();
-    // this guest has spent only the first Wildcard, whatever the owner has played
-    forecast.chips = forecast.chips.map((c: { name: string; window: { start: number } }) => {
-      const open = c.window.start < 20 && c.name !== "wildcard";
-      return { ...c, used: c.window.start < 20 && !open, availableNow: open };
+    // this guest holds only a Bench Boost, on its last week, whatever the owner has played
+    const gw = forecast.targetGameweek;
+    forecast.chips = forecast.chips.map((c: { name: string; window: { start: number; stop: number } }) => {
+      const current = c.window.start <= gw && gw <= c.window.stop;
+      const open = current && c.name === "bboost";
+      return { ...c, used: current && !open, availableNow: open, ...(open ? { expiresGw: gw } : {}) };
     });
     forecast.teamName = "Guest FC";
     await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(forecast) }));
@@ -1365,136 +1358,10 @@ test.describe("Screens say things once", () => {
     await mockLive(page, { current: "a" });
     await page.goto("/?team=999111");
     await expect(page.getByText("Guest FC").first()).toBeVisible();
-    const checklist = page.locator(".panel").filter({ has: page.getByRole("heading", { name: /this week.s decisions/i }) });
-    await expect(checklist.getByText(/3 first-half chips left \(Free Hit, Bench Boost, Triple Captain\)/)).toBeVisible();
-  });
-});
-
-test.describe("Suspension / loan-ban risk", () => {
-  // Guest path: a ?team= link for a team that is not the saved one is served by
-  // /api/forecast. Mock that with the committed forecast plus FPL-style risks.
-  test("the deadline checklist quotes FPL's risk wording for a guest team", async ({ page }) => {
-    const dir = join(__dirname, "..", "..", "data", "forecast");
-    const newest = readdirSync(dir).filter((f) => /^gw\d+\.json$/.test(f)).sort((a, b) => Number(b.match(/\d+/)![0]) - Number(a.match(/\d+/)![0]))[0];
-    const fc = JSON.parse(readFileSync(join(dir, newest), "utf8"));
-    const note = "This player currently has 4 Premier League yellow cards and will face a 1-match suspension on receiving their next.";
-    for (const p of fc.squad.players) p.availability = { ...p.availability, risks: [] };
-    fc.squad.players[0].availability = { ...fc.squad.players[0].availability, risks: [{ kind: "suspension_risk", gameweek: null, notes: note }] };
-    const name = fc.squad.players[0].webName;
-    await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
-    await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fc) }));
-    await mockLive(page, { current: "a" });
-    await page.goto("/?team=999999&tab=squad");
-    const row = page.getByText("Suspension / loan-ban risk (FPL)");
-    await expect(row).toBeVisible();
-    // short copy by default; FPL's own sentence is one tap away
-    await expect(page.getByText(`${name}: one yellow from a ban (FPL)`)).toBeVisible();
-    await expect(page.getByText(`${name}: ${note}`)).toHaveCount(0);
-    await page.getByRole("button", { name: new RegExp(`^${name}: one yellow`) }).click();
-    await expect(page.getByText(`${name}: ${note}`)).toBeVisible();
-    // an actionable row stays expanded: the all-clear line does not list suspension
-    await expect(page.getByTestId("checklist-all-clear")).not.toContainText("suspension");
-  });
-
-  test("FPL's sentence is shown once for every player it applies to, not repeated per player", async ({ page }) => {
-    const dir = join(__dirname, "..", "..", "data", "forecast");
-    const newest = readdirSync(dir).filter((f) => /^gw\d+\.json$/.test(f)).sort((a, b) => Number(b.match(/\d+/)![0]) - Number(a.match(/\d+/)![0]))[0];
-    const fc = JSON.parse(readFileSync(join(dir, newest), "utf8"));
-    const note = "This player currently has 4 Premier League yellow cards and will face a 1-match suspension on receiving their next.";
-    for (const p of fc.squad.players) p.availability = { ...p.availability, risks: [] };
-    for (const i of [0, 1]) fc.squad.players[i].availability = { ...fc.squad.players[i].availability, risks: [{ kind: "suspension_risk", gameweek: null, notes: note }] };
-    const [a, b] = [fc.squad.players[0].webName, fc.squad.players[1].webName];
-    await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
-    await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fc) }));
-    await mockLive(page, { current: "a" });
-    await page.goto("/?team=999998&tab=squad");
-    await page.getByRole("button", { name: new RegExp(`^${a}, ${b}: one yellow`) }).click();
-    const wording = page.locator("#checklist-risk-wording li");
-    await expect(wording).toHaveCount(1);
-    await expect(wording.first()).toHaveText(`${a}, ${b}: ${note}`);
-  });
-
-  test("a forecast built before the risk field existed does not say 'no risk'", async ({ page }) => {
-    // Strip `risks` from the newest committed forecast (the nightly build now carries it) so this
-    // keeps testing the old shape: the row must not claim FPL flags none.
-    const dir = join(__dirname, "..", "..", "data", "forecast");
-    const newest = readdirSync(dir).filter((f) => /^gw\d+\.json$/.test(f)).sort((a, b) => Number(b.match(/\d+/)![0]) - Number(a.match(/\d+/)![0]))[0];
-    const fc = JSON.parse(readFileSync(join(dir, newest), "utf8"));
-    for (const p of fc.squad.players) if (p.availability) delete p.availability.risks;
-    await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
-    await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fc) }));
-    await mockLive(page, { current: "a" });
-    await page.goto("/?team=999999&tab=squad");
-    await expect(page.getByText("Suspension / loan-ban risk (FPL)")).toBeVisible();
-    const riskBox = page.locator("div.flex.items-start", { has: page.getByText("Suspension / loan-ban risk (FPL)", { exact: true }) });
-    await expect(riskBox).toContainText("Not in this build yet");
-    await expect(page.getByText(/FPL flags no suspension or loan-ban risk/)).toHaveCount(0);
-  });
-
-  test("the row says FPL flags none when the forecast carries an empty risk list", async ({ page }) => {
-    const dir = join(__dirname, "..", "..", "data", "forecast");
-    const newest = readdirSync(dir).filter((f) => /^gw\d+\.json$/.test(f)).sort((a, b) => Number(b.match(/\d+/)![0]) - Number(a.match(/\d+/)![0]))[0];
-    const fc = JSON.parse(readFileSync(join(dir, newest), "utf8"));
-    for (const p of fc.squad.players) p.availability = { ...p.availability, risks: [] };
-    await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
-    await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fc) }));
-    await mockLive(page, { current: "a" });
-    await page.goto("/?team=999999&tab=squad");
-    const clear = page.getByTestId("checklist-all-clear");
-    await expect(clear).toContainText("no suspension or loan-ban flags");
-    await clear.click();
-    await expect(page.getByText(/FPL flags no suspension or loan-ban risk in your squad/)).toBeVisible();
-  });
-});
-
-test.describe("Price changes (FPL)", () => {
-  const newestForecast = () => {
-    const dir = join(__dirname, "..", "..", "data", "forecast");
-    const newest = readdirSync(dir).filter((f) => /^gw\d+\.json$/.test(f)).sort((a, b) => Number(b.match(/\d+/)![0]) - Number(a.match(/\d+/)![0]))[0];
-    return JSON.parse(readFileSync(join(dir, newest), "utf8"));
-  };
-  const priceRowBox = (page: Page) =>
-    page.locator("div.flex.items-start", { has: page.getByText("Price changes (FPL)", { exact: true }) });
-  const quiet = { percent: 3, likelihood: 0, hourlyRate: 0, changeThisGw: 0, netTransfers: 100 };
-
-  test("quotes FPL's price signals for a guest team", async ({ page }) => {
-    const fc = newestForecast();
-    for (const p of fc.squad.players) p.priceWatch = quiet;
-    fc.squad.players[0].priceWatch = { ...quiet, percent: 96.5, likelihood: 4, netTransfers: 24380 };
-    fc.squad.players[1].priceWatch = { ...quiet, percent: -99.3, likelihood: -5, netTransfers: -4602 };
-    const [a, b] = [fc.squad.players[0].webName, fc.squad.players[1].webName];
-    await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
-    await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fc) }));
-    await mockLive(page, { current: "a" });
-    await page.goto("/?team=999999&tab=squad");
-    await expect(page.getByText("Price changes (FPL)")).toBeVisible();
-    await expect(priceRowBox(page)).toContainText(`Price may fall: ${b} 99% of the way, -5k net transfers this GW.`);
-    await expect(priceRowBox(page)).toContainText(`Price may rise: ${a} 97% of the way, +24k net transfers this GW.`);
-  });
-
-  test("says none are near a change when the data is there and quiet", async ({ page }) => {
-    const fc = newestForecast();
-    for (const p of fc.squad.players) p.priceWatch = quiet;
-    await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
-    await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fc) }));
-    await mockLive(page, { current: "a" });
-    await page.goto("/?team=999999&tab=squad");
-    const clear = page.getByTestId("checklist-all-clear");
-    await expect(clear).toContainText("none near a price change");
-    await clear.click();
-    await expect(page.getByText(/FPL data shows none of your 15 near a price change/)).toBeVisible();
-  });
-
-  test("a forecast built before the price fields existed shows a neutral row, not 'no change'", async ({ page }) => {
-    const fc = newestForecast();
-    for (const p of fc.squad.players) delete p.priceWatch;
-    await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
-    await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fc) }));
-    await mockLive(page, { current: "a" });
-    await page.goto("/?team=999999&tab=squad");
-    await expect(page.getByText("Price changes (FPL)")).toBeVisible();
-    await expect(priceRowBox(page)).toContainText("Not in this build yet");
-    await expect(priceRowBox(page)).not.toContainText(/near a price change/);
+    const digest = page.getByTestId("next-digest");
+    await expect(digest).toBeVisible();
+    await expect(digest.getByTestId("digest-chips")).toContainText("Bench Boost");
+    await expect(digest).not.toContainText("Triple Captain");
   });
 });
 
@@ -1505,13 +1372,13 @@ test.describe("Opens on the right view for the week", () => {
   // after this week's games are all over (2.5 hours after the last kickoff) and before next week's deadline
   const between = () => Math.min(liveWeekLastKickoff() + 3 * 3_600_000, Date.parse(latestDeadline()) - 3_600_000);
 
-  test("before the deadline it opens on Team · Next with the week's decisions", async ({ page }) => {
+  test("before the deadline it opens on Team · Next with the week at a glance", async ({ page }) => {
     await page.clock.install({ time: between() });
     await mockLive(page, { current: "a" });
     await page.goto("/");
     await expect(activeTab(page)).toHaveText("Team");
     await pressed(page, "Next");
-    await expect(page.getByText("THIS WEEK’S DECISIONS")).toBeVisible();
+    await expect(page.getByTestId("next-digest")).toBeVisible();
   });
 
   test("while this week's games are still being played it opens on Now", async ({ page }) => {
@@ -2344,7 +2211,7 @@ test.describe("What could still move your rank", () => {
       expect(await y(card.getByTestId("still-to-play-count"))).toBeLessThan(await y(card.getByTestId("next-up")));
       expect(await y(card.getByTestId("next-up"))).toBeLessThan(await y(card.locator("li").first()));
       // one explainer row, not two
-      await expect(page.locator("details > summary", { hasText: /worked out/ })).toHaveCount(1);
+      await expect(page.getByTestId("live-panel").locator("details > summary", { hasText: /worked out/ })).toHaveCount(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       await card.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `test-results/still-to-play-${width}.png` });
@@ -2375,7 +2242,7 @@ test.describe("What could still move your rank", () => {
   test("the one explainer row holds the safety score and the rank estimate", async ({ page }) => {
     await mockThreats(page, []);
     await page.goto("/?tab=live");
-    const details = page.locator("details", { hasText: /worked out/ });
+    const details = page.getByTestId("live-panel").locator("details", { hasText: /worked out/ });
     await expect(details).toHaveCount(1);
     await details.locator("summary").click();
     await expect(details).toContainText("par");
@@ -2423,7 +2290,7 @@ test.describe("Guest teams", () => {
 
   // This only proves the client renders a record-less forecast; that the server omits the record is
   // covered by tests/test_forecast_api.py.
-  test("neither guest nor owner sees the model's out-of-sample record; only the owner sees par calibration", async ({ page, context }) => {
+  test("neither guest nor owner sees the model's out-of-sample record or par calibration", async ({ page, context }) => {
     await page.route("**/api/forecast*", (route) =>
       route.fulfill({ contentType: "application/json", body: JSON.stringify(guestForecast()) }),
     );
@@ -2436,7 +2303,8 @@ test.describe("Guest teams", () => {
 
     await context.addCookies([{ name: "fpl_team_id", value: OWNER, url: ORIGIN }]);
     await page.goto("/?tab=squad");
-    await expect(page.getByText(/Par calibration/).first()).toBeAttached();
+    await expect(page.getByTestId("next-pitch")).toBeAttached();
+    await expect(page.getByText(/Par calibration/)).toHaveCount(0);
     await expect(page.getByText(/Out-of-sample/)).toHaveCount(0);
   });
 

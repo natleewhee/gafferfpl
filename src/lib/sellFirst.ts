@@ -1,9 +1,8 @@
 import type { Forecast } from "./snapshots";
-import { buildTicker, type TickerRow } from "./fixtureTicker";
+import { type TickerRow } from "./fixtureTicker";
 import { BENCH_TOP, positionBars, weakestRuns, type WeakRun } from "./weakestRuns";
 
-/* The fixture ticker's "furthest below the top 20 at their position", as one call: shared by the ticker
- * (which also needs its rows) and the week digest's Sell first row, so the two never disagree. */
+/* The fixture ticker's "furthest below the top 20 at their position", as one call. */
 
 export const SELL_HORIZON = 5;
 
@@ -28,17 +27,6 @@ export function sellFirstFrom(
         : upcoming.map((u) => u.players.find((p) => p.id === r.id)?.projectedPoints ?? null),
     bars,
   );
-}
-
-/** For callers without ticker rows: builds them the ticker's way. */
-export function sellFirst(
-  forecast: Pick<Forecast, "squad" | "upcoming" | "pool">,
-  swaps: Parameters<typeof buildTicker>[1],
-  lineup: Parameters<typeof buildTicker>[3],
-  pool: Forecast["pool"] | undefined,
-): { weak: WeakRun[]; gameweeks: number[] } {
-  const { gameweeks, rows } = buildTicker(forecast, swaps, SELL_HORIZON, lineup);
-  return { weak: sellFirstFrom(forecast, rows, gameweeks, pool), gameweeks };
 }
 
 export { BENCH_TOP };

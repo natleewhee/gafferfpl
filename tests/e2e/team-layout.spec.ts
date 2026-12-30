@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { beforeDeadline } from "./beforeDeadline";
 
 /* Team tab, since 11 Dec: Now is "how am I doing" (live, recap, season, history), Next is "what to
- * do" (the model's pitch first, then the decisions behind it). */
+ * do" (the model's pitch first, then the closed cards behind it). */
 
 const OWNER = "1168513";
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
@@ -17,8 +17,8 @@ test.beforeEach(async ({ context, page }) => {
   await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
 });
 
-test("Now holds the season and its history; Next opens on the pitch, before the checklist", async ({ page }) => {
-  await page.clock.install({ time: beforeDeadline() }); // the checklist shows only before the deadline
+test("Now holds the season and its history; Next opens on the answers, then the pitch", async ({ page }) => {
+  await page.clock.install({ time: beforeDeadline() }); // At a glance shows only before the deadline
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/?tab=squad");
   const now = page.locator("[data-team-half='now']");
@@ -28,11 +28,18 @@ test("Now holds the season and its history; Next opens on the pitch, before the 
   await expect(next.getByTestId("season-stats")).toHaveCount(0);
   await expect(next.getByTestId("history-scroller")).toHaveCount(0);
 
-  // in Next, the pitch comes before This week's decisions
+  // in Next: the answers, the pitch, then the captain options closed
+  const y = async (l: import("@playwright/test").Locator) => (await l.boundingBox())!.y;
+  const glance = next.getByTestId("next-digest");
   const bench = next.getByTestId("pitch-bench").first();
-  const checklist = next.getByRole("heading", { name: /this week.s decisions/i });
-  await expect(checklist).toBeVisible();
-  expect((await bench.boundingBox())!.y).toBeLessThan((await checklist.boundingBox())!.y);
+  const captain = next.getByTestId("captain-fold");
+  await expect(glance).toBeVisible();
+  expect(await y(glance)).toBeLessThan(await y(bench));
+  expect(await y(bench)).toBeLessThan(await y(captain));
+  await expect(captain).not.toHaveAttribute("open", "");
+  // cut as clutter (Nat, 30 Dec): the page stays short
+  await expect(next.getByText(/this week.s decisions|par calibration/i)).toHaveCount(0);
+  await expect(next.getByTestId("rebuild")).toHaveCount(0);
 });
 
 test("switching to Now shows the rank chart scrolled to the latest week", async ({ page }) => {

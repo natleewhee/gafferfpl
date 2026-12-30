@@ -57,14 +57,8 @@ export function NextUpLines({ rows }: { rows: TrackerRow[] }) {
   );
 }
 
-export function LiveFeed({ feed, showEmpty }: { feed: FeedItem[]; showEmpty: boolean }) {
-  if (!feed.length) {
-    return showEmpty ? (
-      <p className="mb-2 text-xs leading-snug text-ink-faint">
-        Goals, assists, cards and bonus appear here live while this page is open.
-      </p>
-    ) : null;
-  }
+export function LiveFeed({ feed }: { feed: FeedItem[] }) {
+  if (!feed.length) return null;
   return (
     <div className="mb-2 rounded-xl border border-line px-3 py-2">
       <p className="eyebrow mb-1">What just happened</p>

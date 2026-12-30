@@ -1,7 +1,8 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeDeadline } from "./beforeDeadline";
+import { openFold } from "./folds";
 
 /** the model's variance factor (src/lib/fieldEdge.ts OVERDISPERSION), restated so the test checks it */
 const OVERDISPERSION = 3;
@@ -51,15 +52,28 @@ test.beforeEach(async ({ context, page }) => {
   await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/?tab=squad");
-  await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
 });
 
-test("the edge, threats and edges match the data, and the card sits under the pitch", async ({ page }) => {
+const openNext = async (page: Page) => {
+  await page.goto("/?tab=squad");
+  await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
+};
+/** The card is on Scenarios, closed, under the transfer options. */
+const openCard = async (page: Page) => {
+  await page.goto("/?tab=scenarios");
+  return openFold(page, "next-vs-field");
+};
+
+test("the edge, threats and edges match the data, and At a glance leads to the card", async ({ page }) => {
   const { fc, eo, eoGw, edgeOf, pBeat } = load();
+  await openNext(page);
+  // At a glance carries the edge, and a tap opens the card on Scenarios
+  const row = page.getByTestId("digest-field");
+  await expect(row).toContainText(`${sgn(edgeOf(fc.squad.startingXi, fc.captain.id))} xP vs the Top 1k`);
+  await row.click();
+  await expect(page.getByRole("tab", { name: "Scenarios" })).toHaveAttribute("aria-selected", "true");
   const card = page.getByTestId("next-vs-field");
-  await expect(card).toBeVisible();
-  await expect(card.getByRole("heading", { level: 2 })).toHaveText(`GW${fc.targetGameweek} VS THE TOP 1K`);
+  await expect(card).toHaveAttribute("open", "");
   await expect(card).toContainText(`GW${eoGw}’s Top 1k picks (${eo.n.toLocaleString("en-GB")} managers)`);
   await expect(card.getByTestId("field-edge")).toHaveText(sgn(edgeOf(fc.squad.startingXi, fc.captain.id)));
   await expect(card.getByTestId("field-pbeat")).toHaveText(`${pBeat(fc.squad.startingXi, fc.captain.id)}%`);
@@ -70,19 +84,6 @@ test("the edge, threats and edges match the data, and the card sits under the pi
   expect(tp, threat).toBeTruthy();
   expect(xi.has(tp.id)).toBe(false);
   expect(eo.eo[String(tp.id)]).toBeGreaterThan(0);
-  // under the pitch, above the decisions
-  const next = page.locator("[data-team-half='next']");
-  const [pitch, c, decisions] = await Promise.all([
-    next.getByText(/^MODEL · GW/).first().boundingBox(),
-    card.boundingBox(),
-    next.getByTestId("decisions").boundingBox(),
-  ]);
-  expect(c!.y).toBeGreaterThan(pitch!.y);
-  expect(decisions!.y).toBeGreaterThan(c!.y);
-  // the digest carries the same edge and the same top threat
-  const row = page.getByTestId("digest-field");
-  await expect(row).toContainText(`${sgn(edgeOf(fc.squad.startingXi, fc.captain.id))} xP vs the Top 1k`);
-  await expect(row).toContainText(`biggest threat ${threat}`);
 });
 
 test("each one-week transfer option is scored against the field, from its own XI and captain", async ({ page }) => {
@@ -90,6 +91,7 @@ test("each one-week transfer option is scored against the field, from its own XI
   const week = fc.scenarios.byHorizon["1"];
   const roll = week.find((s: { transfersIn: unknown[] }) => s.transfersIn.length === 0);
   test.skip(!roll || week.length < 2, "no roll and move in this forecast");
+  await openCard(page);
   const opts = page.getByTestId("field-option");
   await expect(opts).toHaveCount(week.length); // once the pool has arrived
   const rollEdge = edgeOf(roll.xiByGw[0], roll.captainByGw[0], roll.hitCost);
@@ -105,6 +107,8 @@ test("each one-week transfer option is scored against the field, from its own XI
 
 test("each captain candidate shows the Top 1k's captaincy and the chance to beat them with him (C)", async ({ page }) => {
   const { fc, eo, pBeat } = load();
+  await openNext(page);
+  await openFold(page, "captain-fold");
   const list = page.getByTestId("captain-shortlist");
   await expect(list).toBeVisible();
   const rows = list.locator("li");
@@ -123,6 +127,7 @@ test("each captain candidate shows the Top 1k's captaincy and the chance to beat
 
 test("against the average manager: the overall sample's edge and the chance to beat the week's average", async ({ page }) => {
   const { fc, eo, eoGw, edgeOf, pBeat } = load("overall");
+  await openCard(page);
   const line = page.getByTestId("field-average");
   await expect(line).toBeVisible();
   await expect(line).toContainText(`${eo.n.toLocaleString("en-GB")}-manager sample, GW${eoGw} picks`);

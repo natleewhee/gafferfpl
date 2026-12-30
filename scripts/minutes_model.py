@@ -28,10 +28,15 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 import urllib.error
 import urllib.request
 from io import StringIO
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from engine.live import match_minutes  # noqa: E402
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 ROLLING_WINDOW = 5  # matches compute_forecast's dumb-slice window for now
@@ -185,24 +190,6 @@ def minutes_per_appearance(prior: float, minutes: list[int]) -> float:
     return (sum(played) + PRIOR_APPEARANCE_WEIGHT * min(MAX_MATCH_MINUTES, prior)) / (
         len(played) + PRIOR_APPEARANCE_WEIGHT
     )
-
-
-def match_minutes(element: dict) -> list[int]:
-    """One event-live element's minutes, one entry per MATCH.
-
-    `stats` sums a double gameweek, so two full matches read as one 180-minute game and
-    expectedMinutes (a per-match figure downstream) went as high as 110. `explain` keeps the matches
-    apart. A blank gameweek has no matches, so it gives no rows rather than a 0 that reads as "was
-    left out". Falls back to the summed row if `explain` is missing or doesn't add up."""
-    total = element.get("stats", {}).get("minutes", 0) or 0
-    explain = element.get("explain")
-    if explain is None:
-        return [total]
-    per_match = [
-        sum(s.get("value", 0) for s in fixture.get("stats", []) if s.get("identifier") == "minutes")
-        for fixture in explain
-    ]
-    return per_match if sum(per_match) == total else [total]
 
 
 def shrunk_appearance_rate(appearances: int, games: int, position_rate: float) -> float:

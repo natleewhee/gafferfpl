@@ -3,10 +3,10 @@
 import json
 
 import scripts.minutes_model as mm
+from engine.live import match_minutes
 from scripts.minutes_model import (
     MINUTES_SHRINKAGE_GAMES,
     PRIOR_APPEARANCE_WEIGHT,
-    match_minutes,
     minutes_per_appearance,
     personal_prior_minutes,
     personal_start_rate,

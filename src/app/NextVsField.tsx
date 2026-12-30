@@ -1,5 +1,6 @@
 "use client";
 
+import { Fold, Note } from "./Fold";
 import type { Forecast } from "@/lib/snapshots";
 import { fieldEdge, signed, type EdgeRow, type FieldNext } from "@/lib/fieldEdge";
 
@@ -81,16 +82,12 @@ export default function NextVsField({
     o.scenario.transfersIn.length === 0 ? "Roll the transfer" : o.scenario.transfersIn.map((p) => p.webName).join(", ");
 
   return (
-    <section className="panel rise p-3 sm:p-4" aria-labelledby="next-vs-field-title" data-testid="next-vs-field">
-      <h2 id="next-vs-field-title" className="font-mono text-[13px] font-bold tracking-[0.12em] text-ink">
-        GW{forecast.targetGameweek} VS THE TOP 1K
-      </h2>
-      <p className="mt-0.5 text-xs text-ink-faint">
-        Expected, against GW{next.eoGw}&rsquo;s Top 1k picks ({next.n.toLocaleString("en-GB")} managers): their
-        ownership moves a little each week.
-      </p>
-
-      <div className="mt-3 flex items-end gap-3">
+    <Fold
+      testId="next-vs-field"
+      title="Vs the Top 1k"
+      summary={bestRank ? `${label(bestRank)} ${pct(bestRank.edge!.pBeat)} to beat them` : `${signed(base.edge)} xP`}
+    >
+      <div className="flex items-end gap-3">
         <span
           className="font-mono text-3xl font-bold leading-none tabular-nums"
           style={{ color: base.edge >= 0 ? "var(--up)" : "var(--down)" }}
@@ -129,11 +126,6 @@ export default function NextVsField({
           <Rows rows={base.edges.slice(0, 3)} tone="up" />
         </div>
       </div>
-      <p className="mt-1 text-xs text-ink-faint">
-        Columns: Top 1k ownership, captaincy counted twice (so a favourite can top 100%) · xP · what he&rsquo;s worth to
-        you against them.
-      </p>
-
       {roll && moves.length > 0 && (
         <div className="mt-3 border-t border-[var(--line)] pt-2" data-testid="field-transfers">
           <h3 className="eyebrow mb-1">This week&rsquo;s transfer options, against the field</h3>
@@ -152,10 +144,6 @@ export default function NextVsField({
                 </li>
               ))}
           </ul>
-          <p className="mt-1 text-xs text-ink-faint">
-            xP gained over rolling, and the chance of beating the Top 1k&rsquo;s average this week. The chance assumes
-            each player&rsquo;s points vary about three times as much as a plain count with his xP as its average (the model&rsquo;s own misses so far), so read it as a comparison, not a forecast.
-          </p>
           {bestRank && bestPoints && bestRank !== bestPoints && (
             <p className="mt-1.5 text-xs text-[var(--warn)]" data-testid="field-split">
               Chasing rank, {label(bestRank)} gives the best chance against the field ({pct(bestRank.edge!.pBeat)}), ahead of
@@ -164,6 +152,18 @@ export default function NextVsField({
           )}
         </div>
       )}
-    </section>
+      <Note label="How this is worked out">
+        <p>
+          Expected points against GW{next.eoGw}&rsquo;s Top 1k picks ({next.n.toLocaleString("en-GB")} managers); their
+          ownership moves a little each week. Player columns: Top 1k ownership, captaincy counted twice (so a favourite
+          can top 100%) · xP · what he&rsquo;s worth to you against them.
+        </p>
+        <p className="mt-1">
+          Transfers show the xP gained over rolling and the chance of beating the Top 1k&rsquo;s average this week. The
+          chance assumes each player&rsquo;s points vary about three times as much as a plain count with his xP as its
+          average (the model&rsquo;s own misses so far), so read it as a comparison, not a forecast.
+        </p>
+      </Note>
+    </Fold>
   );
 }

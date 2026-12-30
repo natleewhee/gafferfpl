@@ -27,6 +27,7 @@ from engine.config import (
     UNKNOWN_RETURN_WEEKS,
 )
 from engine.history import ARCHIVE_RATE_KEYS
+from engine.live import match_minutes
 
 UNAVAILABLE_STATUSES = {"i", "s", "u", "n"}  # injured, suspended, unavailable, not in squad
 # The subset that won't come back this season on its own: "u" (left the club,
@@ -201,11 +202,15 @@ def build_feature_frame(
     for payload in recent:
         for el in payload.get("elements", []):
             stats = el.get("stats", {})
+            # a double gameweek's totals cover two matches, a blank's none: count matches, so every
+            # average below is per match (as it is in the backtest, whose archive has a row per match)
+            minutes = match_minutes(el)
             games_by_id.setdefault(el["id"], []).append(
                 (
                     _to_number(stats.get("total_points")),
-                    _to_number(stats.get("minutes")),
                     _to_number(stats.get("ict_index")),
+                    len(minutes),
+                    sum(1 for m in minutes if (_to_number(m) or 0) > 0),
                 )
             )
 
@@ -213,8 +218,8 @@ def build_feature_frame(
     for player in players:
         pid = player["id"]
         games = games_by_id.get(pid, [])
-        appearances = [(tp, ict) for tp, mn, ict in games if (mn or 0) > 0 and tp is not None]
-        form_pts = [tp for tp, _, _ in games if tp is not None]
+        appearances = [(tp, ict, played) for tp, ict, _, played in games if played and tp is not None]
+        form = [(tp, matches) for tp, _, matches, _ in games if matches and tp is not None]
         raw.append(
             {
                 "player_id": pid,
@@ -222,13 +227,13 @@ def build_feature_frame(
                 "team": player["team"],
                 "price": player.get("now_cost", 0) / 10,
                 "cold_start": bool(is_cold_start(pid)),
-                "games_recent": len(games),
-                "_app_n": len(appearances),
-                "_app_pts": float(sum(tp for tp, _ in appearances)),
-                "_app_ict": float(sum(ict for _, ict in appearances if ict is not None)),
-                "_app_ict_n": sum(1 for _, ict in appearances if ict is not None),
-                "_form_n": len(form_pts),
-                "_form_sum": float(sum(form_pts)),
+                "games_recent": sum(matches for _, _, matches, _ in games),
+                "_app_n": sum(played for _, _, played in appearances),
+                "_app_pts": float(sum(tp for tp, _, _ in appearances)),
+                "_app_ict": float(sum(ict for _, ict, _ in appearances if ict is not None)),
+                "_app_ict_n": sum(played for _, ict, played in appearances if ict is not None),
+                "_form_n": sum(matches for _, matches in form),
+                "_form_sum": float(sum(tp for tp, _ in form)),
             }
         )
 

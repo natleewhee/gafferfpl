@@ -50,7 +50,7 @@ export default function DeadlineBanner({
       role="status"
       data-testid="deadline-banner"
       data-tone={tone.key}
-      className="mx-1 mt-1 flex items-center gap-x-2 overflow-hidden whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs"
+      className="mx-1 mt-1 flex items-center gap-x-2 overflow-hidden whitespace-nowrap rounded-lg border px-3 py-1.5 text-[13px]"
       style={{
         borderColor: `color-mix(in srgb, ${tone.color} 40%, transparent)`,
         background: `color-mix(in srgb, ${tone.color} 8%, transparent)`,
@@ -64,7 +64,7 @@ export default function DeadlineBanner({
           // the colour follows the hours left; the word follows the calendar (see deadlineDayWord)
           const word = tone.key === "soon" ? "soon" : deadlineDayWord(deadline, nowMs);
           return word ? (
-            <span className="ml-1 text-xs font-bold uppercase tracking-wide" data-testid="deadline-word">
+            <span className="ml-1 text-[13px] font-bold uppercase tracking-wide" data-testid="deadline-word">
               {word}
             </span>
           ) : null;

@@ -175,7 +175,7 @@ export default function SectionBar({ sections, label }: { sections: Section[]; l
           <li key={s.id}>
             <button
               type="button"
-              className="min-h-11 rounded-full px-3 text-xs font-semibold"
+              className="min-h-11 rounded-full px-2.5 text-xs font-semibold"
               style={
                 current === s.id
                   ? { color: "var(--bg-0)", background: "var(--accent)" }

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openFold } from "./folds";
 
 /* The note under a league table says what the xP column is, in plain words. */
 
@@ -24,6 +25,7 @@ test("the note under the table explains xP without jargon", async ({ page, conte
     }),
   );
   await page.goto("/?tab=leagues");
+  await openFold(page, "league-note");
   const note = page.getByText(/^The xP column is this app’s own live projection/);
   await expect(note).toBeVisible();
   await expect(note).not.toContainText("decayed");
