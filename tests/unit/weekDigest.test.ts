@@ -45,8 +45,10 @@ test("after a transfer moves the armband to the player bought, the captain id is
   // player at his position: the armband has to go to the player bought
   const capIn = pool.filter((p) => p.position === posOf(cap) && !owned.has(p.id)).sort((a, b) => b.perGameweek[0] - a.perGameweek[0])[0];
   const restBest = Math.max(...[...owned].filter((id) => id !== cap).map(xp), capIn.perGameweek[0]);
-  const star = pool.filter((p) => !owned.has(p.id) && p.id !== capIn.id && p.perGameweek[0] > restBest).sort((a, b) => b.perGameweek[0] - a.perGameweek[0])[0];
-  assert.ok(star, "the data has a player who would take the armband");
+  // the snapshot changes nightly and may hold no such player, so lift the best unowned one above the rest
+  const inXi = (position: string) => fc.squad.startingXi.some((id) => id !== cap && posOf(id) === position);
+  const star = pool.filter((p) => !owned.has(p.id) && p.id !== capIn.id && inXi(p.position)).sort((a, b) => b.perGameweek[0] - a.perGameweek[0])[0];
+  star.perGameweek[0] = Math.max(star.perGameweek[0], restBest + 1);
   const sold = fc.squad.startingXi.filter((id) => id !== cap && posOf(id) === star.position).sort((a, b) => xp(a) - xp(b))[0];
   const pick = captainPick(fc, null, [{ out: cap, in: capIn.id }, { out: sold, in: star.id }], pool);
   assert.ok(pick.capMoved);
