@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { beforeDeadline } from "./beforeDeadline";
+import { openFold } from "./folds";
 
 /* Scenarios at 360px (21 Dec audit): each transfer reads out → in on one line, arrows aligned. */
 
@@ -69,6 +70,7 @@ test("a later week in the multi-week plan carries no 'sell first' / 'buy first':
   await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/?tab=scenarios");
+  await openFold(page, "multi-week-plan");
   const rows = page.locator("[data-testid^='plan-row-']");
   await expect(rows.first()).toBeVisible();
   const n = await rows.count();

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /* Popular players you don't own are listed once. While "Vs the field" is up they live there (its
- * "Exposed to" list follows the chosen group), and "Still to play" keeps only your own lines; with no
+ * "Exposed to" list follows the chosen group), and "Still to play" gives way to one line; with no
  * comparison groups, "Still to play" lists them by plain ownership as before.
  * (fixtures/live-eo-threats.json: live-eo plus a fifth candidate and top-1k EO.) */
 
@@ -36,17 +36,14 @@ async function open(page: Page) {
 
 const missing = (page: Page) => page.locator("[data-testid=rank-threats] li[data-kind=missing]");
 
-test("with the Vs the field card up, Still to play keeps your own lines and drops the duplicates, for every group", async ({ page }) => {
+test("with the Vs the field card up, there is no second list: one line says how many are left", async ({ page }) => {
   await open(page);
   const card = page.getByTestId("vs-field");
-  const stp = page.getByTestId("rank-threats");
   await expect(card.locator("[data-testid=vs-threat]:visible").first()).toBeVisible();
-  await expect(missing(page)).toHaveCount(0);
-  await expect(stp.locator("li[data-kind=yours]").first()).toBeVisible();
-  // with nothing to warn about it is just "Still to play", one line in the mono title face
-  await expect(stp.getByRole("heading")).toHaveText("Still to play");
+  await expect(page.getByTestId("rank-threats")).toHaveCount(0);
+  await expect(page.getByTestId("to-play-line")).toHaveText(/^\d+ of your XI still to play$/);
   await card.getByRole("button", { name: "Overall" }).click();
-  await expect(missing(page)).toHaveCount(0);
+  await expect(page.getByTestId("rank-threats")).toHaveCount(0);
   // the card sits above the safety-score method note, right under the score
   const vsTop = (await card.boundingBox())!.y;
   const noteTop = (await page.getByText(/How (are the safety score and rank|is the safety score) worked out\?/).boundingBox())!.y;

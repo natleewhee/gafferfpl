@@ -11,6 +11,7 @@ import type { LeagueEntryRow, LeaguesResponse } from "./api/league/route";
 import type { LeagueSquadResponse } from "./api/league/squad/route";
 import { LeaguesFetchError, leaguesErrorCopy, leaguesReplyCopy } from "@/lib/leaguesError";
 import Delta from "./Delta";
+import { Note } from "./Fold";
 
 const POLL_MS = 60_000;
 const STORAGE_KEY = "fplforecast:selectedLeagueId";
@@ -19,19 +20,12 @@ function LiveCell({ entry }: { entry: LeagueEntryRow }) {
   if (entry.playersPlayed == null || entry.playersLive == null || entry.playersToPlay == null) {
     return null;
   }
-  // three unbreakable parts, so a narrow row breaks between them, never inside "4 to play"
+  // a player on the pitch still has points to come, so he counts as left (as on the live scoreboard)
+  const left = entry.playersLive + entry.playersToPlay;
   return (
-    <>
-      <span className="whitespace-nowrap" data-part="played">
-        <span className="text-ink-soft">{entry.playersPlayed}</span> played ·
-      </span>
-      <span className="whitespace-nowrap" data-part="live">
-        <span className="text-[var(--accent)]">{entry.playersLive}</span> live ·
-      </span>
-      <span className="whitespace-nowrap" data-part="to-play">
-        <span className="text-ink-faint">{entry.playersToPlay}</span> to play
-      </span>
-    </>
+    <span className="shrink-0 whitespace-nowrap" data-part="left">
+      <span className="text-ink-soft">{left}</span> left
+    </span>
   );
 }
 
@@ -81,14 +75,13 @@ function LeagueTable({
         <span className="text-xs text-ink-faint">GW{gameweek}</span>
       </div>
       <RankHeader league={league} />
-      {/* Fixed height with its own scroll, not the page's -- a 20-manager
-         league shouldn't push everything below it half a screen down.
-         table-fixed + explicit column widths (no horizontal scroll) so the
+      {/* At most the top ten and you, two lines each, so it scrolls with the page: a scroll box
+         inside the page hid most of the league. table-fixed + explicit column widths (no horizontal scroll) so the
          5 columns always fit a phone width -- captain/chip/live-play all
          fold into the Manager cell as extra lines rather than becoming
          their own columns, which is what pushed this past the viewport
          width before. */}
-      <div className="panel !p-0 max-h-96 overflow-y-auto">
+      <div className="panel !p-0 overflow-hidden">
         <table className="w-full table-fixed text-xs sm:text-sm">
           <colgroup>
             <col className="w-[13%]" />
@@ -97,7 +90,7 @@ function LeagueTable({
             <col className="w-[13%]" />
             <col className="w-[15%]" />
           </colgroup>
-          <thead className="sticky top-0 bg-[var(--bg-0)]">
+          <thead className="bg-[var(--bg-0)]">
             <tr className="border-b border-line text-left eyebrow">
               <th className="px-1.5 py-2 font-bold sm:px-3">Rk</th>
               <th className="px-1.5 py-2 font-bold sm:px-3">Manager</th>
@@ -162,13 +155,11 @@ function LeagueTable({
                           </span>
                         )}
                       </span>
-                      <span className="block truncate text-xs text-ink-faint">{e.playerName}</span>
                       {(e.captainName || e.playersLive != null) && (
-                        // wraps rather than truncates: "6 played · 1 live · 4 to play" was cut to "1 li…"
-                        // at 390px whenever a captain shared the line
-                        <span className="flex flex-wrap items-baseline gap-x-1 text-xs text-ink-faint" data-testid="league-row-status">
+                        // one line: a long captain name is cut on its own, never the count
+                        <span className="flex items-baseline gap-x-1 text-xs text-ink-faint" data-testid="league-row-status">
                           {e.captainName && (
-                            <span className="min-w-0 max-w-full truncate">
+                            <span className="min-w-0 truncate">
                               C: {e.captainName}
                               {e.playersLive != null && " ·"}
                             </span>
@@ -301,7 +292,10 @@ function ManagerSquadPreview({
   return (
     <div className="panel rise space-y-3 p-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="eyebrow truncate">{name}&rsquo;s squad</h3>
+        <h3 className="min-w-0">
+          <span className="eyebrow block truncate">{name}&rsquo;s squad</span>
+          {squad?.managerName && <span className="block truncate font-sans text-xs tracking-normal text-ink-soft">{squad.managerName}</span>}
+        </h3>
         {/* h-11 (44px, adapt.md's minimum touch target -- see Carousel.tsx's
          * own comment) with the visible pill kept small via padding, not
          * button height. */}
@@ -502,12 +496,12 @@ export default function LeaguesPage({ teamId }: { teamId?: string | null } = {})
         />
       )}
       {data.league && (
-        <p className="px-1 text-xs text-ink-faint">
+        <Note label="What xP and C mean" testId="league-note">
           The xP column is this app&rsquo;s own live projection, not FPL&rsquo;s: points scored so far, plus
           what each player is still expected to add, shrinking as his match runs down. It can read
           slightly off for an entry playing a chip this gameweek. Captain shown is who they picked, not who ends up with the
           armband if their captain doesn&rsquo;t play.
-        </p>
+        </Note>
       )}
     </div>
   );

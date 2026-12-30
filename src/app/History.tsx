@@ -73,9 +73,9 @@ export default function History({ history }: { history: SeasonHistory }) {
   const linePath = rankPoints.length >= 2 ? rankPoints.map((p) => `${p.x},${p.y}`).join(" ") : null;
 
   return (
-    <div className="panel rise p-4">
+    <div className="panel rise p-4" data-testid="history">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-mono text-[13px] font-bold tracking-[0.12em] text-ink">HISTORY</h2>
+        <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">HISTORY</h2>
         {seasonTotal != null && (
           <span className="text-xs text-ink-soft">
             season <span className="stat text-ink">{seasonTotal}</span> pts
@@ -128,7 +128,7 @@ export default function History({ history }: { history: SeasonHistory }) {
                           style={{ height: `${Math.max(4, ((g.points ?? 0) / maxPts) * 100)}%` }}
                         />
                       </div>
-                      <span className="mt-1 text-xs text-ink-faint">GW{g.gameweek}</span>
+                      <span className="mt-1 text-[12px] text-ink-faint">GW{g.gameweek}</span>
                     </div>
                   ))}
                 </div>
@@ -177,21 +177,17 @@ export default function History({ history }: { history: SeasonHistory }) {
 
           <ul id="history-rows" className="mt-3 divide-y divide-line text-xs">
             {[...gws].reverse().slice(0, showAll ? undefined : RECENT_ROWS).map((g) => {
-              const mvb = g.modelVsBaseline;
-              const scored = mvb && "model" in mvb;
               return (
                 <li key={g.gameweek} className="flex items-start gap-3 py-1.5">
                   <span className="w-9 font-mono text-ink-faint">GW{g.gameweek}</span>
                   <span className="stat w-8 text-ink">{g.points}</span>
                   {/* a hit is a cost, not an error: the amber of every other bad number (red is for errors) */}
                   {g.hit > 0 && <span className="text-[var(--down)]">−{g.hit}</span>}
-                  {/* each figure keeps its label: at 360px "OR" ended one line and "193k" began the next */}
+                  {/* each figure keeps its label: at 360px "rank" ended one line and "193k" began the next */}
                   <span className="min-w-0 flex-1 text-ink-faint" data-testid="history-row-detail">
                     {[
+                      `rank ${compactRank(g.overallRank)}`,
                       `bench ${g.benchPoints ?? "—"}`,
-                      `GWR ${compactRank(g.rank)}`,
-                      `OR ${compactRank(g.overallRank)}`,
-                      `£${g.teamValue.toFixed(1)}`,
                     ].map((part, i) => (
                       // the separator sits outside the unbreakable part, so lines break between figures
                       <Fragment key={part}>
@@ -200,31 +196,10 @@ export default function History({ history }: { history: SeasonHistory }) {
                       </Fragment>
                     ))}
                   </span>
-                  {scored && (
-                    <span className="shrink-0 whitespace-nowrap font-mono text-xs text-ink-soft" data-testid="history-row-mvb">
-                      <span aria-hidden>
-                        m{mvb.model} b{mvb.baseline}
-                      </span>
-                      <span className="sr-only">
-                        model&apos;s XI {mvb.model}, baseline XI {mvb.baseline}
-                      </span>
-                    </span>
-                  )}
                 </li>
               );
             })}
           </ul>
-          {[...gws]
-            .reverse()
-            .slice(0, showAll ? undefined : RECENT_ROWS)
-            .some((g) => g.modelVsBaseline && "model" in g.modelVsBaseline) && (
-            // "m59 b44" meant nothing to anyone who hadn't built the model
-            <p className="mt-1 text-xs text-ink-faint" data-testid="history-model-key">
-              <span className="font-mono">m</span> / <span className="font-mono">b</span>: what the model&apos;s
-              XI scored that week, and a baseline XI picked on scoring history, form and ICT alone (no
-              fixtures or minutes risk).
-            </p>
-          )}
           {gws.length > RECENT_ROWS && (
             <button
               type="button"

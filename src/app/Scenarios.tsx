@@ -1,7 +1,8 @@
 "use client";
 
+import { Fold, Note } from "./Fold";
 import { chipPlan, chipPlanText, freeHitGains, type ChipAssignment, type ChipGain } from "@/lib/chipPlan";
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { priceSignal, type PriceSignal } from "@/lib/priceWatch";
 import { recordError } from "@/lib/errorLog";
 import Carousel from "./Carousel";
@@ -736,13 +737,14 @@ function PlanTimeline({
   const [openGw, setOpenGw] = useState<number | null>(null);
   const feasibleWeeks = plan.filter((w) => w.feasible);
   if (feasibleWeeks.length === 0) return null;
+  const moves = feasibleWeeks.reduce((n, w) => n + w.transfersOut.length, 0);
 
   return (
-    <section className="space-y-2" data-testid="multi-week-plan">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <h2 className="eyebrow">Multi-week plan</h2>
-        <span className="text-xs text-ink-faint">spend FT unevenly across the window</span>
-      </div>
+    <Fold
+      testId="multi-week-plan"
+      title="Multi-week plan"
+      summary={`${moves === 0 ? "no transfers" : `${moves} transfer${moves === 1 ? "" : "s"}`} over ${feasibleWeeks.length} GW`}
+    >
       <div className="space-y-1.5">
         {feasibleWeeks.map((week) => (
           <PlanWeekRow
@@ -755,12 +757,12 @@ function PlanTimeline({
           />
         ))}
       </div>
-      <p className="px-1 text-xs text-ink-faint">
+      <Note label="How the plan is worked out">
         Each week is solved as if it were the only decision — it takes whatever transfer(s) pay off
         that week alone, not the biggest swing over the whole window, and a bought-in player&rsquo;s
         future sell price is assumed equal to what you paid (no profit-taking modelled).
-      </p>
-    </section>
+      </Note>
+    </Fold>
   );
 }
 
@@ -1054,10 +1056,10 @@ function ChipTimingCard({
           seesAllOfWindow={fhPick.seesAllOfWindow}
         />
       )}
-      <p className="text-xs text-ink-faint">
+      <Note label="How chip timing is picked">
         Best gameweek in the {upcoming.length}-GW window (up to each chip&rsquo;s last gameweek) to
         hold your squad unchanged and press the button — assumes no transfers between now and then.
-      </p>
+      </Note>
       {beyond.length > 0 && (
         <p className="text-xs text-ink-soft" data-testid="chip-beyond-window">
           {beyond.join("; ")}, but the forecast only looks ahead to GW{lastForecastGw} — a better week
@@ -1115,6 +1117,7 @@ export default function Scenarios({
   upcoming,
   chips,
   guestTeam = null,
+  vsField = null,
 }: {
   scenarios: ScenariosData;
   pool: PoolPlayer[];
@@ -1125,6 +1128,8 @@ export default function Scenarios({
   /** A guest's own squad, sell prices, bank and FTs, sent with a pinned re-solve so it starts
    * from their 15 rather than the app owner's. Null for the owner. */
   guestTeam?: GuestTeam | null;
+  /** each transfer option against the Top 1k, under the options themselves */
+  vsField?: ReactNode;
 }) {
   const [horizon, setHorizon] = useState<Horizon>("1");
   const poolById = new Map(pool.map((p) => [p.id, p]));
@@ -1195,6 +1200,8 @@ export default function Scenarios({
           ))}
         </Carousel>
       )}
+
+      {vsField}
 
       <ForceLockPanel key={squad.map((p) => p.id).join(",")} squad={squad} forecastGw={forecastGw} horizon={horizon} guestTeam={guestTeam} />
 

@@ -24,6 +24,10 @@ const se = Math.sqrt(weeks.reduce((s, w) => s + (w.d - mean) ** 2, 0) / (weeks.l
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/?tab=squad");
     await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
+    // it lives in the header menu, out of the way of the week's decisions
+    await expect(page.getByTestId("model-record")).toHaveCount(0);
+    await page.getByRole("button", { name: "Team options" }).click();
+    await page.getByRole("menuitem", { name: "Model track record" }).click();
     const card = page.getByTestId("model-record");
     await expect(card).toBeVisible();
     await expect(page.getByText(`Model track record · ${weeks.length} GW`)).toBeVisible();

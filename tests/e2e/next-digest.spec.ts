@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { beforeDeadline } from "./beforeDeadline";
 
 /* "GW17 at a glance" (21 Dec): the Next half's captain, best transfer and what to watch, above the
- * pitch, each a tap from its section. And the decisions card no longer prints the XI's total as a gain. */
+ * pitch, each a tap from its section. */
 
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
 
@@ -29,7 +29,7 @@ async function openNext(page: import("@playwright/test").Page, time: number) {
   await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
 }
 
-test("the digest sits above the pitch and agrees with the decisions card", async ({ page }) => {
+test("the digest sits above the pitch with the captain and the best transfer", async ({ page }) => {
   const fc = latest();
   await openNext(page, beforeDeadline());
   const next = page.locator("[data-team-half='next']");
@@ -49,10 +49,6 @@ test("the digest sits above the pitch and agrees with the decisions card", async
     const gain = top.netPoints - roll.netPoints;
     const g = `${gain >= 0 ? "+" : "−"}${Math.abs(gain).toFixed(1)}`;
     await expect(digest.getByTestId("digest-transfer")).toContainText(`${g} pts vs rolling`);
-    // the decisions card says the same, and no longer calls the XI's total a gain
-    const decisions = next.getByTestId("decisions");
-    await expect(decisions).toContainText(`${g} pts on rolling it · ${top.netPoints.toFixed(1)} projected`);
-    await expect(decisions).not.toContainText("net pts");
   }
   // every row is a full tap target
   for (const h of await digest.getByRole("button").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)))
@@ -63,20 +59,21 @@ test("tapping a row lands on its section, clear of the sticky header, with focus
   // reduced motion: an instant jump (the installed test clock would hold a smooth scroll still)
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openNext(page, beforeDeadline());
-  await page.getByTestId("digest-watch").click();
-  const decisions = page.locator("[data-team-half='next']").getByTestId("decisions");
-  await expect(decisions).toBeFocused();
+  await page.getByTestId("digest-captain").click();
+  const target = page.locator("[data-team-half='next']").getByTestId("captain-fold");
+  await expect(target).toHaveAttribute("open", ""); // the jump opens the closed card
+  await expect(target).toBeFocused();
   await expect
     .poll(async () => {
-      const [box, header] = await Promise.all([decisions.boundingBox(), page.locator("header").first().boundingBox()]);
+      const [box, header] = await Promise.all([target.boundingBox(), page.locator("header").first().boundingBox()]);
       return box!.y - (header!.y + header!.height);
     })
     .toBeGreaterThanOrEqual(0);
-  const box = await decisions.boundingBox();
+  const box = await target.boundingBox();
   expect(box!.y).toBeLessThan(400);
 });
 
-test("after the deadline the digest goes, like the decisions card", async ({ page }) => {
+test("after the deadline the digest goes", async ({ page }) => {
   const fc = latest();
   await openNext(page, Date.parse(fc.deadlineTime) + 60_000);
   await expect(page.locator("[data-team-half='next']").getByText(/^MODEL · GW/).first()).toBeVisible();
@@ -104,7 +101,6 @@ test("with no FPL ban-risk data in the build, the digest never says there are no
   const watch = page.getByTestId("digest-watch");
   await expect(watch).toContainText("ban-risk data not in this build yet");
   await expect(watch).not.toContainText("no ban risks");
-  await expect(watch).toContainText("go to this week's decisions"); // said to screen readers
 });
 
 test("chips about to run out, and a price move on the best transfer, show in the digest", async ({ page }) => {
@@ -112,11 +108,14 @@ test("chips about to run out, and a price move on the best transfer, show in the
   await openNext(page, beforeDeadline());
   const digest = page.getByTestId("next-digest");
   await expect(digest).toBeVisible();
-  // chips: shown only when a group runs out within three deadlines, as the decisions card's amber
+  // chips: shown only when a group runs out within three deadlines
   const open = (fc.chips ?? []).filter((c: { availableNow: boolean }) => c.availableNow);
   const soon = open.some((c: { expiresGw: number }) => c.expiresGw - fc.targetGameweek + 1 <= 3);
   const planned = chipPlan({ ...fc, squadPlayers: fc.squad.players });
-  if (planned.length) await expect(digest.getByTestId("digest-chips")).toContainText(chipPlanText(planned));
+  // a Triple Captain or Free Hit for this week alone is already on the captain or transfer row
+  const said = planned.length > 0 && planned.every((a) => a.gameweek === fc.targetGameweek && (a.chip === "3xc" || a.chip === "freehit"));
+  if (said) await expect(digest.getByTestId("digest-chips")).toHaveCount(0);
+  else if (planned.length) await expect(digest.getByTestId("digest-chips")).toContainText(chipPlanText(planned));
   else if (soon) await expect(digest.getByTestId("digest-chips")).toContainText(/use (by GW\d+|this week)/);
   else await expect(digest.getByTestId("digest-chips")).toHaveCount(0);
   // price: the same FPL signal as Scenarios' "sell first" / "buy first"
@@ -130,4 +129,77 @@ test("chips about to run out, and a price move on the best transfer, show in the
   if (!sells.length && !buys.length) await expect(note).toHaveCount(0);
   for (const n of sells) await expect(note).toContainText(`sell ${n}`);
   for (const n of buys) await expect(note).toContainText(`buy ${n}`);
+});
+
+/** A guest's Next half, five hours before the deadline, with the committed forecast changed by `edit`. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function openGuest(page: import("@playwright/test").Page, edit: (fc: any) => void) {
+  const fc = latest();
+  edit(fc);
+  await page.clock.install({ time: Date.parse(fc.deadlineTime) - 5 * 3_600_000 });
+  await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/forecast*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ ...fc, teamName: "Guest FC" }) }));
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/?team=999111&tab=squad");
+  await expect(page.getByTestId("next-digest")).toBeVisible();
+  return fc;
+}
+const quiet = { percent: 3, likelihood: 0, hourlyRate: 0, changeThisGw: 0, netTransfers: 100 };
+type P = { id: number; webName: string; availability?: Record<string, unknown> | null; priceWatch?: unknown };
+
+/* The warnings that used to be a ten-row checklist: on the Watch line, and only when there is one. */
+
+test("Watch names the players one yellow from a ban, once, with no wall of FPL wording", async ({ page }) => {
+  const note = "This player currently has 4 Premier League yellow cards and will face a 1-match suspension on receiving their next.";
+  const fc = await openGuest(page, (f) => {
+    for (const p of f.squad.players as P[]) p.availability = { ...p.availability, risks: [] };
+    for (const i of [0, 1]) f.squad.players[i].availability.risks = [{ kind: "suspension_risk", gameweek: null, notes: note }];
+  });
+  const watch = page.getByTestId("digest-watch");
+  await expect(watch).toContainText(`${fc.squad.players[0].webName}, ${fc.squad.players[1].webName}: one yellow from a ban`);
+  await expect(watch).not.toContainText("Premier League yellow cards");
+});
+
+test("Watch says there are no ban risks only when FPL's data covers the whole squad", async ({ page }) => {
+  const clear = (f: { squad: { players: P[]; yourBench?: number[] } }, covered: (i: number) => boolean) => {
+    f.squad.yourBench = []; // no bench line, so the all-clear wording shows
+    f.squad.players.forEach((p, i) => {
+      p.availability = { status: "a", chance: null, news: "", risks: covered(i) ? [] : undefined };
+      p.priceWatch = quiet;
+    });
+  };
+  await openGuest(page, (f) => clear(f, () => true));
+  const watch = page.getByTestId("digest-watch");
+  await expect(watch).toContainText("No doubts in your XI, no ban risks in your squad");
+  await page.unroute("**/api/forecast*");
+  const fc = latest();
+  clear(fc, (i) => i === 0);
+  await page.route("**/api/forecast*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ ...fc, teamName: "Guest FC" }) }));
+  await page.reload();
+  await expect(watch).toContainText("no ban risks among the 1 of 15 players FPL covers");
+});
+
+test("Watch names an owned player whose price may fall, and stays quiet when none will", async ({ page }) => {
+  const fc = await openGuest(page, (f) => {
+    for (const p of f.squad.players as P[]) p.priceWatch = quiet;
+    f.squad.players[0].priceWatch = { ...quiet, percent: 96.5, likelihood: 4 };
+    f.squad.players[1].priceWatch = { ...quiet, percent: -99.3, likelihood: -5 };
+  });
+  const watch = page.getByTestId("digest-watch");
+  await expect(watch).toContainText(`price may fall: ${fc.squad.players[1].webName}`);
+  await page.unroute("**/api/forecast*");
+  fc.squad.players[1].priceWatch = quiet;
+  await page.route("**/api/forecast*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ ...fc, teamName: "Guest FC" }) }));
+  await page.reload();
+  await expect(watch).toBeVisible();
+  await expect(watch).not.toContainText("price");
+});
+
+test("with no captain picked the digest says so", async ({ page }) => {
+  await openGuest(page, (f) => {
+    f.captain = null;
+    f.viceCaptain = null;
+  });
+  await expect(page.getByTestId("digest-captain")).toContainText("No captain picked yet");
 });

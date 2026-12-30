@@ -26,14 +26,15 @@
   --border-strong: rgba(255, 255, 255, 0.17);
 
   --text: #e5f0ff;
-  --text-soft: #9db0cc;
+  --text-soft: #b3c3dc;
   /* Lifted from the original #5b6576 (~3.4:1 on --bg-0) -- this app uses
      "faint" for real small-print body text (timestamps, captions, GW
      labels) at 9-11px throughout, not large text or a decorative label,
      so WCAG AA's 4.5:1 minimum applies. #7482a0 clears 4.5:1 against
      every surface in the app, including the lightest (--bg-2, ~4.7:1). */
   /* data desk: #8193b2 keeps 4.5:1 on the lightest surface (a panel on --bg-2, ~4.7:1) */
-  --text-faint: #8193b2;
+  /* 30 Dec: lifted again with the 14px body size (Nat: "easier to use and see") */
+  --text-faint: #98a9c6;
 
   --accent: #38d3ff; /* cyan — model / positive */
   --accent-2: #35e0a1; /* spring green — secondary highlight (hauls, swaps, the rank line); was cyan, now the accent */
@@ -97,6 +98,12 @@
   --color-accent-2: var(--accent-2);
   --color-danger: var(--danger);
   --color-warn: var(--warn);
+  /* the app's reading size is text-xs: 14px, was 12 (Nat, 30 Dec). text-sm keeps a step above it.
+     The pitch sets its own 9-11px sizes, tied to the tag layout, and is not affected. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
   --font-sans: var(--font-ui);
   --font-mono: var(--font-data);
   --font-display: var(--font-display-face);
@@ -194,7 +201,7 @@ h3 {
      This rule is unlayered, so it beats Tailwind's size utilities: a text-* class next to
      "eyebrow" does nothing; use "!" if a title really must differ. */
   font-family: var(--font-data), ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -222,7 +229,7 @@ h3 {
   border: 1px solid var(--border);
   background: var(--surface-strong);
   padding: 0.15rem 0.6rem;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-soft);
 }
@@ -256,7 +263,7 @@ h3 {
   min-height: 36px;
   border-radius: 999px;
   padding: 0.28rem 0.75rem;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--text-soft);

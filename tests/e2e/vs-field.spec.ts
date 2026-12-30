@@ -55,13 +55,6 @@ test("the card shows the switch, the comparison line, edges and threats", async 
   // three edges and three threats, biggest first; the armband gets a (c)
   await expect(card.locator("[data-testid=vs-edge]:visible")).toHaveText([/\+160%\s*Saka\s©/, /\+90%\s*Raya/, /\+80%\s*Van Dijk/]);
   await expect(card.locator("[data-testid=vs-threat]:visible")).toHaveText([/−95%\s*Salah · plays 23:30/, /−60%\s*Isak · full time/, /−45%\s*Foden · plays 23:30/]);
-  // the card sits after the headline numbers and before the still-to-play card
-  const order = await page.evaluate(() => {
-    const at = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().top ?? -1;
-    return [at("[data-testid=vs-field]"), at("[data-testid=rank-threats]")];
-  });
-  expect(order[0]).toBeGreaterThan(0);
-  expect(order[0]).toBeLessThan(order[1]);
 });
 
 test("Show all lists the rest", async ({ page }) => {
@@ -126,7 +119,8 @@ for (const width of [390, 360]) {
     const box = await card.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(width);
     for (const b of await card.locator("button, summary").all()) {
-      await b.scrollIntoViewIfNeeded();
+      // mid-screen: "in view" can still mean half under the sticky tab bar
+      await b.evaluate((el) => el.scrollIntoView({ block: "center" }));
       const r = (await b.boundingBox())!;
       // the segment's pills are 36px tall inside a 44px bar, with a tap area that covers the bar
       const tap = await b.evaluate((el) => {

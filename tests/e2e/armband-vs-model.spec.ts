@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { beforeDeadline } from "./beforeDeadline";
+import { openFold } from "./folds";
 
 /* Your armband vs the model's (Nat, 22 Dec: stats and decisions): recomputed here from the frozen
  * forecasts, the team's picks and the live stats. */
@@ -42,6 +43,7 @@ test("the season card compares your armband with the model's, and names its pick
   await page.goto("/?tab=squad");
   await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Now/ }).click();
   const e = expected();
+  await openFold(page, "season-captains");
   const line = page.getByTestId("armband-vs-model");
   await expect(line).toBeVisible();
   await expect(line).toContainText(`agreed ${e.agreed} of ${e.agreed + e.differed}`);

@@ -374,9 +374,10 @@ export default function Pitch({
           )}
         </div>
 
-        <div className="mb-3 flex items-start justify-between gap-3">
+        {/* mb-5: the range line and the photo toggle below it each need their own 44px tap area */}
+        <div className="mb-5 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-mono text-[13px] font-bold tracking-[0.12em] text-ink">
+            <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">
               MODEL · GW{active.gameweek}
             </h2>
             {isTargetGw ? (
@@ -416,19 +417,7 @@ export default function Pitch({
                   {fmtDelta(forecast.nextGw.deltaVsNoChange)}
                 </Delta>{" "}
                 vs no change
-              </span>{" "}
-              <span className="chip">
-                <Delta value={forecast.nextGw.deltaVsBaselineXi} arrow={false} className="font-semibold">
-                  {fmtDelta(forecast.nextGw.deltaVsBaselineXi)}
-                </Delta>{" "}
-                vs baseline
               </span>
-              {sync.swaps.length === 0 && !lineup.repicked && (
-                <>
-                  {" "}
-                  <span className="chip">agree {forecast.lineupAgreement}/11</span>
-                </>
-              )}
             </p>
           ) : (
             <span />
@@ -539,20 +528,10 @@ export default function Pitch({
             <p id="pitch-key" className="text-xs leading-snug text-ink-faint">
               {isTargetGw && `${MODEL_CAPTION} `}
               {isTargetGw && (
-                // the chips above the pitch were never explained anywhere
+                // the chip above the pitch
                 <span data-testid="pitch-chips-key">
                   &ldquo;vs no change&rdquo; is the projected difference from keeping last week&rsquo;s XI
-                  and captain; &ldquo;vs baseline&rdquo; is the difference from a baseline XI picked on
-                  scoring history, form and ICT alone (no fixtures or minutes risk)
-                  {sync.swaps.length === 0 && !lineup.repicked ? (
-                    // the agree chip is hidden once the squad changed in FPL: explain it only when it shows
-                    <>
-                      ; &ldquo;agree {forecast.lineupAgreement}/11&rdquo; is how many starters the model&rsquo;s
-                      and the baseline&rsquo;s XIs share.{" "}
-                    </>
-                  ) : (
-                    ". "
-                  )}
+                  and captain.{" "}
                 </span>
               )}
               {view === "3d"
