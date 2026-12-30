@@ -17,6 +17,7 @@ from engine.config import (
     HIT_TIEBREAK_EPSILON,
     SQUAD_COMPOSITION,
     SQUAD_SIZE,
+    TRANSFER_ADVICE_GWS,
     XI_FORMATION_BOUNDS,
     XI_SIZE,
 )
@@ -290,13 +291,13 @@ def plan_transfers(
 ) -> list[PlanWeek]:
     """A week-by-week transfer plan: each week, ``solve_squad`` picks
     whatever number of transfers (0 or more, taking a hit if it pays off)
-    is optimal for *that week alone* given the free transfers banked so
-    far; the resulting squad, bank and FT then roll forward into the next
-    week. This is a myopic (not globally jointly-optimal) sequencing -- it
-    doesn't look ahead to "bank this week's transfer for a bigger swing
-    next week" -- but it mirrors how a manager actually decides one
-    gameweek at a time, and avoids the combinatorial blow-up of solving
-    every week's transfer window jointly.
+    is optimal over that week and the next ones, ``TRANSFER_ADVICE_GWS`` in
+    all (fewer where the projections run out), given the free transfers
+    banked so far; the resulting squad, bank and FT then roll forward into
+    the next week. The sequence isn't jointly optimal -- it doesn't weigh
+    "bank this week's transfer for a bigger swing next week" -- but it
+    mirrors how a manager decides one gameweek at a time, and avoids the
+    combinatorial blow-up of solving every week's window jointly.
 
     Approximation: a player's sell price after being bought *within* this
     plan is treated as their listed buy price (no profit-taking modelled
@@ -313,14 +314,16 @@ def plan_transfers(
     current_ft = free_transfers
     sell_price = {pid: by_id[pid]["sellPrice"] for pid in current_held if pid in by_id}
     plan: list[PlanWeek] = []
+    projected_weeks = max((len(p.get("perGameweek") or []) for p in players), default=0)
 
     for offset in range(weeks):
+        look = max(1, min(TRANSFER_ADVICE_GWS, projected_weeks - offset))
         week_sell_price: dict[int, float] = {}
         week_players = []
         for p in players:
             wp = dict(p)
             per_gw = p.get("perGameweek") or []
-            wp["perGameweek"] = [per_gw[offset] if offset < len(per_gw) else 0.0]
+            wp["perGameweek"] = [per_gw[g] if g < len(per_gw) else 0.0 for g in range(offset, offset + look)]
             if p["id"] in current_held:
                 wp["sellPrice"] = sell_price.get(p["id"], p.get("sellPrice", p["price"]))
             week_sell_price[p["id"]] = wp["sellPrice"]
@@ -331,7 +334,7 @@ def plan_transfers(
             held=current_held,
             bank=current_bank,
             free_transfers=current_ft,
-            horizon_gws=1,
+            horizon_gws=look,
             retain_bias=1e-4,
         )
         if not result.feasible:

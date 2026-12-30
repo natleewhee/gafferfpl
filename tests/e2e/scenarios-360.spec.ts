@@ -43,7 +43,7 @@ test("a player to sell who is about to fall, or to buy who is about to rise, is 
   type W = { percent?: number; likelihood?: number } | null | undefined;
   const sig = (w: W) => (!w || typeof w.percent !== "number" ? null : w.percent >= 90 || (w.likelihood ?? 0) >= 4 ? "rise" : w.percent <= -90 || (w.likelihood ?? 0) <= -4 ? "fall" : null);
   const watch = new Map<number, string | null>([...fc.pool, ...fc.squad.players].map((p: { id: number; priceWatch: W }) => [p.id, sig(p.priceWatch)]));
-  const top = fc.scenarios.byHorizon["1"][0];
+  const top = fc.scenarios.byHorizon["3"][0];
   const marked = [
     ...top.transfersOut.filter((p: { id: number }) => watch.get(p.id) === "fall"),
     ...top.transfersIn.filter((p: { id: number }) => watch.get(p.id) === "rise"),

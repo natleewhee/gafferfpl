@@ -1,6 +1,6 @@
 "use client";
 
-import { chipPlan, chipPlanText, freeHitGains, type ChipAssignment, type ChipGain } from "@/lib/chipPlan";
+import { chipPlan, chipPlanText, freeHitGains, rebuildsSquad, type ChipAssignment, type ChipGain } from "@/lib/chipPlan";
 import { createContext, useContext, useMemo, useState } from "react";
 import { priceSignal, type PriceSignal } from "@/lib/priceWatch";
 import { recordError } from "@/lib/errorLog";
@@ -19,6 +19,7 @@ import type {
 } from "@/lib/snapshots";
 import { availabilityFlag } from "@/lib/availability";
 import { transferReasons } from "@/lib/whyThisPick";
+import { TRANSFER_GWS } from "@/lib/weekDigest";
 import { OppChip, oppLegs, riskBadges } from "./Pitch";
 import { spokenLegs } from "@/lib/oppLegs";
 import { bestWithinWindow, chipState, type ChipState } from "@/lib/chips";
@@ -756,9 +757,8 @@ function PlanTimeline({
         ))}
       </div>
       <p className="px-1 text-xs text-ink-faint">
-        Each week is solved as if it were the only decision — it takes whatever transfer(s) pay off
-        that week alone, not the biggest swing over the whole window, and a bought-in player&rsquo;s
-        future sell price is assumed equal to what you paid (no profit-taking modelled).
+        Each week&rsquo;s moves are the ones that pay off over that gameweek and the next two, and a
+        bought-in player&rsquo;s sell price is assumed equal to what you paid.
       </p>
     </section>
   );
@@ -1126,7 +1126,7 @@ export default function Scenarios({
    * from their 15 rather than the app owner's. Null for the owner. */
   guestTeam?: GuestTeam | null;
 }) {
-  const [horizon, setHorizon] = useState<Horizon>("1");
+  const [horizon, setHorizon] = useState<Horizon>(`${TRANSFER_GWS}`); // the digest's own window, so its move is the first card
   const poolById = new Map(pool.map((p) => [p.id, p]));
 
   const scenariosForHorizon = scenarios.byHorizon[horizon] ?? [];
@@ -1168,8 +1168,8 @@ export default function Scenarios({
             <span className="font-semibold text-[var(--up)]">This week: {now.map((a) => a.label).join(" + ")}</span>
             <span className="text-ink-soft">
               {" "}
-              ({now.map((a) => `+${a.gain.toFixed(1)}${a.chip === "freehit" ? ` ${a.note ?? "over your best free-transfer plan"}` : a.note ? `, ${a.note}` : ""}`).join("; ")}).
-              {now.some((a) => a.chip === "freehit") ? " The transfers below are the plan if you keep it." : ""}
+              ({now.map((a) => `+${a.gain.toFixed(1)}${rebuildsSquad(a.chip) ? ` ${a.note ?? "over your best free-transfer plan"}` : a.note ? `, ${a.note}` : ""}`).join("; ")}).
+              {now.some((a) => rebuildsSquad(a.chip)) ? " The transfers below are the plan if you keep it." : ""}
             </span>
           </p>
         ) : null;

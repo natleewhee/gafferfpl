@@ -21,6 +21,13 @@ ROLLING_WINDOW = 5
 # silently change just because a scenario horizon grew.
 POOL_HORIZON_WEEKS = 7
 
+# Gameweeks a transfer is judged on, in the headline advice and in each step of
+# the week-by-week plan. One gameweek chased the next fixture: replayed against
+# real points, three beat it by 61 a season (2023-24 to 2025-26, higher in each)
+# and by 23 over GW4-17 of 2026-27 on the app's own frozen forecasts
+# (scripts/transfer_replay.py). src/lib/weekDigest.ts reads the same horizon.
+TRANSFER_ADVICE_GWS = 3
+
 # An injured player FPL lists with no return date ("Unknown return date") is
 # held at 0 for this many gameweeks, counting the next one, before the model
 # assumes a return. A dated return ("Expected back 29 Nov", "Suspended until

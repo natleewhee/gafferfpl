@@ -1,13 +1,13 @@
 "use client";
 
 import { goToSection, scrollToSection } from "@/lib/sectionNav";
-import { chipPlan, chipPlanText } from "@/lib/chipPlan";
+import { chipPlan, chipPlanText, rebuildsSquad } from "@/lib/chipPlan";
 import { useEffect, useState } from "react";
 import type { Forecast } from "@/lib/snapshots";
 import type { PendingSwap } from "@/lib/squadView";
 import { availabilityFlag, hasRiskData, risksForGameweek } from "@/lib/availability";
 import { countdown } from "@/lib/time";
-import { bestTransfer, captainPick } from "@/lib/weekDigest";
+import { bestTransfer, captainPick, windowText } from "@/lib/weekDigest";
 import { priceSignal } from "@/lib/priceWatch";
 import { chipChecklist } from "@/lib/chips";
 import { signed, type FieldNext } from "@/lib/fieldEdge";
@@ -133,8 +133,8 @@ export default function NextDigest({
   const chips = chipChecklist(forecast.chips, forecast.targetGameweek);
   const chipWeeks = chipPlan({ ...forecast, squadPlayers: forecast.squad.players });
   // a chip the plan puts on THIS deadline leads its row, so the card never says "make this transfer"
-  // and "Free Hit this week" in two places without tying them together
-  const fhNow = chipWeeks.find((a) => a.chip === "freehit" && a.gameweek === forecast.targetGameweek);
+  // and "Free Hit this week" (or Wildcard) in two places without tying them together
+  const rebuildNow = chipWeeks.find((a) => rebuildsSquad(a.chip) && a.gameweek === forecast.targetGameweek);
   const tcNow = chipWeeks.find((a) => a.chip === "3xc" && a.gameweek === forecast.targetGameweek);
 
   // against the Top 1k (the card below the pitch has the detail)
@@ -197,18 +197,18 @@ export default function NextDigest({
         </Row>
         <Row
           label="Transfer"
-          tone={fhNow ? "ok" : "info"}
+          tone={rebuildNow ? "ok" : "info"}
           onClick={() => goToSection("scenarios", ["[data-testid='scenarios-top']"], { tab: "squad", selectors: ["[data-testid='decisions']"] })}
           testId="digest-transfer"
           goesTo="the transfer scenarios"
           otherTab
         >
-          {fhNow && (
+          {rebuildNow && (
             <span className="block" data-testid="digest-fh-now">
-              <span className="font-semibold text-[var(--up)]">Free Hit this week</span>
+              <span className="font-semibold text-[var(--up)]">{rebuildNow.label} this week</span>
               <span className="text-ink-soft">
                 {" "}
-                · +{fhNow.gain.toFixed(1)} {fhNow.note ?? "over your best free-transfer plan"}. Otherwise:
+                · +{rebuildNow.gain.toFixed(1)} {rebuildNow.note ?? "over your best free-transfer plan"}. Otherwise:
               </span>
             </span>
           )}
@@ -222,13 +222,13 @@ export default function NextDigest({
               {move.gain != null ? (
                 <span className="text-ink-soft">
                   {" "}
-                  · <span className="font-mono">{move.gain >= 0 ? "+" : "−"}{Math.abs(move.gain).toFixed(1)}</span> pts vs rolling
+                  · <span className="font-mono">{move.gain >= 0 ? "+" : "−"}{Math.abs(move.gain).toFixed(1)}</span> pts vs rolling {windowText(move.gws)}
                 </span>
               ) : (
                 // rolling wasn't among the scenarios kept, so there is no gain to claim
                 <span className="text-ink-soft">
                   {" "}
-                  · <span className="font-mono">{move.projected.toFixed(1)}</span> projected
+                  · <span className="font-mono">{move.projected.toFixed(1)}</span> projected {windowText(move.gws)}
                 </span>
               )}
               {move.hit > 0 && <span className="text-[var(--warn)]"> · −{move.hit} hit</span>}

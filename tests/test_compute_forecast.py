@@ -1226,3 +1226,13 @@ def test_load_overrides_keeps_the_newer_timed_copy_of_a_swap(tmp_path, monkeypat
     monkeypatch.setattr(cf, "DATA_DIR", tmp_path)
 
     assert cf.load_overrides(10, "2026-11-21T11:00:00Z") == [{"out": 1, "in": 2, "savedAt": "2026-11-22T00:00:00Z"}]
+
+
+def test_top_scenarios_always_keeps_the_no_transfer_option():
+    # each other option's gain is measured against rolling, so it can't be cut
+    move = lambda net: {"netPoints": net, "transfersOut": [{"id": net}]}  # noqa: E731
+    roll = {"netPoints": 1, "transfersOut": []}
+    ranked = [move(9), move(8), move(7), roll]
+    assert cf.top_scenarios(ranked) == [move(9), move(8), roll]
+    assert cf.top_scenarios([move(9), roll, move(1), move(0)]) == [move(9), roll, move(1)]
+    assert cf.top_scenarios([roll]) == [roll]
