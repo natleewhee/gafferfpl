@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { assignChips, chipPlan, chipPlanText, freeHitGains } from "@/lib/chipPlan";
+import { assignChips, chipPlan, chipPlanText, freeHitGains, wildcardGains } from "@/lib/chipPlan";
 import type { Forecast, PlanWeek } from "@/lib/snapshots";
 
 const planWeek = (targetGw: number, weekXp: number, hitCost = 0): PlanWeek =>
@@ -56,4 +56,30 @@ test("the shipped forecast: one week per expiring chip, never two on one week, a
   assert.equal(new Set(weeks).size, weeks.length);
   for (const a of plan) assert.ok(a.gameweek <= a.expiresGw && a.gain > 0);
   if (plan.length) assert.match(chipPlanText(plan), /GW\d+ \(\+\d+\.\d/);
+});
+
+const open = (name: string, expiresGw = 19) => ({ name, window: { start: 1, stop: expiresGw }, used: false, availableNow: true, expiresGw });
+const upcoming = [19, 20, 21, 22, 23].map((gameweek) => ({
+  gameweek, points: 60, startingXi: [1], bench: [2], captainId: 1, viceCaptainId: null,
+  players: [{ id: 1, projectedPoints: 8 }, { id: 2, projectedPoints: 5 }],
+}));
+const team = (chips: unknown[], wildcardNet: number, plan = [19, 20, 21, 22, 23].map((g) => planWeek(g, 60))) =>
+  ({ chips, targetGameweek: 19, upcoming, scenarios: { plan, wildcard: { "5": { netPoints: wildcardNet } } } }) as unknown as Forecast;
+
+test("an expiring Wildcard is in the plan, and takes the last week from a chip worth less", () => {
+  const plan = chipPlan(team([open("wildcard"), open("3xc"), open("bboost")], 320));
+  assert.deepEqual(plan.map((a) => [a.chip, a.gameweek, a.gain]), [["wildcard", 19, 20]]);
+  assert.equal(chipPlanText(plan), "Wildcard GW19 (+20.0 over 5 GWs)");
+  // a squad already close to the best rebuild plays the Triple Captain instead
+  assert.deepEqual(chipPlan(team([open("wildcard"), open("3xc")], 303)).map((a) => a.chip), ["3xc"]);
+  // one that runs past the forecast isn't planned
+  assert.deepEqual(chipPlan(team([open("wildcard", 38)], 320)), []);
+});
+
+test("a Wildcard's gain needs the plan's same five gameweeks, and counts the plan's hits", () => {
+  const plan = [19, 20, 21, 22, 23].map((g) => planWeek(g, 60, g === 19 ? 4 : 0));
+  const wildcard = { "5": { netPoints: 320 } } as never;
+  assert.deepEqual(wildcardGains(wildcard, plan, 19, 20).map((g) => [g.gameweek, g.gain]), [[19, 24], [20, 24]]);
+  assert.deepEqual(wildcardGains(wildcard, plan.slice(0, 4), 19, 19), []);
+  assert.deepEqual(wildcardGains(null, plan, 19, 19), []);
 });
