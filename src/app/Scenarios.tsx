@@ -428,8 +428,8 @@ function TransferScenarioCard({
         </div>
       )}
       {scenario.weeks.length > 1 && (
-        <details className="border-t border-line pt-2">
-          <summary className="cursor-pointer text-xs font-medium text-ink-soft">
+        <details className="border-t border-line">
+          <summary className="cursor-pointer py-3.5 text-xs font-medium text-ink-soft">
             Show my squad over these {scenario.weeks.length} GWs
           </summary>
           <div className="mt-2">
