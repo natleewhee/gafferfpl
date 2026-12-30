@@ -2,8 +2,9 @@
 
 import copy
 
+from engine.live import match_minutes
 from scripts.minutes_backtest import GameweekStore, fit, new_position_prior, old_position_prior, walk_forward
-from scripts.minutes_model import MINUTES_SHRINKAGE_GAMES, match_minutes
+from scripts.minutes_model import MINUTES_SHRINKAGE_GAMES
 
 
 def gw(minutes_by_id):
