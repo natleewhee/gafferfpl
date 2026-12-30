@@ -1,7 +1,13 @@
 """The position prior for players with no prior-season data (scripts/minutes_model.py)."""
 
+import json
+
+import scripts.minutes_model as mm
 from scripts.minutes_model import (
     MINUTES_SHRINKAGE_GAMES,
+    PRIOR_APPEARANCE_WEIGHT,
+    match_minutes,
+    minutes_per_appearance,
     personal_prior_minutes,
     personal_start_rate,
     position_prior_minutes,
@@ -85,3 +91,62 @@ def test_start_rate_comes_from_last_seasons_starts():
     stats = {107: {"minutes": 1800, "points": 80, "starts": 19}}
     assert personal_start_rate(7, resolved, stats) == 0.5
     assert personal_start_rate(8, resolved, stats) is None
+
+
+# --- minutes per appearance, and double/blank gameweeks ----------------------------------------
+
+
+def live(minutes, matches=None):
+    el = {"id": 1, "stats": {"minutes": minutes}}
+    if matches is not None:
+        el["explain"] = [{"fixture": i, "stats": [{"identifier": "minutes", "value": m}]} for i, m in enumerate(matches)]
+    return el
+
+
+def test_an_impact_subs_cameos_pull_his_minutes_per_appearance_down():
+    k = PRIOR_APPEARANCE_WEIGHT
+    assert minutes_per_appearance(90, [20] * 5) == (100 + k * 90) / (5 + k)
+    # games he missed say nothing about how long he plays when he features
+    assert minutes_per_appearance(90, [20, 0, 0, 0, 0]) == (20 + k * 90) / (1 + k)
+
+
+def test_no_appearances_leaves_the_prior_and_the_prior_is_capped_at_one_match():
+    assert minutes_per_appearance(80, [0] * 5) == 80
+    assert minutes_per_appearance(250, []) == 90
+
+
+def test_a_double_gameweek_is_two_matches():
+    assert match_minutes(live(180, [90, 90])) == [90, 90]
+    assert match_minutes(live(90, [90, 0])) == [90, 0]  # rested for the second
+
+
+def test_a_blank_gameweek_has_no_matches():
+    assert match_minutes(live(0, [])) == []
+    assert match_minutes(live(0, [0])) == [0]  # had a match, didn't play
+
+
+def test_missing_or_inconsistent_match_detail_falls_back_to_the_total():
+    assert match_minutes(live(70)) == [70]
+    assert match_minutes(live(70, [])) == [70]
+
+
+def test_main_counts_matches_not_gameweeks(tmp_path, monkeypatch):
+    monkeypatch.setattr(mm, "DATA_DIR", tmp_path)
+    (tmp_path / "bootstrap-static").mkdir()
+    (tmp_path / "event-live").mkdir()
+    players = [{"id": i, "element_type": 2} for i in (1, 2, 3)]
+    (tmp_path / "bootstrap-static" / "2026-01-01.json").write_text(json.dumps({"elements": players}))
+    for g in range(1, 6):
+        double = g == 5
+        rows = [(1, [90, 90] if double else [90]), (2, [] if double else [90]), (3, [])]
+        els = [{**live(sum(m), m), "id": i} for i, m in rows]
+        for el in els:
+            el["stats"]["total_points"] = 2 * len(el["explain"])
+        (tmp_path / "event-live" / f"gw{g}.json").write_text(json.dumps({"elements": els}))
+    assert mm.main() == 0
+    out = json.loads((tmp_path / "minutes-model" / "2026-01-01.json").read_text())["predictions"]
+    assert out["1"]["gamesObserved"] == 6 and out["1"]["pStart"] == 1.0
+    assert out["1"]["expectedMinutes"] <= 90
+    assert out["1"]["per90Points"] == 2.0  # 12 points in 540 minutes
+    assert out["2"]["gamesObserved"] == 4 and out["2"]["pStart"] == 1.0  # the blank isn't a benching
+    assert "3" in out and out["3"]["pStart"] == 0.0  # no matches at all: still listed, not on the default

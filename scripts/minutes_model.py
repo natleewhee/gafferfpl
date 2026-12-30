@@ -41,6 +41,8 @@ ROLLING_WINDOW = 5  # matches compute_forecast's dumb-slice window for now
 START_SHRINKAGE_GAMES = 3
 MINUTES_SHRINKAGE_GAMES = 3
 PER90_SHRINKAGE_MINUTES = 180  # ~2 full games' worth
+# Pseudo-appearances behind the prior's minutes per appearance (see minutes_per_appearance).
+PRIOR_APPEARANCE_WEIGHT = 5
 
 # Most recent completed season only — see resolve_entities.py for why this
 # isn't derived automatically. A prior two seasons back is weaker signal
@@ -158,16 +160,49 @@ def personal_prior_minutes(minutes_per_start: float, appearances: int, games: in
     mean", not a big win over the mean; for players with no minutes in five games the plain mean is
     still better (bias -1.3, RMSE 8.6 vs +2.5, 8.8).
 
-    The anchor was chosen on the same 12 GWs, so its edge is not out-of-sample evidence: re-check
-    on GWs 18+. Last season's start rate alone and the position's rate alone each won one half of
-    the season on RMSE; the midpoint beat both in GWs 6-11 and tied the start rate in 12-17, and
-    cuts the start-rate anchor's over-prediction of regulars by ~30% (personal-prior players
-    predicted >=75: +4.9 -> +3.4 minutes; the position anchor alone gets +1.9 at a small RMSE cost).
+    The anchor was chosen on those same 12 GWs, then checked on three seasons it had never seen
+    (scripts/minutes_backtest_seasons.py, data/record/minutes-backtest-seasons.json): the midpoint
+    has the lowest RMSE of the three anchors in 2023-24, 2024-25 and 2025-26, by 0.04-0.10 minutes.
 
-    Known gap: impact subs (window appearances all under 45 minutes) are over-predicted by ~+7 to
-    +10 minutes: minutes per start reads ~90 for them (bench minutes over few starts) and the
-    appearance rate counts their cameos. Small group (209 of 4,872 rows), rarely picked."""
+    `minutes_per_start` is last season's figure blended with this window's own appearances: see
+    minutes_per_appearance."""
     return min(MAX_MATCH_MINUTES, minutes_per_start) * shrunk_appearance_rate(appearances, games, anchor_rate)
+
+
+def minutes_per_appearance(prior: float, minutes: list[int]) -> float:
+    """Minutes he gets when he features: the prior (last season's minutes per start, or his
+    position's minutes per appearance; at most 90) as PRIOR_APPEARANCE_WEIGHT pseudo-appearances,
+    averaged with the window's real ones.
+
+    Without this an impact sub's cameos counted as appearances worth a starter's minutes, so
+    resolved players with 3+ window appearances all under 45 minutes were over-predicted by +7.1.
+    Capping the prior at his own window average instead (the obvious fix) overshoots to about -10
+    to -12 and has a worse RMSE in all four seasons, because some of those subs do become starters.
+
+    The weight was chosen on 2023-24 and 2024-25 only, then confirmed on 2025-26 and on this
+    season's GWs 6-17 (scripts/minutes_backtest_seasons.py)."""
+    played = [m for m in minutes if m > 0]
+    return (sum(played) + PRIOR_APPEARANCE_WEIGHT * min(MAX_MATCH_MINUTES, prior)) / (
+        len(played) + PRIOR_APPEARANCE_WEIGHT
+    )
+
+
+def match_minutes(element: dict) -> list[int]:
+    """One event-live element's minutes, one entry per MATCH.
+
+    `stats` sums a double gameweek, so two full matches read as one 180-minute game and
+    expectedMinutes (a per-match figure downstream) went as high as 110. `explain` keeps the matches
+    apart. A blank gameweek has no matches, so it gives no rows rather than a 0 that reads as "was
+    left out". Falls back to the summed row if `explain` is missing or doesn't add up."""
+    total = element.get("stats", {}).get("minutes", 0) or 0
+    explain = element.get("explain")
+    if explain is None:
+        return [total]
+    per_match = [
+        sum(s.get("value", 0) for s in fixture.get("stats", []) if s.get("identifier") == "minutes")
+        for fixture in explain
+    ]
+    return per_match if sum(per_match) == total else [total]
 
 
 def shrunk_appearance_rate(appearances: int, games: int, position_rate: float) -> float:
@@ -219,44 +254,43 @@ def main() -> int:
     prior_season_stats = fetch_prior_season_stats() if resolved else {}
     personal_prior_hits = 0
 
-    # Per-player list of (minutes, points) across the recent finished GWs.
-    per_player: dict[int, list[tuple[int, int]]] = {}
+    # Per player, across the recent finished GWs: minutes per match, and total points.
+    per_player: dict[int, list[int]] = {}
+    points_by_player: dict[int, int] = {}
     for gw_data in history:
         for el in gw_data.get("elements", []):
-            stats = el.get("stats", {})
-            per_player.setdefault(el["id"], []).append(
-                (stats.get("minutes", 0), stats.get("total_points", 0))
+            per_player.setdefault(el["id"], []).extend(match_minutes(el))
+            points_by_player[el["id"]] = points_by_player.get(el["id"], 0) + (
+                el.get("stats", {}).get("total_points", 0)
             )
 
     # Position-level priors: average start rate and per-90 rate across all
     # players observed so far, grouped by element_type. This is the
     # within-season substitute for a real prior-season prior.
     position_minutes: dict[int, list[int]] = {}
-    position_points_per_min: dict[int, list[tuple[int, int]]] = {}
-    for pid, games in per_player.items():
+    position_points: dict[int, int] = {}
+    for pid, minutes_list in per_player.items():
         etype = element_type_by_id.get(pid)
         if etype is None:
             continue
-        for minutes, points in games:
-            position_minutes.setdefault(etype, []).append(minutes)
-            position_points_per_min.setdefault(etype, []).append((minutes, points))
-
+        position_minutes.setdefault(etype, []).extend(minutes_list)
+        position_points[etype] = position_points.get(etype, 0) + points_by_player[pid]
 
     def position_prior_per90(etype: int) -> float:
-        pairs = position_points_per_min.get(etype, [])
-        total_minutes = sum(m for m, _ in pairs)
-        total_points = sum(p for _, p in pairs)
+        total_minutes = sum(position_minutes.get(etype, []))
         if total_minutes == 0:
             return 0.0
-        return total_points / total_minutes * 90
+        return position_points.get(etype, 0) / total_minutes * 90
 
     predictions: dict[str, dict] = {}
-    for pid, games in per_player.items():
+    for pid, minutes_list in per_player.items():
         etype = element_type_by_id.get(pid)
         if etype is None:
             continue
-        n = len(games)
-        minutes_list = [m for m, _ in games]
+        # every gameweek in the window a blank: say "no minutes", because a player missing from
+        # this file gets the model's 45-minute fringe default
+        minutes_list = minutes_list or [0]
+        n = len(minutes_list)
         buckets = [bucket(m) for m in minutes_list]
 
         p_start = buckets.count("start") / n
@@ -271,13 +305,16 @@ def main() -> int:
         position_rate = len(apps) / len(rows) if rows else 0.0
         if personal_minutes is not None:
             last_rate = personal_start_rate(pid, resolved, prior_season_stats) or 0.0
-            prior_minutes = personal_prior_minutes(personal_minutes, appearances, n, (last_rate + position_rate) / 2)
+            prior_minutes = personal_prior_minutes(
+                minutes_per_appearance(personal_minutes, minutes_list), appearances, n, (last_rate + position_rate) / 2
+            )
             prior_per90 = personal_per90
             prior_source = f"{PRIOR_SEASON}-personal"
             personal_prior_hits += 1
         else:
             rate = shrunk_appearance_rate(appearances, n, position_rate)
-            prior_minutes = position_prior_minutes(apps, rate)
+            own = minutes_per_appearance(sum(apps) / len(apps), minutes_list) if apps else 0.0
+            prior_minutes = own * rate
             prior_per90 = position_prior_per90(etype)
 
         shrunk_minutes = (
@@ -285,7 +322,7 @@ def main() -> int:
         ) / (n + MINUTES_SHRINKAGE_GAMES)
 
         total_minutes = sum(minutes_list)
-        total_points = sum(p for _, p in games)
+        total_points = points_by_player[pid]
         shrunk_per90 = (
             total_points * 90 + PER90_SHRINKAGE_MINUTES * prior_per90
         ) / (total_minutes + PER90_SHRINKAGE_MINUTES)

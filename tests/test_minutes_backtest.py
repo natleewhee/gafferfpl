@@ -3,7 +3,7 @@
 import copy
 
 from scripts.minutes_backtest import GameweekStore, fit, new_position_prior, old_position_prior, walk_forward
-from scripts.minutes_model import MINUTES_SHRINKAGE_GAMES
+from scripts.minutes_model import MINUTES_SHRINKAGE_GAMES, match_minutes
 
 
 def gw(minutes_by_id):
@@ -82,3 +82,24 @@ def test_blank_and_double_gameweek_players_are_excluded():
     recs, excluded, _ = walk_forward(store, ETYPE, {}, team, fixtures)
     assert [r["id"] for r in recs] == [1]
     assert excluded == {"teamHad2FixturesInGW": 1, "teamHad0FixturesInGW": 1}
+
+
+def test_archive_rows_become_per_match_payloads_with_last_seasons_prior():
+    from scripts.minutes_backtest_seasons import payloads, personal_from, summed
+
+    rows = [{"element": "1", "GW": "3", "minutes": "90"}, {"element": "1", "GW": "3", "minutes": "60"},
+            {"element": "9", "GW": "3", "minutes": "0"}]  # 9 isn't a player (assistant manager)
+    gws = payloads(rows, {1})
+    assert [match_minutes(e) for e in gws[3]["elements"]] == [[90, 60]]
+    assert [match_minutes(e) for e in summed(gws)[3]["elements"]] == [[150]]
+    now = [{"id": "1", "code": "77"}, {"id": "2", "code": "78"}]
+    last = [{"id": "5", "code": "77", "minutes": "1710", "starts": "19"}, {"id": "6", "code": "78", "minutes": "0", "starts": "0"}]
+    assert personal_from(now, last) == {1: (90.0, 0.5)}  # matched on code, not id
+
+
+def test_a_double_gameweek_target_is_scored_per_match():
+    gws = synthetic(6)
+    gws[6]["elements"][0] = {"id": 1, "stats": {"minutes": 150},
+                             "explain": [{"stats": [{"identifier": "minutes", "value": m}]} for m in (90, 60)]}
+    recs, _, _ = walk_forward(GameweekStore(gws), ETYPE, {})
+    assert next(r for r in recs if r["id"] == 1)["actual"] == 75
