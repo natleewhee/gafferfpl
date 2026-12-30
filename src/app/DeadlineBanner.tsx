@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { countdown, sgDayTime } from "@/lib/time";
+import { countdown, deadlineDayWord, sgDayTime } from "@/lib/time";
 
 /* A one-line reminder under the team bar, on every tab, while a deadline is
  * ahead: how long is left and when it is in Singapore time. One line, never
@@ -60,9 +60,15 @@ export default function DeadlineBanner({
         GW{gameweek}{" "}
         {/* below 380 px the word goes, so the time is never cut; screen readers still hear it */}
         <span className="max-[380px]:sr-only">deadline</span>
-        {tone.key !== "next" && (
-          <span className="ml-1 text-xs font-bold uppercase tracking-wide">{tone.key === "soon" ? "soon" : "today"}</span>
-        )}
+        {(() => {
+          // the colour follows the hours left; the word follows the calendar (see deadlineDayWord)
+          const word = tone.key === "soon" ? "soon" : deadlineDayWord(deadline, nowMs);
+          return word ? (
+            <span className="ml-1 text-xs font-bold uppercase tracking-wide" data-testid="deadline-word">
+              {word}
+            </span>
+          ) : null;
+        })()}
       </span>
       <span className="shrink-0 font-mono font-semibold tabular-nums text-ink">{countdown(deadline, nowMs)}</span>
       <span className="min-w-0 truncate text-ink-faint">{sgDeadline(deadline)}</span>

@@ -49,3 +49,22 @@ test("a kickoff label says the day unless it is today, in SGT", async () => {
   assert.equal(kickoffShort("2026-11-28T16:00:00Z", now), "Sun 00:00", "midnight SGT is 16:00 UTC");
   assert.equal(kickoffShort(null, now), "—");
 });
+
+
+test("the deadline's day follows the SGT calendar: today, tonight (small hours), tomorrow", async () => {
+  const { deadlineDayWord } = await import("@/lib/time");
+  const wed0200 = "2026-12-29T18:00:00Z"; // Wed 30 Dec 02:00 SGT
+  assert.equal(deadlineDayWord(wed0200, Date.parse("2026-12-28T19:00:00Z")), "tomorrow", "Tue 03:00: a calendar day away, not 'today'");
+  assert.equal(deadlineDayWord(wed0200, Date.parse("2026-12-29T13:00:00Z")), "tonight", "Tue 21:00: it is tonight");
+  assert.equal(deadlineDayWord(wed0200, Date.parse("2026-12-29T16:30:00Z")), "today", "Wed 00:30: today");
+  const sat1830 = "2027-01-02T10:30:00Z"; // Sat 18:30 SGT
+  assert.equal(deadlineDayWord(sat1830, Date.parse("2027-01-01T13:00:00Z")), "tomorrow", "Fri 21:00: an evening deadline tomorrow");
+  assert.equal(deadlineDayWord(sat1830, Date.parse("2026-12-31T13:00:00Z")), null, "two days out: no word");
+  const wed0000 = "2026-12-29T16:00:00Z"; // Wed 30 Dec 00:00 SGT
+  assert.equal(deadlineDayWord(wed0000, Date.parse("2026-12-29T03:59:00Z")), "tomorrow", "Tue 11:59: still the morning");
+  assert.equal(deadlineDayWord(wed0000, Date.parse("2026-12-29T04:00:00Z")), "tonight", "Tue 12:00: a midnight deadline is tonight");
+  const wed0559 = "2026-12-29T21:59:00Z"; // Wed 05:59 SGT
+  const wed0600 = "2026-12-29T22:00:00Z"; // Wed 06:00 SGT
+  assert.equal(deadlineDayWord(wed0559, Date.parse("2026-12-29T13:00:00Z")), "tonight", "05:59 still counts as tonight");
+  assert.equal(deadlineDayWord(wed0600, Date.parse("2026-12-29T13:00:00Z")), "tomorrow", "06:00 is tomorrow morning");
+});

@@ -154,7 +154,7 @@ export default function NextVsField({
           </ul>
           <p className="mt-1 text-xs text-ink-faint">
             xP gained over rolling, and the chance of beating the Top 1k&rsquo;s average this week. The chance assumes
-            each player&rsquo;s points swing about as much as his xP, so read it as a comparison, not a forecast.
+            each player&rsquo;s points vary about three times as much as a plain count with his xP as its average (the model&rsquo;s own misses so far), so read it as a comparison, not a forecast.
           </p>
           {bestRank && bestPoints && bestRank !== bestPoints && (
             <p className="mt-1.5 text-xs text-[var(--warn)]" data-testid="field-split">

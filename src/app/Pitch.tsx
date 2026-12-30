@@ -337,7 +337,7 @@ export default function Pitch({
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-testid="next-pitch">
       {/* ===== the pitch ===== */}
       <div className="panel rise overflow-hidden p-3 sm:p-4">
         {/* GW rail -- collapsed to the current gameweek by default; "what's my

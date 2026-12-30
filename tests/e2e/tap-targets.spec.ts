@@ -102,7 +102,7 @@ const stolen = (ps: Probe[]) => ps.filter((p) => p.stolenBy).map((p) => `${p.nam
 test("the tab bar is a tablist: arrows move between tabs, only the open tab is a Tab stop", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?tab=squad");
-  const list = page.getByRole("tablist", { name: "Sections" });
+  const list = page.getByRole("tablist", { name: "Main tabs" });
   await expect(list.getByRole("tab")).toHaveCount(3);
   const squad = list.getByRole("tab", { name: "Team" });
   await expect(squad).toHaveAttribute("aria-selected", "true");

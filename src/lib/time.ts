@@ -82,6 +82,24 @@ export function kickoffShort(iso: string | null, nowMs: number): string {
   return `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: SGT })} ${time}`;
 }
 
+/** The deadline's day in plain words, by the SGT calendar, not by hours left: "today" when it is
+ * today, "tonight" when it falls in the small hours of tomorrow (a Wed 02:00 deadline, read on
+ * Tuesday evening), "tomorrow" for the rest of tomorrow, and null further out. The banner used to
+ * say "today" for anything under 24 hours, so a Wed 02:00 deadline read "TODAY" on Tuesday
+ * morning, a calendar day early. */
+// SGT has no daylight saving: +8h, then the hour of that UTC clock (no locale formatting, which
+// some engines print as "24" at midnight)
+const sgHour = (ms: number) => new Date(ms + 8 * 3600_000).getUTCHours();
+
+export function deadlineDayWord(deadline: string, nowMs: number): "today" | "tonight" | "tomorrow" | null {
+  const d = valid(deadline);
+  if (!d) return null;
+  const days = sgDayNumber(d.getTime()) - sgDayNumber(nowMs);
+  if (days <= 0) return "today";
+  if (days !== 1) return null;
+  return sgHour(d.getTime()) < 6 && sgHour(nowMs) >= 12 ? "tonight" : "tomorrow";
+}
+
 /** Date and time in SGT, like "13 Nov, 11:00 SGT", for when something was built or saved. */
 export function sgDateTime(iso: string | null): string {
   const d = valid(iso);

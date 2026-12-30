@@ -20,6 +20,23 @@ export default function AppTabs({ tabs }: { tabs: Tab[] }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const activeRef = useRef(0);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  // The heights of the site header and this tab bar, as CSS variables, so each sticky layer sits
+  // under the one above it (the header's height changes with the live score line).
+  useEffect(() => {
+    const header = document.querySelector("header");
+    const set = () => {
+      const root = document.documentElement.style;
+      root.setProperty("--sticky-header", `${header?.getBoundingClientRect().height ?? 0}px`);
+      root.setProperty("--sticky-tabs", `${barRef.current?.getBoundingClientRect().height ?? 0}px`);
+    };
+    set();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(set);
+    if (header) ro.observe(header);
+    if (barRef.current) ro.observe(barRef.current);
+    return () => ro.disconnect();
+  }, []);
   const vtRun = useRef(0);
   useEffect(() => {
     activeRef.current = active;
@@ -38,8 +55,11 @@ export default function AppTabs({ tabs }: { tabs: Tab[] }) {
     // A short tab opened from deep down a tall one would land at its bottom: start at the top of the new tab
     // (just under the sticky tab bar) instead. Done with the swap, so the slide does not scroll.
     const toTop = () => {
-      const top = (rootRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
-      if (window.scrollY > top) window.scrollTo(0, top);
+      // the top of the tab's content, less the header stuck above it, so nothing starts hidden
+      // behind the header (the tab bar itself is in the tab root)
+      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-header")) || 0;
+      const top = (rootRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - header;
+      if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
     };
     if (!doc.startViewTransition || reduce) {
       toTop();
@@ -127,9 +147,16 @@ export default function AppTabs({ tabs }: { tabs: Tab[] }) {
 
   return (
     <div ref={rootRef}>
-      <div className="sticky top-0 z-20 -mx-4 mb-3 border-b border-line bg-[var(--bg-0)]/95 px-4 backdrop-blur">
+      {/* stuck just under the site header (it used to stick at 0, behind the header, so the tabs
+          vanished once you scrolled); the section bars stick under this one */}
+      <div
+        ref={barRef}
+        data-sticky
+        className="sticky z-20 -mx-4 mb-3 border-b border-line bg-[var(--bg-0)]/95 px-4 backdrop-blur"
+        style={{ top: "var(--sticky-header, 0px)" }}
+      >
         {/* A real tablist: one Tab stop for the bar, arrow keys move between tabs (WAI-ARIA tabs pattern, automatic activation). */}
-        <div className="segment w-full" role="tablist" aria-label="Sections" onKeyDown={onTabKey}>
+        <div className="segment w-full" role="tablist" aria-label="Main tabs" onKeyDown={onTabKey}>
           {tabs.map((t, i) => (
             <button
               key={t.id}
