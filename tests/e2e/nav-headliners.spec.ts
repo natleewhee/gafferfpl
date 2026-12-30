@@ -135,3 +135,85 @@ test("a chip planned for this deadline leads the digest and the Scenarios tab", 
   await page.getByRole("tab", { name: "Scenarios" }).click();
   await expect(page.getByTestId("scenarios-chip-now")).toContainText(`This week: ${now.map((a) => a.label).join(" + ")}`);
 });
+
+test("the section bar tucks away while you scroll down and comes back when you scroll up", async ({ page, context }) => {
+  await open(page, context, "Next");
+  const bar = page.getByRole("navigation", { name: "Next gameweek sections" });
+  await expect(bar).toHaveAttribute("data-collapsed", "false");
+  // the marker the bar uses to tell when it is stuck takes no room: the bar sits right on it
+  expect(
+    await page.evaluate(() => {
+      const nav = document.querySelector<HTMLElement>("nav[aria-label='Next gameweek sections']")!;
+      const s = nav.previousElementSibling as HTMLElement;
+      return nav.getBoundingClientRect().top - s.getBoundingClientRect().top;
+    }),
+  ).toBeLessThan(1);
+  const tabsBottom = async () => (await page.getByRole("tablist", { name: "Main tabs" }).boundingBox())!.y + (await page.getByRole("tablist", { name: "Main tabs" }).boundingBox())!.height;
+
+  // reading down the page: the bar slides up under the tab bar, so it covers nothing
+  await page.mouse.move(180, 500);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 200);
+  await expect(bar).toHaveAttribute("data-collapsed", "true");
+  await expect(async () => {
+    const b = (await bar.boundingBox())!;
+    expect(b.y + b.height).toBeLessThanOrEqual((await tabsBottom()) + 2);
+  }).toPass();
+
+  // a little way back up: it returns, sitting just under the tab bar again
+  await page.mouse.wheel(0, -120);
+  await expect(bar).toHaveAttribute("data-collapsed", "false");
+  await expect(async () => {
+    expect(Math.abs((await bar.boundingBox())!.y - (await tabsBottom()))).toBeLessThan(3);
+  }).toPass();
+
+  // a jump down the page is not "scrolling down": the bar stays, and the section lands under it
+  await page.getByTestId("section-link-captain").click();
+  const panel = page.getByTestId("captain-shortlist").locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' panel ')][1]");
+  await expect(async () => {
+    const top = (await panel.boundingBox())!.y;
+    const stuck = await stickyBottom(page);
+    expect(top).toBeGreaterThanOrEqual(stuck - 2);
+    expect(top).toBeLessThan(stuck + 30);
+  }).toPass();
+  await expect(bar).toHaveAttribute("data-collapsed", "false");
+});
+
+test("a jump that starts while the bar is tucked away still lands the section below it", async ({ page, context }) => {
+  await open(page, context, "Next");
+  const bar = page.getByRole("navigation", { name: "Next gameweek sections" });
+  await page.mouse.move(180, 500);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 200);
+  await expect(bar).toHaveAttribute("data-collapsed", "true");
+  // what a digest row does from down the page: a jump while the bar is away (a tap can't reach the
+  // tucked-away button, so its click is dispatched)
+  await page.getByTestId("section-link-record").dispatchEvent("click");
+  await expect(bar).toHaveAttribute("data-collapsed", "false");
+  const panel = page.getByTestId("model-record").locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' panel ')][1]");
+  // once the bar has slid all the way back under the tab bar, the section sits just below it
+  const tabs = page.getByRole("tablist", { name: "Main tabs" });
+  await expect(async () => {
+    const t = (await tabs.boundingBox())!;
+    expect(Math.abs((await bar.boundingBox())!.y - (t.y + t.height))).toBeLessThan(3);
+  }).toPass();
+  await expect(async () => {
+    const top = (await panel.boundingBox())!.y;
+    const b = (await bar.boundingBox())!;
+    expect(top).toBeGreaterThanOrEqual(b.y + b.height - 2);
+    expect(top).toBeLessThan(b.y + b.height + 30);
+  }).toPass();
+});
+
+test("switching tabs with the bar tucked away opens the other screen with its bar shown", async ({ page, context }) => {
+  await open(page, context, "Next");
+  const next = page.getByRole("navigation", { name: "Next gameweek sections" });
+  await page.mouse.move(180, 500);
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 200);
+  await expect(next).toHaveAttribute("data-collapsed", "true");
+  await page.getByRole("tablist", { name: "Main tabs" }).getByRole("tab", { name: "Scenarios" }).click();
+  const scen = page.getByRole("navigation", { name: "Scenarios sections" });
+  await expect(scen).toBeInViewport();
+  await page.waitForTimeout(400);
+  await expect(scen).toHaveAttribute("data-collapsed", "false");
+  await page.getByRole("tablist", { name: "Main tabs" }).getByRole("tab", { name: "Team" }).click();
+  await expect(next).toHaveAttribute("data-collapsed", "false");
+});

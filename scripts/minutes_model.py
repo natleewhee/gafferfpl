@@ -126,6 +126,50 @@ def personal_prior(
     return prior_minutes, prior_per90
 
 
+SEASON_GAMES = 38
+MAX_MATCH_MINUTES = 90.0
+
+
+def personal_start_rate(
+    current_id: int, resolved: dict[str, dict], prior_season_stats: dict[int, dict]
+) -> float | None:
+    """His share of last season's league games that he started, or None without a resolved row."""
+    entry = resolved.get(str(current_id))
+    hist_id = entry.get("bySeason", {}).get(PRIOR_SEASON) if entry else None
+    stats = prior_season_stats.get(hist_id) if hist_id is not None else None
+    if not stats:
+        return None
+    return max(0.0, min(1.0, stats["starts"] / SEASON_GAMES))
+
+
+def personal_prior_minutes(minutes_per_start: float, appearances: int, games: int, anchor_rate: float) -> float:
+    """The personal prior: last season's minutes per start (at most one match, 90), times how often
+    he features now (his window appearance rate, shrunk towards `anchor_rate`; main passes the
+    midpoint of last season's start rate and his position's appearance rate).
+
+    Last season's minutes per start alone said nothing about whether he plays this season, and
+    counted his bench minutes on top of his starts (154 of 406 priors were over 90, a few over
+    250). Walk-forward over GWs 6-17 (scripts/minutes_backtest.py, data/record/minutes-backtest.json),
+    personal-prior players, RMSE in minutes:
+      before: 37.3, bias +21.0 (+31.8 for players with no minutes in five games)
+      now:    26.9, bias +3.3 (+2.5 with no minutes in five games)
+      plain mean of his last five games: 27.3, bias +0.2
+    So the honest headline is "no longer badly biased, and ~1.5% better than a plain five-game
+    mean", not a big win over the mean; for players with no minutes in five games the plain mean is
+    still better (bias -1.3, RMSE 8.6 vs +2.5, 8.8).
+
+    The anchor was chosen on the same 12 GWs, so its edge is not out-of-sample evidence: re-check
+    on GWs 18+. Last season's start rate alone and the position's rate alone each won one half of
+    the season on RMSE; the midpoint beat both in GWs 6-11 and tied the start rate in 12-17, and
+    cuts the start-rate anchor's over-prediction of regulars by ~30% (personal-prior players
+    predicted >=75: +4.9 -> +3.4 minutes; the position anchor alone gets +1.9 at a small RMSE cost).
+
+    Known gap: impact subs (window appearances all under 45 minutes) are over-predicted by ~+7 to
+    +10 minutes: minutes per start reads ~90 for them (bench minutes over few starts) and the
+    appearance rate counts their cameos. Small group (209 of 4,872 rows), rarely picked."""
+    return min(MAX_MATCH_MINUTES, minutes_per_start) * shrunk_appearance_rate(appearances, games, anchor_rate)
+
+
 def shrunk_appearance_rate(appearances: int, games: int, position_rate: float) -> float:
     """The player's share of games with minutes, pulled towards his position's share with
     MINUTES_SHRINKAGE_GAMES pseudo-games, so five blanks (an injury, a new signing yet to
@@ -221,15 +265,18 @@ def main() -> int:
 
         personal_minutes, personal_per90 = personal_prior(pid, resolved, prior_season_stats)
         prior_source = "position"
+        appearances = sum(1 for m in minutes_list if m > 0)
+        rows = position_minutes.get(etype, [])
+        apps = [m for m in rows if m > 0]
+        position_rate = len(apps) / len(rows) if rows else 0.0
         if personal_minutes is not None:
-            prior_minutes, prior_per90 = personal_minutes, personal_per90
+            last_rate = personal_start_rate(pid, resolved, prior_season_stats) or 0.0
+            prior_minutes = personal_prior_minutes(personal_minutes, appearances, n, (last_rate + position_rate) / 2)
+            prior_per90 = personal_per90
             prior_source = f"{PRIOR_SEASON}-personal"
             personal_prior_hits += 1
         else:
-            rows = position_minutes.get(etype, [])
-            apps = [m for m in rows if m > 0]
-            position_rate = len(apps) / len(rows) if rows else 0.0
-            rate = shrunk_appearance_rate(sum(1 for m in minutes_list if m > 0), n, position_rate)
+            rate = shrunk_appearance_rate(appearances, n, position_rate)
             prior_minutes = position_prior_minutes(apps, rate)
             prior_per90 = position_prior_per90(etype)
 
