@@ -980,6 +980,16 @@ def free_hit_by_week(
     return out
 
 
+def top_scenarios(ranked: list[dict], size: int = 3) -> list[dict]:
+    """The best ``size`` scenarios, always including the no-transfer one: every
+    other option's gain is measured against it."""
+    top = ranked[:size]
+    roll = next((s for s in ranked if not s["transfersOut"]), None)
+    if roll is not None and roll not in top:
+        top = [*top[: size - 1], roll]
+    return top
+
+
 def build_scenarios(
     pool: list[dict],
     squad_ids: list[int],
@@ -1041,7 +1051,7 @@ def build_scenarios(
             if result.feasible:
                 scenarios_for_horizon.append(_scenario_to_dict(result, pool_by_id, target_gw))
         scenarios_for_horizon.sort(key=lambda s: s["netPoints"], reverse=True)
-        by_horizon[str(horizon)] = scenarios_for_horizon[:3]
+        by_horizon[str(horizon)] = top_scenarios(scenarios_for_horizon)
 
     free_hit = None
     if chips_available["freeHit"]:

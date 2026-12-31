@@ -1,7 +1,7 @@
 "use client";
 
 import { Fold, Note } from "./Fold";
-import { chipPlan, chipPlanText, freeHitGains, type ChipAssignment, type ChipGain } from "@/lib/chipPlan";
+import { chipPlan, chipPlanText, freeHitGains, rebuildsSquad, type ChipAssignment, type ChipGain } from "@/lib/chipPlan";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { priceSignal, type PriceSignal } from "@/lib/priceWatch";
 import { recordError } from "@/lib/errorLog";
@@ -20,6 +20,7 @@ import type {
 } from "@/lib/snapshots";
 import { availabilityFlag } from "@/lib/availability";
 import { transferReasons } from "@/lib/whyThisPick";
+import { TRANSFER_GWS } from "@/lib/weekDigest";
 import { OppChip, oppLegs, riskBadges } from "./Pitch";
 import { spokenLegs } from "@/lib/oppLegs";
 import { bestWithinWindow, chipState, type ChipState } from "@/lib/chips";
@@ -427,8 +428,8 @@ function TransferScenarioCard({
         </div>
       )}
       {scenario.weeks.length > 1 && (
-        <details className="border-t border-line pt-2">
-          <summary className="cursor-pointer text-xs font-medium text-ink-soft">
+        <details className="border-t border-line">
+          <summary className="cursor-pointer py-3.5 text-xs font-medium text-ink-soft">
             Show my squad over these {scenario.weeks.length} GWs
           </summary>
           <div className="mt-2">
@@ -758,9 +759,8 @@ function PlanTimeline({
         ))}
       </div>
       <Note label="How the plan is worked out">
-        Each week is solved as if it were the only decision — it takes whatever transfer(s) pay off
-        that week alone, not the biggest swing over the whole window, and a bought-in player&rsquo;s
-        future sell price is assumed equal to what you paid (no profit-taking modelled).
+        Each week&rsquo;s moves are the ones that pay off over that gameweek and the next two, and a
+        bought-in player&rsquo;s sell price is assumed equal to what you paid.
       </Note>
     </Fold>
   );
@@ -1131,7 +1131,7 @@ export default function Scenarios({
   /** each transfer option against the Top 1k, under the options themselves */
   vsField?: ReactNode;
 }) {
-  const [horizon, setHorizon] = useState<Horizon>("1");
+  const [horizon, setHorizon] = useState<Horizon>(`${TRANSFER_GWS}`); // the digest's own window, so its move is the first card
   const poolById = new Map(pool.map((p) => [p.id, p]));
 
   const scenariosForHorizon = scenarios.byHorizon[horizon] ?? [];
@@ -1173,8 +1173,8 @@ export default function Scenarios({
             <span className="font-semibold text-[var(--up)]">This week: {now.map((a) => a.label).join(" + ")}</span>
             <span className="text-ink-soft">
               {" "}
-              ({now.map((a) => `+${a.gain.toFixed(1)}${a.chip === "freehit" ? ` ${a.note ?? "over your best free-transfer plan"}` : a.note ? `, ${a.note}` : ""}`).join("; ")}).
-              {now.some((a) => a.chip === "freehit") ? " The transfers below are the plan if you keep it." : ""}
+              ({now.map((a) => `+${a.gain.toFixed(1)}${rebuildsSquad(a.chip) ? ` ${a.note ?? "over your best free-transfer plan"}` : a.note ? `, ${a.note}` : ""}`).join("; ")}).
+              {now.some((a) => rebuildsSquad(a.chip)) ? " The transfers below are the plan if you keep it." : ""}
             </span>
           </p>
         ) : null;

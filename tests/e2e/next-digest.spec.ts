@@ -42,13 +42,13 @@ test("the digest sits above the pitch with the captain and the best transfer", a
 
   if (fc.captain) await expect(digest.getByTestId("digest-captain")).toContainText(fc.captain.webName);
 
-  const week = fc.scenarios.byHorizon["1"];
+  const week = fc.scenarios.byHorizon["3"];
   const top = week[0];
   const roll = week.find((s: { transfersIn: unknown[] }) => s.transfersIn.length === 0);
   if (top.transfersIn.length && roll) {
     const gain = top.netPoints - roll.netPoints;
     const g = `${gain >= 0 ? "+" : "−"}${Math.abs(gain).toFixed(1)}`;
-    await expect(digest.getByTestId("digest-transfer")).toContainText(`${g} pts vs rolling`);
+    await expect(digest.getByTestId("digest-transfer")).toContainText(`${g} pts vs rolling over 3 GWs`);
   }
   // every row is a full tap target
   for (const h of await digest.getByRole("button").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)))
@@ -122,7 +122,7 @@ test("chips about to run out, and a price move on the best transfer, show in the
   type W = { percent?: number; likelihood?: number } | null | undefined;
   const sig = (w: W) => (!w || typeof w.percent !== "number" ? null : w.percent >= 90 || (w.likelihood ?? 0) >= 4 ? "rise" : w.percent <= -90 || (w.likelihood ?? 0) <= -4 ? "fall" : null);
   const watch = new Map([...(fc.pool ?? []), ...fc.squad.players].map((p: { id: number; priceWatch: W }) => [p.id, sig(p.priceWatch)]));
-  const top = fc.scenarios.byHorizon["1"][0];
+  const top = fc.scenarios.byHorizon["3"][0];
   const sells = top.transfersOut.filter((p: { id: number }) => watch.get(p.id) === "fall").map((p: { webName: string }) => p.webName);
   const buys = top.transfersIn.filter((p: { id: number }) => watch.get(p.id) === "rise").map((p: { webName: string }) => p.webName);
   const note = digest.getByTestId("digest-price");

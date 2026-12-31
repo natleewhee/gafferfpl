@@ -16,14 +16,14 @@ const OWNER = "1168513";
 const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 3123}`;
 const fixture = (n: string) => readFileSync(join(__dirname, "fixtures", n), "utf8");
 
-type Violation = { id: string; impact: string | null; help: string; nodes: { target: string[] }[] };
+type Violation = { id: string; impact: string | null; help: string; nodes: { target: string[]; flip?: boolean; element?: Element }[] };
 
 async function axe(page: Page): Promise<Violation[]> {
   await page.addScriptTag({ content: AXE });
   return page.evaluate(async () => {
     const run = (window as unknown as { axe: { run: (c: Document, o: object) => Promise<{ violations: Violation[] }> } }).axe.run;
-    const r = await run(document, { resultTypes: ["violations"] });
-    return r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map((n) => ({ target: n.target })) }));
+    const r = await run(document, { resultTypes: ["violations"], elementRef: true });
+    return r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map((n) => ({ target: n.target, flip: !!n.element?.matches("[data-flip]") })) }));
   });
 }
 
@@ -55,7 +55,7 @@ for (const tab of ["live", "squad", "scenarios", "leagues"]) {
     await page.waitForLoadState("networkidle");
     const violations = await axe(page);
     const pitchOnly = (v: Violation) =>
-      v.id === "label-content-name-mismatch" && v.nodes.every((n) => n.target.some((t) => t.includes("[data-flip")));
+      v.id === "label-content-name-mismatch" && v.nodes.every((n) => n.flip);
     const bad = violations.filter(
       (v) => (v.impact === "serious" || v.impact === "critical" || v.id === "page-has-heading-one") && !pitchOnly(v),
     );

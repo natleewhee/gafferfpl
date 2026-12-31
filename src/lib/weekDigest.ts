@@ -55,22 +55,31 @@ export type BestTransfer =
       in: string[];
       outIds: number[];
       inIds: number[];
-      /** the XI's projected points this week with the move, net of any hit */
+      /** the XI's projected points over `gws` gameweeks with the move, net of any hit */
       projected: number;
+      /** how many gameweeks the move was judged on */
+      gws: number;
       /** what the move adds over rolling the transfer, when the roll is among the scenarios; else null */
       gain: number | null;
       hit: number;
     };
 
-/** This week's best transfer. A scenario's netPoints is the whole XI's projected total, not a gain:
- * the gain is measured against the no-transfer scenario of the same week (until 21 Dec the checklist
+/** Gameweeks the headline transfer is judged on (engine/config.py TRANSFER_ADVICE_GWS has the evidence:
+ * one gameweek chased the next fixture and cost real points against three). */
+export const TRANSFER_GWS = 3;
+
+/** This week's best transfer, judged on the next three gameweeks. A scenario's netPoints is the whole XI's projected total, not a gain:
+ * the gain is measured against the no-transfer scenario of the same window (until 21 Dec the checklist
  * printed the total, "+60.3 net pts", as if it were the gain). */
 export function bestTransfer(forecast: Forecast): BestTransfer {
-  const week = forecast.scenarios?.byHorizon["1"] ?? [];
-  const top = week[0];
+  const byHorizon = forecast.scenarios?.byHorizon;
+  const long = byHorizon?.[String(TRANSFER_GWS)] ?? [];
+  const gws = long.length ? TRANSFER_GWS : 1;
+  const options = long.length ? long : (byHorizon?.["1"] ?? []);
+  const top = options[0];
   if (!top) return { kind: "none" };
   if (top.transfersIn.length === 0) return { kind: "roll" };
-  const roll = week.find((s) => s.transfersIn.length === 0);
+  const roll = options.find((s) => s.transfersIn.length === 0);
   return {
     kind: "move",
     out: top.transfersOut.map((p) => p.webName ?? "?"),
@@ -78,16 +87,23 @@ export function bestTransfer(forecast: Forecast): BestTransfer {
     outIds: top.transfersOut.map((p) => p.id),
     inIds: top.transfersIn.map((p) => p.id),
     projected: top.netPoints,
+    gws,
     gain: roll ? top.netPoints - roll.netPoints : null,
     hit: top.hitCost ?? 0,
   };
 }
 
-/** "+2.2 pts on rolling it · 60.3 projected", or just the projection when the roll isn't listed. */
+/** "over 3 GWs", or "this week" for a one-gameweek window. */
+export const windowText = (gws: number) => (gws > 1 ? `over ${gws} GWs` : "this week");
+
+/** "+2.2 pts on rolling it over 3 GWs", or just the projection when the roll isn't listed. */
 export function transferSentence(t: BestTransfer): string {
   if (t.kind === "none") return "No transfer scenario available yet.";
-  if (t.kind === "roll") return "Rolling your transfer is the best move this week — no swap clears the gap.";
-  const gain = t.gain == null ? "" : `${t.gain >= 0 ? "+" : "−"}${Math.abs(t.gain).toFixed(1)} pts on rolling it · `;
+  if (t.kind === "roll") return "Rolling your transfer is the best move — no swap clears the gap.";
+  const points =
+    t.gain == null
+      ? `${t.projected.toFixed(1)} projected`
+      : `${t.gain >= 0 ? "+" : "−"}${Math.abs(t.gain).toFixed(1)} pts on rolling it`;
   const hit = t.hit > 0 ? `, after a −${t.hit} hit` : "";
-  return `Best move: ${t.out.join(", ")} → ${t.in.join(", ")} (${gain}${t.projected.toFixed(1)} projected${hit})`;
+  return `Best move: ${t.out.join(", ")} → ${t.in.join(", ")} (${points} ${windowText(t.gws)}${hit})`;
 }

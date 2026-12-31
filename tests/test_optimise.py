@@ -249,6 +249,19 @@ def test_plan_transfers_takes_an_available_improving_swap():
     assert plan[1].transfers_out == []
 
 
+def test_plan_transfers_judges_a_move_on_three_gameweeks_not_one():
+    players, known_optimal = _pool_with_known_optimal()
+    ids = [p["id"] for p in players if p["id"] in known_optimal]
+    best = max((p for p in players if p["id"] in known_optimal and p["elementType"] == 3), key=lambda p: p["perGameweek"][0])
+    xp = best["perGameweek"][0]
+    # a one-week wonder: 1 xP better this week, far worse for the two after
+    trap = {**best, "id": 9001, "team": "TRAP", "perGameweek": [xp + 1.0, 0.0, 0.0]}
+
+    plan = plan_transfers([*players, trap], held=ids, bank=0.0, free_transfers=1, weeks=1)
+
+    assert plan[0].transfers_in == []
+
+
 def _hist(*transfers_by_gw):
     """Entry-history ``current`` rows from GW1: one ``event_transfers`` per week."""
     return [{"event": gw, "event_transfers": n} for gw, n in enumerate(transfers_by_gw, start=1)]
