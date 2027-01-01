@@ -2,27 +2,22 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { assignChips, chipPlan, chipPlanText, freeHitGains, wildcardGains } from "@/lib/chipPlan";
+import { assignChips, chipPlan, chipPlanText, freeHitGains, standoutGains, wildcardGains } from "@/lib/chipPlan";
 import type { Forecast, PlanWeek } from "@/lib/snapshots";
 
 const planWeek = (targetGw: number, weekXp: number, hitCost = 0): PlanWeek =>
   ({ targetGw, feasible: true, weekXp, hitCost, squad: [], xi: [], transfersIn: [], transfersOut: [], ftBefore: 1, ftAfter: 1, bankAfter: 0 }) as PlanWeek;
 
-test("Free Hit gain is measured over the free-transfer plan's net points; weeks it doesn't reach are dropped", () => {
-  const g = freeHitGains(
-    [
-      { gameweek: 17, freeHitPoints: 64.94, keepPoints: 57.92, gain: 7.02 },
-      { gameweek: 18, freeHitPoints: 65, keepPoints: 58, gain: 7 },
-      { gameweek: 19, freeHitPoints: 70, keepPoints: 65, gain: 5 },
-    ],
-    [planWeek(17, 60.61), planWeek(18, 64, 4)],
-  );
-  assert.ok(Math.abs(g[0].gain - 4.33) < 1e-9);
-  assert.equal(g[0].note, "over your best free-transfer plan");
-  assert.ok(Math.abs(g[1].gain - 5) < 1e-9, "a hit in the plan week counts against the plan");
-  assert.equal(g.length, 2, "GW19 is past the plan: dropped, not measured over the current XI");
-  const noPlan = freeHitGains([{ gameweek: 17, freeHitPoints: 64.94, keepPoints: 57.92, gain: 7.02 }], null);
-  assert.deepEqual(noPlan, [{ gameweek: 17, gain: 7.02, note: "over your current XI" }]);
+test("Free Hit gain is measured over your current XI, in every week the forecast prices", () => {
+  const weeks = [17, 18, 19].map((gameweek, i) => ({ gameweek, freeHitPoints: 65, keepPoints: 58 - i, gain: 7 + i }));
+  assert.deepEqual(freeHitGains(weeks), [7, 8, 9].map((gain, i) => ({ gameweek: 17 + i, gain, note: "over your current XI" })));
+});
+
+test("a hit the transfer plan takes this week doesn't make this week the Free Hit's", () => {
+  // the plan pays 8 now for players who pay back later; the blank is in GW37
+  const fc = secondHalf(34, ["freehit"], [7, 7, 7, 7, 7], [9, 9, 9, 9, 9], [5, 4, 4, 20, 4]);
+  fc.scenarios!.plan = [34, 35, 36, 37, 38].map((g) => planWeek(g, g === 37 ? 75 : 60, g === 34 ? 8 : 0));
+  assert.deepEqual(chipPlan(fc).map((a) => [a.chip, a.gameweek, a.gain]), [["freehit", 37, 20]]);
 });
 
 test("chips get different weeks, maximising the total, even when both prefer the same week", () => {
@@ -82,4 +77,55 @@ test("a Wildcard's gain needs the plan's same five gameweeks, and counts the pla
   assert.deepEqual(wildcardGains(wildcard, plan, 19, 20).map((g) => [g.gameweek, g.gain]), [[19, 24], [20, 24]]);
   assert.deepEqual(wildcardGains(wildcard, plan.slice(0, 4), 19, 19), []);
   assert.deepEqual(wildcardGains(null, plan, 19, 19), []);
+});
+
+/** a second-half team at `target`: the chips run to GW38, the captain and bench score as given per week */
+const secondHalf = (target: number, chips: string[], cap: number[], bench: number[], freeHit: number[] = []) =>
+  ({
+    chips: chips.map((c) => ({ name: c, window: { start: 20, stop: 38 }, used: false, availableNow: true, expiresGw: 38 })),
+    targetGameweek: target,
+    upcoming: cap.map((c, i) => ({
+      gameweek: target + i, points: 60, startingXi: [1], bench: [2], captainId: 1, viceCaptainId: null,
+      players: [{ id: 1, projectedPoints: c }, { id: 2, projectedPoints: bench[i] }],
+    })),
+    scenarios: {
+      plan: cap.map((_, i) => planWeek(target + i, 60)),
+      freeHitWeeks: freeHit.map((g, i) => ({ gameweek: target + i, freeHitPoints: 60 + g, keepPoints: 60, gain: g })),
+      wildcard: { "5": { netPoints: 320 } },
+    },
+  }) as unknown as Forecast;
+const ALL = ["wildcard", "freehit", "bboost", "3xc"];
+
+test("GW20, ordinary weeks ahead: every new chip is held, the Wildcard included", () => {
+  // the captain, bench and Free Hit numbers of the 31 Dec data, forecast for GW20
+  const fc = secondHalf(20, ALL, [6.8, 7.8, 6.8, 6.1, 7.4], [12.5, 13.8, 12.8, 14.1, 12.5], [4, 6.6, 5, 4.8, 4.2]);
+  assert.deepEqual(chipPlan(fc), []);
+});
+
+test("a double or blank gameweek in sight is planned, each chip in its own week", () => {
+  const fc = secondHalf(22, ALL, [6.8, 7, 12.4, 6.1, 5], [9, 9, 9.5, 9, 3], [4, 3, 13, 4, 30]);
+  assert.deepEqual(chipPlan(fc).map((a) => [a.chip, a.gameweek]), [["3xc", 24], ["freehit", 26]]);
+});
+
+test("standout weeks are measured against the typical week, and a lone week can't stand out", () => {
+  const g = (...v: number[]) => v.map((gain, i) => ({ gameweek: 20 + i, gain }));
+  assert.deepEqual(standoutGains("3xc", g(6, 6, 8, 7.9, 5)).map((w) => w.gameweek), [22]);
+  assert.deepEqual(standoutGains("freehit", g(4, 4, 11.9, 12)).map((w) => w.gameweek), []);
+  assert.deepEqual(standoutGains("freehit", g(4, 4, 4, 11.9, 12)).map((w) => w.gameweek), [24]);
+  assert.deepEqual(standoutGains("3xc", g(20)), []);
+  assert.deepEqual(standoutGains("wildcard", g(1, 1, 40)), []);
+});
+
+test("from GW34 the last week is in sight: all four chips get a week, no standout needed", () => {
+  const fc = secondHalf(34, ALL, [7, 7.1, 7, 7, 7], [9, 9, 9.2, 9, 9], [4, 4, 4, 5, 4]);
+  const plan = chipPlan(fc);
+  assert.deepEqual(plan.map((a) => a.chip).sort(), ["3xc", "bboost", "freehit", "wildcard"]);
+  // a Wildcard keeps less of its gain each week it waits, so it goes first
+  assert.deepEqual([plan[0].chip, plan[0].gameweek, plan[0].gain], ["wildcard", 34, 20]);
+});
+
+test("a Wildcard near the end of the season is priced over the weeks that are left", () => {
+  const plan = [36, 37, 38, 39, 40].map((g) => planWeek(g, g > 38 ? 0 : 60)); // the forecast pads past GW38 with zeros
+  const gains = wildcardGains({ "5": { netPoints: 192 } } as never, plan, 36, 38);
+  assert.deepEqual(gains.map((g) => [g.gameweek, g.gain, g.gws]), [[36, 12, 3], [37, 8, 2], [38, 4, 1]]);
 });
