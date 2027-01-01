@@ -708,6 +708,13 @@ def held_player_card(pid: int, elements_by_id: dict, extra_elements: dict, teams
     return card
 
 
+def net_points(entry: dict) -> float:
+    """A gameweek's points after any transfer hit: FPL's ``points`` is before
+    it, but the overall rank counts what is left. The live tracker compares
+    its own after-hit projection with fits made from this."""
+    return entry["points"] - (entry.get("event_transfers_cost") or 0)
+
+
 def par_margin(
     current: list[dict], events: list[dict], min_gameweeks: int = PAR_MARGIN_MIN_GAMEWEEKS
 ) -> tuple[float, bool]:
@@ -721,7 +728,7 @@ def par_margin(
         if e.get("finished") and e.get("average_entry_score") is not None
     }
     deltas = sorted(
-        entry["points"] - avg_by_event[entry["event"]]
+        net_points(entry) - avg_by_event[entry["event"]]
         for entry in current
         if entry.get("event") in avg_by_event and entry.get("points") is not None
     )
@@ -749,7 +756,7 @@ def rank_calibration(
         if e.get("finished") and e.get("average_entry_score") is not None
     }
     points = [
-        (entry["points"] - avg_by_event[entry["event"]], math.log(entry["overall_rank"]))
+        (net_points(entry) - avg_by_event[entry["event"]], math.log(entry["overall_rank"]))
         for entry in current
         if entry.get("event") in avg_by_event
         and entry.get("points") is not None

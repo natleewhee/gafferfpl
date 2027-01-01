@@ -440,7 +440,7 @@ function TrackerPanel({
                 <span className="font-medium text-ink-soft">Estimated overall rank:</span> FPL
                 doesn&rsquo;t publish the live population&rsquo;s score distribution, so this is
                 a personal calibration instead: fitted from how far your projected total
-                ({view.projectedTotal.toFixed(1)}) sits above or below the gameweek average
+                ({(view.projectedTotal - view.hit).toFixed(1)}) sits above or below the gameweek average
                 ({payload.liveAverage.toFixed(1)}), against how your own overall rank has actually
                 moved with that gap over your last {view.estimatedRank.sampleSize} finished
                 gameweeks. Treat it as a rough steer, not a real-time population estimate.
