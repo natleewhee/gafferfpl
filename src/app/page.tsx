@@ -82,7 +82,11 @@ export default function Home() {
         fieldOverall={loadFieldNext(forecast, 3, "overall")}
         modelRecord={loadModelRecord()}
         transferPayback={loadTransferPayback(OWNER_TEAM_ID)}
-        armband={loadArmbandVsModel(OWNER_TEAM_ID, new Map(bootstrap.players.map((p) => [p.id, p.webName])))}
+        armband={loadArmbandVsModel(
+          OWNER_TEAM_ID,
+          new Map(bootstrap.players.map((p) => [p.id, p.webName])),
+          new Map(bootstrap.players.map((p) => [p.id, p.position])),
+        )}
       />
     );
   }

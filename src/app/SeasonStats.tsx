@@ -28,7 +28,7 @@ export default function SeasonStats({
 }: {
   history: SeasonHistory;
   captainWeeks?: CaptainWeek[] | null;
-  /** your armband vs the model's pick from your XI (owner only) */
+  /** your armband vs the model's pick from your XI, and your XI vs the model's (owner only) */
   armband?: ArmbandVsModel | null;
   /** players in vs players out over the three weeks after each transfer (owner only) */
   payback?: TransferPayback | null;
@@ -95,6 +95,27 @@ export default function SeasonStats({
                   </>
                 )}
 .
+              </>
+            );
+          })()}
+        </p>
+      )}
+      {armband?.lineup && (
+        <p className="mt-3 text-xs text-ink-soft" data-testid="lineup-vs-model">
+          {(() => {
+            const l = armband.lineup!;
+            const n = l.weeks.length;
+            return (
+              <>
+                Your starting XI {l.net >= 0 ? "outscored" : "trailed"} the model&rsquo;s pick from the same 15 by{" "}
+                <span
+                  className="whitespace-nowrap font-mono font-semibold"
+                  style={{ color: l.net > 0 ? "var(--up)" : l.net < 0 ? "var(--down)" : undefined }}
+                >
+                  {Math.abs(l.net)} pts
+                </span>{" "}
+                over {n} {n === 1 ? "week" : "weeks"}, armband left out
+                {l.differed > 0 ? ` (you started someone else in ${l.differed}: ${l.wonDiffs} better, ${l.lostDiffs} worse)` : ""}.
               </>
             );
           })()}
