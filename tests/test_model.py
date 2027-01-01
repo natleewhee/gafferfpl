@@ -6,9 +6,16 @@ import math
 
 import pytest
 
-from engine.config import BRINK_BOOKING_RATE, CLEAN_SHEET_POINTS, DC_THRESHOLD, GOAL_POINTS, LEAGUE_AVG_GOALS_PER_TEAM
+from engine.config import (
+    ASSISTS_PER_XG,
+    BRINK_BOOKING_RATE,
+    CLEAN_SHEET_POINTS,
+    DC_THRESHOLD,
+    GOAL_POINTS,
+    LEAGUE_AVG_GOALS_PER_TEAM,
+)
 from engine.features import ban_length, ban_risk
-from engine.model import ModelContext, minutes_risk_flag, project, project_detail
+from engine.model import ModelContext, expected_steps, minutes_risk_flag, project, project_detail
 from engine.strength import team_strength_table
 
 RATES = ("xg90", "xa90", "dc90", "gc90", "saves90", "bonus90", "yellow90")
@@ -71,6 +78,20 @@ def test_clean_sheet_is_poisson_on_opponent_lambda():
     assert d["opponents"][0]["cleanSheetProb"] == pytest.approx(math.exp(-LEAGUE_AVG_GOALS_PER_TEAM), abs=0.01)
 
 
+def test_forwards_get_the_assists_expected_assists_do_not_see():
+    d = project_detail(feature_row(element_type=4, xg90=0.5, xa90=0.1), 3, ctx())
+    assert d["components"]["assists"] == pytest.approx((0.1 + ASSISTS_PER_XG * 0.5) * 3, abs=0.01)
+
+
+def test_points_per_two_conceded_and_three_saved_round_down_each_match():
+    # 1 conceded costs nothing, 2 or 3 cost one point: always less than half the mean
+    assert expected_steps(0, 2) == 0.0
+    assert expected_steps(1.4, 2) == pytest.approx(1.4 / 2 - (1 - math.exp(-2.8)) / 4)
+    assert expected_steps(3.0, 3) < 3.0 / 3
+    # a keeper who never faces more than a shot or two earns next to nothing from saves
+    assert expected_steps(0.5, 3) < 0.02
+
+
 def test_goals_conceded_penalty_only_for_gk_and_def():
     dep = {e: project_detail(feature_row(element_type=e), 3, ctx())["components"]["goalsConceded"] for e in (1, 2, 3, 4)}
     assert dep[1] < 0 and dep[2] < 0
@@ -130,7 +151,7 @@ def test_double_gameweek_roughly_doubles_every_component():
     double = project_detail(
         feature_row(xg90=0.5, xa90=0.3), 3, ctx(fixtures=[fixture(3, 10, 20), fixture(3, 30, 10)])
     )
-    assert double["points"] == pytest.approx(2 * single["points"], rel=1e-6)
+    assert double["points"] == pytest.approx(2 * single["points"], abs=0.011)  # both are rounded to 2dp
     assert len(double["opponents"]) == 2
 
 

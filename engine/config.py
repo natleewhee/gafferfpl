@@ -45,6 +45,19 @@ UNKNOWN_RETURN_WEEKS = 3
 # Re-measure with `python -m scripts.brink_booking_rate`.
 BRINK_BOOKING_RATE = {1: 0.03, 2: 0.135, 3: 0.19, 4: 0.07}
 
+# How a player's recent matches become his chance of playing and his expected
+# minutes (engine/minutes.py). Each match back from the newest counts
+# MINUTES_RECENCY_DECAY times the one after it, over the last
+# MINUTES_WINDOW_GWS gameweeks. An even five-week average was slow to notice a
+# player who had just lost or won his place. 0.7 to 0.8 scored alike on next
+# week's minutes; 0.8 also holds up three to five weeks out, which is how far
+# transfers look. Evidence: scripts/minutes_backtest_seasons.py.
+MINUTES_WINDOW_GWS = 10
+MINUTES_RECENCY_DECAY = 0.8
+# Weight of the prior, in matches. Small, but it keeps five starts in five from
+# reading as a certain start (those players really start about 9 in 10).
+MINUTES_PRIOR_MATCHES = 0.3
+
 # Completed seasons the multi-season archive and backtest cover -- the same list
 # as scripts/resolve_entities.py's PAST_SEASONS. Inherits KTD3.
 ARCHIVE_SEASONS = ["2025-26", "2024-25", "2023-24"]
@@ -165,9 +178,17 @@ TEAM_GOALS_SEASON_DECAY = 0.7
 GOAL_POINTS = {1: 6, 2: 6, 3: 5, 4: 4}
 CLEAN_SHEET_POINTS = {1: 4, 2: 4, 3: 1, 4: 0}
 ASSIST_POINTS = 3
-# Goals-conceded penalty (GKP/DEF): -1 per 2 conceded -> -0.5 in expectation.
-GOALS_CONCEDED_PENALTY_PER_GOAL = 0.5
-SAVE_POINTS_PER_SAVE = 1 / 3
+# FPL credits assists that expected assists do not see: a saved shot that is
+# tucked in, a penalty won, a deflected cross. They follow the player's own
+# shooting, so they are counted per expected goal. Measured at 0.18 (DEF), 0.22
+# (MID) and 0.23 (FWD) extra assists per xG over GW1-18 of 2026-27; the archive
+# has no assists column, and forwards' points in 2023-24 to 2025-26 imply 0.12
+# to 0.19, so a figure between the two is used.
+ASSISTS_PER_XG = 0.15
+# Goals conceded (GKP/DEF): -1 for every 2 in a match. Saves (GKP): +1 for
+# every 3. Both round down match by match, which engine.model allows for.
+GOALS_CONCEDED_PER_POINT = 2
+SAVES_PER_POINT = 3
 # Defensive-contribution points (2025-26 rule): +2 once per match at the action
 # threshold -- 10 for DEF, 12 (incl. recoveries) for MID/FWD; GKP not eligible.
 DC_POINTS = 2

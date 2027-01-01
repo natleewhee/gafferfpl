@@ -69,6 +69,18 @@
             "n": 436
           }
         },
+        "RECENT": {
+          "all": {
+            "RMSE": 23.403,
+            "bias": 0.409,
+            "n": 25236
+          },
+          "impactSubs": {
+            "RMSE": 27.474,
+            "bias": -6.489,
+            "n": 436
+          }
+        },
         "windowMean": {
           "all": {
             "RMSE": 24.415,
@@ -89,7 +101,16 @@
           -0.039
         ],
         "gameweeks": 33,
-        "gameweeksBlendBetter": 27
+        "gameweeksBLENDBetter": 27
+      },
+      "pairedRecent": {
+        "RMSE_RECENTminusBLEND": -0.524,
+        "bootstrap95CI": [
+          -0.639,
+          -0.401
+        ],
+        "gameweeks": 33,
+        "gameweeksRECENTBetter": 31
       }
     },
     "2024-25": {
@@ -160,6 +181,18 @@
             "n": 481
           }
         },
+        "RECENT": {
+          "all": {
+            "RMSE": 23.938,
+            "bias": 0.464,
+            "n": 23585
+          },
+          "impactSubs": {
+            "RMSE": 26.011,
+            "bias": -6.888,
+            "n": 481
+          }
+        },
         "windowMean": {
           "all": {
             "RMSE": 24.836,
@@ -180,7 +213,16 @@
           -0.079
         ],
         "gameweeks": 33,
-        "gameweeksBlendBetter": 28
+        "gameweeksBLENDBetter": 28
+      },
+      "pairedRecent": {
+        "RMSE_RECENTminusBLEND": -0.456,
+        "bootstrap95CI": [
+          -0.571,
+          -0.337
+        ],
+        "gameweeks": 33,
+        "gameweeksRECENTBetter": 31
       }
     },
     "2025-26": {
@@ -251,6 +293,18 @@
             "n": 433
           }
         },
+        "RECENT": {
+          "all": {
+            "RMSE": 23.174,
+            "bias": 0.405,
+            "n": 25650
+          },
+          "impactSubs": {
+            "RMSE": 28.515,
+            "bias": -8.127,
+            "n": 433
+          }
+        },
         "windowMean": {
           "all": {
             "RMSE": 24.229,
@@ -271,7 +325,16 @@
           -0.037
         ],
         "gameweeks": 33,
-        "gameweeksBlendBetter": 25
+        "gameweeksBLENDBetter": 25
+      },
+      "pairedRecent": {
+        "RMSE_RECENTminusBLEND": -0.527,
+        "bootstrap95CI": [
+          -0.646,
+          -0.406
+        ],
+        "gameweeks": 33,
+        "gameweeksRECENTBetter": 32
       }
     }
   },

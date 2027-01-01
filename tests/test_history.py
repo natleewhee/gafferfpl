@@ -202,6 +202,28 @@ def test_prior_season_saves_reach_a_keepers_rates():
     assert with_prior[9]["saves90"] > without[9]["saves90"]
 
 
+def test_a_cameo_last_season_does_not_make_a_reserve_look_like_a_star():
+    # 21 minutes last season with one good chance reads as 1.6 xG per 90. It used to carry the
+    # weight of a full season, and put a 4.8m reserve among the top three projections in the game.
+    from engine.features import _rate_features
+
+    reserve = {"id": 9, "element_type": 3, "team": 1, "minutes": 720, "expected_goals_per_90": 0.06}
+    others = [{"id": i, "element_type": 3, "team": 1, "minutes": 900, "expected_goals_per_90": 0.1} for i in (10, 11)]
+    xg = lambda games: _rate_features([reserve, *others], [], {9: {"xg90": 1.6, "games": {"xg90": games}}}, {})[9]["xg90"]  # noqa: E731
+    assert xg(0.23) < 0.15
+    assert xg(30) > 0.5  # a full season of it still counts in full
+    assert xg(30) == xg(8)
+
+
+def test_prior_seasons_are_averaged_by_minutes_played():
+    from engine.history import archive_rates_for
+
+    rates = {("S1", 1): {"xg90": 0.4, "games": {"xg90": 30.0}}, ("S2", 7): {"xg90": 3.0, "games": {"xg90": 0.5}}}
+    got = archive_rates_for({5: {"S1": 1, "S2": 7}}, rates)[5]
+    assert abs(got["xg90"] - (30 * 0.4 + 0.5 * 3.0) / 30.5) < 1e-9
+    assert got["games"] == {"xg90": 30.5}
+
+
 def test_the_committed_archive_joins_on_the_right_column():
     # The guard against a wrong-column join, run on the real data: if the entity resolution
     # and the history archive stop lining up, most players would silently read as cold-start.

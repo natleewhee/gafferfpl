@@ -7,7 +7,8 @@ no double gameweeks. These seasons were not used to choose anything in #243, and
 Questions, one section each per season:
   anchors  does the midpoint anchor still beat last season's start rate or the position's rate?
   methods  BLEND (minutes per appearance blended with the window's own) against NOW (#243)
-           and CAP (the impact-sub fix #243 suggested)
+           and CAP (the impact-sub fix #243 suggested), and RECENT (the newest matches counting
+           most, what minutes_model.py runs; the archive has no injury news to leave matches out)
   doubles  players with a double gameweek in the window: matches split, against summed
 
 PRIOR_APPEARANCE_WEIGHT was chosen on TUNING_SEASONS; 2025-26 and the current season
@@ -91,13 +92,13 @@ def score(rows: list[dict], key: str) -> dict:
             "bias": round(sum(err) / len(err), 3)}
 
 
-def paired_rmse(rows: list[dict], seed: int = 20261230) -> dict:
-    """BLEND minus NOW in RMSE, resampling whole gameweeks."""
+def paired_rmse(rows: list[dict], new: str = "BLEND", old: str = "NOW", seed: int = 20261230) -> dict:
+    """`new` minus `old` in RMSE, resampling whole gameweeks."""
     by_gw: dict[int, list[float]] = {}
     for r in rows:
         t = by_gw.setdefault(r["gw"], [0.0, 0.0, 0])
-        t[0] += (r["NOW"] - r["actual"]) ** 2
-        t[1] += (r["BLEND"] - r["actual"]) ** 2
+        t[0] += (r[old] - r["actual"]) ** 2
+        t[1] += (r[new] - r["actual"]) ** 2
         t[2] += 1
     gws = list(by_gw.values())
 
@@ -107,8 +108,8 @@ def paired_rmse(rows: list[dict], seed: int = 20261230) -> dict:
 
     rng = random.Random(seed)
     boots = sorted(diff([rng.choice(gws) for _ in gws]) for _ in range(2000))
-    return {"RMSE_BLENDminusNOW": round(diff(gws), 3), "bootstrap95CI": [round(boots[50], 3), round(boots[1949], 3)],
-            "gameweeks": len(gws), "gameweeksBlendBetter": sum(1 for t in gws if t[1] < t[0])}
+    return {f"RMSE_{new}minus{old}": round(diff(gws), 3), "bootstrap95CI": [round(boots[50], 3), round(boots[1949], 3)],
+            "gameweeks": len(gws), f"gameweeks{new}Better": sum(1 for t in gws if t[1] < t[0])}
 
 
 def main() -> int:
@@ -134,8 +135,9 @@ def main() -> int:
             "anchors": {a: score([r for r in run(gws, a) if r["personal"]], "BLEND")
                         for a in ("midpoint", "start", "position")},
             "methods": {m: {"all": score(rows, m), "impactSubs": score(impact, m)}
-                        for m in ("NOW", "CAP", "BLEND", "windowMean")},
+                        for m in ("NOW", "CAP", "BLEND", "RECENT", "windowMean")},
             "paired": paired_rmse(rows),
+            "pairedRecent": paired_rmse(rows, "RECENT", "BLEND"),
             "doublesInWindow": {
                 "split": score([r for r in rows if (r["gw"], r["id"]) in doubled], "BLEND"),
                 "summed": {**score(old_rows, "BLEND"), "maxPrediction": round(max(r["BLEND"] for r in old_rows), 1)},

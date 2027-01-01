@@ -19,12 +19,12 @@ def synthetic(n_gws=8):
 ETYPE = {1: 2, 2: 2, 3: 2}
 
 
-def test_fit_for_gw_g_reads_only_the_five_gws_before_it():
+def test_fit_for_gw_g_reads_only_the_gws_before_it():
     store = GameweekStore(synthetic())
     _, _, fit_reads = walk_forward(store, ETYPE, {})
     assert sorted(fit_reads) == [6, 7, 8]
     for g, reads in fit_reads.items():
-        assert reads == list(range(g - 5, g))
+        assert reads == list(range(1, g))  # RECENT looks back up to ten
 
 
 def test_changing_gw_g_and_later_does_not_change_the_prediction_for_g():
