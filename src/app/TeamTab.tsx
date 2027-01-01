@@ -103,7 +103,8 @@ export default function TeamTab({
     if (chosen.current || urlPicksHalf(window.location.search)) return;
     const deadlineMs = deadline ? Date.parse(deadline) : NaN;
     if (!(Number.isFinite(deadlineMs) && Date.now() < deadlineMs)) return; // past the deadline: Now either way
-    const t = setTimeout(() => switchTo(liveWeekOver ? "next" : "now"), 0);
+    // checked again as it runs: if the deadline passed while it waited (a phone asleep), Now stands
+    const t = setTimeout(() => switchTo(liveWeekOver && Date.now() < deadlineMs ? "next" : "now"), 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deadline is fixed for the page
   }, [liveWeekOver]);

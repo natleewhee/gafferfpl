@@ -1168,6 +1168,7 @@ export default function AppShell({
           pool={forecast.pool ?? []}
           squad={forecast.squad.players}
           forecastGw={forecast.targetGameweek}
+          deadline={forecast.deadlineTime}
           upcoming={forecast.upcoming}
           chips={forecast.chips ?? null}
           vsField={<NextVsField forecast={forecast} next={fieldNext} overall={fieldOverall} />}
