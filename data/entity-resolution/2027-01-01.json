@@ -1,6 +1,6 @@
 {
-  "bootstrapDate": "2026-12-18",
-  "generatedAt": "2026-12-18T09:18:30.815416+00:00",
+  "bootstrapDate": "2027-01-01",
+  "generatedAt": "2027-01-01T10:50:27.722996+00:00",
   "resolved": {
     "1": {
       "bySeason": {
@@ -3448,6 +3448,18 @@
       },
       "webName": "Ndiaye"
     },
+    "685": {
+      "bySeason": {
+        "2025-26": 821
+      },
+      "webName": "Whittaker"
+    },
+    "688": {
+      "bySeason": {
+        "2025-26": 830
+      },
+      "webName": "Wright"
+    },
     "69": {
       "bySeason": {
         "2023-24": 644,
@@ -3455,6 +3467,12 @@
         "2025-26": 90
       },
       "webName": "Scott"
+    },
+    "691": {
+      "bySeason": {
+        "2025-26": 773
+      },
+      "webName": "Benamar"
     },
     "7": {
       "bySeason": {
@@ -3687,13 +3705,13 @@
       "webName": "Milambo"
     }
   },
-  "resolvedCount": 521,
+  "resolvedCount": 524,
   "seasonsAttempted": [
     "2025-26",
     "2024-25",
     "2023-24"
   ],
-  "totalPlayers": 683,
+  "totalPlayers": 695,
   "unresolved": [
     {
       "ambiguousIn": [],
@@ -3904,6 +3922,20 @@
       "matchedSeasons": [],
       "normalizedName": "olutayo subuloye",
       "webName": "Subuloye"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 690,
+      "matchedSeasons": [],
+      "normalizedName": "reggie watson",
+      "webName": "Watson"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 693,
+      "matchedSeasons": [],
+      "normalizedName": "chizaram ezenwata",
+      "webName": "Ezenwata"
     },
     {
       "ambiguousIn": [],
@@ -4128,6 +4160,13 @@
       "matchedSeasons": [],
       "normalizedName": "dario osorio",
       "webName": "Osorio"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 686,
+      "matchedSeasons": [],
+      "normalizedName": "lucca benetton",
+      "webName": "Benetton"
     },
     {
       "ambiguousIn": [],
@@ -4460,6 +4499,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 692,
+      "matchedSeasons": [],
+      "normalizedName": "ben robinson",
+      "webName": "Robinson"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 302,
       "matchedSeasons": [],
       "normalizedName": "david button",
@@ -4586,6 +4632,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 687,
+      "matchedSeasons": [],
+      "normalizedName": "callum mills",
+      "webName": "Mills"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 362,
       "matchedSeasons": [],
       "normalizedName": "jeremy jacquet",
@@ -4660,6 +4713,13 @@
       "matchedSeasons": [],
       "normalizedName": "daniel armer",
       "webName": "Armer"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 684,
+      "matchedSeasons": [],
+      "normalizedName": "reece munro",
+      "webName": "Munro"
     },
     {
       "ambiguousIn": [],
@@ -4789,6 +4849,13 @@
     },
     {
       "ambiguousIn": [],
+      "currentId": 689,
+      "matchedSeasons": [],
+      "normalizedName": "jacob knightbridge",
+      "webName": "Knightbridge"
+    },
+    {
+      "ambiguousIn": [],
       "currentId": 541,
       "matchedSeasons": [],
       "normalizedName": "thomas meunier",
@@ -4828,7 +4895,21 @@
       "matchedSeasons": [],
       "normalizedName": "tom proctor",
       "webName": "Proctor"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 694,
+      "matchedSeasons": [],
+      "normalizedName": "ben kindon",
+      "webName": "Kindon"
+    },
+    {
+      "ambiguousIn": [],
+      "currentId": 695,
+      "matchedSeasons": [],
+      "normalizedName": "felix scott",
+      "webName": "Scott"
     }
   ],
-  "unresolvedCount": 162
+  "unresolvedCount": 171
 }
