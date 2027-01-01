@@ -206,7 +206,8 @@ export default function History({ history }: { history: SeasonHistory }) {
                       // the separator sits outside the unbreakable part, so lines break between figures
                       <Fragment key={part}>
                         {i > 0 && " · "}
-                        <span className="whitespace-nowrap">
+                        {/* inline-block: one box, with its arrow inside, that never breaks across lines */}
+                        <span className="inline-block whitespace-nowrap">
                           {part}
                           {i === 2 && vsTop != null && (
                             <>
