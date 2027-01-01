@@ -77,6 +77,17 @@ export default function ModelRecordCard({ record }: { record: ModelRecord | null
           {recordVerdict(record)}
           {record.se != null && <> (±{record.se.toFixed(1)} pts/GW)</>}
         </p>
+        {record.vsFpl && (
+          // the baseline is a low bar; FPL's own projection is the one most managers read
+          <p className="text-xs text-ink-soft" data-testid="model-record-vs-fpl">
+            Against FPL&rsquo;s own projection, picked the same way:{" "}
+            <span className="font-mono text-ink" style={{ color: record.vsFpl.perGw >= 0 ? "var(--up)" : "var(--down)" }}>
+              {signed1(record.vsFpl.perGw)}
+            </span>{" "}
+            pts/GW, ahead {record.vsFpl.wins} of {record.vsFpl.weeks} {record.vsFpl.weeks === 1 ? "week" : "weeks"}
+            {record.vsFpl.weeks < 4 ? ". Too few weeks to judge yet." : record.vsFpl.se != null ? ` (±${record.vsFpl.se.toFixed(1)}).` : "."}
+          </p>
+        )}
         {record.bias && record.bias.length > 0 && (
           <div data-testid="model-record-bias">
             <p className="text-xs text-ink-soft">

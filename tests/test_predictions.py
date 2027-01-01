@@ -237,3 +237,66 @@ def test_a_player_absent_from_live_actuals_is_skipped(score_wired, monkeypatch):
     assert sp.main(fetch=lambda gw: live) == 0
     residuals = json.loads((score_wired / "record" / "residuals.json").read_text())
     assert residuals["byPosition"] == {"1": [], "2": [], "3": [], "4": []}
+
+
+# --- FPL's own projection as a third comparison ---------------------------------
+
+
+def test_freezes_fpl_ep_next_when_the_snapshot_is_for_that_gameweek(wired, monkeypatch):
+    boot = _bootstrap(NOW + timedelta(hours=30))
+    boot["events"][-1]["is_next"] = True
+    for el, ep in zip(boot["elements"], ("4.5", "2.0", None)):
+        el["ep_next"] = ep
+    monkeypatch.setattr(lp.cf, "load_bootstrap", lambda: boot)
+    assert lp.main(now=NOW) == 0
+    out = json.loads((wired / "predictions" / "gw7.json").read_text())
+    assert out["fpl"] == {"1": 4.5, "2": 2.0}
+
+
+def test_no_fpl_map_when_the_snapshot_describes_another_gameweek():
+    boot = _bootstrap(NOW + timedelta(hours=30))
+    boot["events"][0]["is_next"] = True
+    for el in boot["elements"]:
+        el["ep_next"] = "3.0"
+    assert lp.fpl_projection_map(boot, 7) is None
+
+
+def _prediction_file_with_fpl(path, gw):
+    _prediction_file(path, gw)
+    doc = json.loads(path.read_text())
+    doc["fpl"] = dict(doc["baseline"])  # FPL agrees with the baseline here
+    path.write_text(json.dumps(doc))
+
+
+def test_scores_fpl_projection_beside_the_model(score_wired, monkeypatch):
+    monkeypatch.setattr(sp.cf, "load_bootstrap", lambda: _score_bootstrap({5}))
+    _prediction_file_with_fpl(score_wired / "predictions" / "gw5.json", 5)
+    live = _live({e["id"]: (2 if e["id"] % 2 else 6) for e in ELEMENTS})
+    assert sp.main(fetch=lambda gw: live) == 0
+    record = json.loads((score_wired / "record" / "running.json").read_text())
+    gw5 = next(e for e in record["entries"] if e["gameweek"] == 5)
+    assert gw5["fplPoints"] == gw5["baselinePoints"]
+    assert record["summary"]["fplGameweeksScored"] == 1
+    assert record["summary"]["modelVsFplPerGw"] == pytest.approx(gw5["modelPoints"] - gw5["fplPoints"])
+
+
+def test_an_already_scored_week_gains_the_fpl_figure_once_it_is_frozen(score_wired, monkeypatch):
+    monkeypatch.setattr(sp.cf, "load_bootstrap", lambda: _score_bootstrap({5}))
+    _prediction_file(score_wired / "predictions" / "gw5.json", 5)
+    live = _live({e["id"]: (2 if e["id"] % 2 else 6) for e in ELEMENTS})
+    sp.main(fetch=lambda gw: live)
+    first = json.loads((score_wired / "record" / "running.json").read_text())
+    assert "fplPoints" not in first["entries"][-1]
+    assert first["summary"]["modelVsFplPerGw"] is None
+
+    _prediction_file_with_fpl(score_wired / "predictions" / "gw5.json", 5)
+    calls = []
+    sp.main(fetch=lambda gw: calls.append(gw) or live)
+    second = json.loads((score_wired / "record" / "running.json").read_text())
+    gw5 = second["entries"][-1]
+    assert gw5["fplPoints"] == gw5["baselinePoints"]
+    assert {k: gw5[k] for k in ("modelPoints", "baselinePoints")} == {
+        k: first["entries"][-1][k] for k in ("modelPoints", "baselinePoints")
+    }
+    sp.main(fetch=lambda gw: calls.append(gw) or live)
+    assert calls == [5]  # added once, never fetched again

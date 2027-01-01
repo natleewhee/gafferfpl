@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { modelRecord, positionBias, recordVerdict } from "@/lib/modelRecord";
+import { modelRecord, positionBias, recordVerdict, vsFpl } from "@/lib/modelRecord";
 import { loadModelRecord } from "@/lib/modelRecordLoad";
 
 test("skips unscored weeks, totals, mean, wins and ties", () => {
@@ -26,6 +26,24 @@ test("skips unscored weeks, totals, mean, wins and ties", () => {
 test("no scored week → null; one week → no standard error", () => {
   assert.equal(modelRecord([{ gameweek: 1, modelPoints: null, baselinePoints: null }]), null);
   assert.equal(modelRecord([{ gameweek: 1, modelPoints: 5, baselinePoints: 3 }])!.se, null);
+});
+
+test("against FPL's projection: only weeks with both figures, mean, wins and error", () => {
+  const entries = [
+    { gameweek: 16, modelPoints: 60, baselinePoints: 50 },
+    { gameweek: 17, modelPoints: 49, baselinePoints: 42, fplPoints: 48 },
+    { gameweek: 18, modelPoints: 57, baselinePoints: 47, fplPoints: 45 },
+    { gameweek: 19, modelPoints: 40, baselinePoints: 45, fplPoints: null },
+  ];
+  const v = vsFpl(entries)!;
+  assert.equal(v.weeks, 2);
+  assert.equal(v.perGw, 6.5);
+  assert.equal(v.wins, 2);
+  // deltas 1 and 12: sd 7.78, se 5.5
+  assert.ok(Math.abs(v.se! - 5.5) < 1e-9);
+  assert.deepEqual(modelRecord(entries)!.vsFpl, v);
+  assert.equal(vsFpl([{ gameweek: 3, modelPoints: 50, baselinePoints: 40 }]), null);
+  assert.equal(vsFpl([{ gameweek: 3, modelPoints: 50, baselinePoints: 40, fplPoints: 45 }])!.se, null);
 });
 
 test("verdict follows how many standard errors the edge is from zero", () => {
