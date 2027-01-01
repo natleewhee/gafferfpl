@@ -5,8 +5,10 @@ import { join } from "node:path";
 import { buildLivePayload, buildTracker } from "../../src/lib/liveBlend.ts";
 
 /* The app's live score for a FINISHED gameweek must equal FPL's own figure.
- * Fixtures come from `node scripts/capture-reconcile.mjs <team> <gw>`; with
- * none saved this test has nothing to check and says so. */
+ * Fixtures come from `node scripts/reconcile-from-snapshots.mjs` (every
+ * finished week in the committed snapshots) or
+ * `node scripts/capture-reconcile.mjs <team> <gw>`; with none saved this test
+ * has nothing to check and says so. */
 const dir = join(import.meta.dirname, "..", "fixtures", "reconcile");
 const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")) : [];
 

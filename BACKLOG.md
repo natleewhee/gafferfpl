@@ -10,9 +10,12 @@ against: league routes/invite links/league recaps, saving transfers for guests,
 a deadline reminder push, and more share-card variants.
 
 Still open from the last review:
-- [ ] Capture real finished gameweeks for the reconciliation test (a normal
-  week, a week with a hit, a double gameweek). That also settles whether FPL's
-  `points` is gross or net of the hit.
+- [x] Reconcile real finished gameweeks: all 18 so far (normal weeks, Wildcard,
+  Bench Boost, Free Hit) match FPL to the point, built from the committed
+  snapshots by `scripts/reconcile-from-snapshots.mjs`.
+- [ ] Still uncaptured: a week with a hit and a double gameweek (none in the
+  owner's season yet). The hit week also settles whether FPL's `points` is
+  gross or net of the hit.
 - [ ] Whether the par line (the gameweek average) is net or gross of hits;
   until known, the band compares the gross projection.
 - [ ] Postponed after kickoff: blank gameweeks and matches postponed before

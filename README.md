@@ -65,10 +65,11 @@ per-season tuning of the baseline component weights.
 Captain), Bench Boost (all 15 count), double gameweeks (fixtures kept per
 club), and the transfer hit (shown net, with the gross figure beside it).
 Autosubs are provisional until the gameweek is data-checked, and the app says
-so. To check the maths against FPL, capture finished gameweeks with
-`node scripts/capture-reconcile.mjs <teamId> <gameweek>` (a normal week, a
-week with a hit, a double gameweek); `tests/unit/reconcile.test.ts` then
-asserts the computed score equals FPL's own.
+so. `tests/unit/reconcile.test.ts` asserts the computed score equals FPL's
+own for every finished gameweek in `tests/fixtures/reconcile/`. Rebuild those
+from the committed snapshots with `node scripts/reconcile-from-snapshots.mjs`
+(no network), or capture another team's week with
+`node scripts/capture-reconcile.mjs <teamId> <gameweek>`.
 
 ## Player appearance (for the 3D pitch)
 
