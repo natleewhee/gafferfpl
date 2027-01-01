@@ -1,19 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fpl, upstreamFailure } from "@/lib/fplApi";
-import { loadLatestForecast, type Forecast } from "@/lib/snapshots";
+import { leagueInputsFor } from "@/lib/liveInputs";
 import {
   buildLivePayload,
   buildTracker,
   liveGameweek,
-  poolLiveInputs,
   type FplBootstrap,
   type FplFixture,
   type FplLive,
   type FplPicks,
 } from "@/lib/liveBlend";
-import { OWNER_TEAM_ID, resolveTeamIdFromRequest } from "@/lib/teamId";
-import { internalOrigin } from "@/lib/internalOrigin";
-import { internalForecastHeaders } from "@/lib/internalCall";
 
 type FplEntry = { name?: string; player_first_name?: string; player_last_name?: string };
 
@@ -53,27 +49,14 @@ export type LeagueSquadResponse = {
  * deliberately not the forecast *model* (that's squad-specific and meant
  * for the squad's own holder to plan transfers/captaincy with, not
  * something that makes sense pointed at someone else's team). "Current
- * points and xP", not "what would this app do with their squad". Reuses
- * the viewing manager's own pool component xP the same way /api/league's
- * own projectedXp column already does (poolLiveInputs) -- the pool
- * projection is squad-agnostic, so it's valid for any entry's held
- * players, not just the viewer's. */
+ * points and xP", not "what would this app do with their squad". The xP
+ * comes from the committed forecast for this gameweek, as in /api/league's
+ * projectedXp column (leagueInputsFor). */
 export async function GET(request: NextRequest) {
   try {
     const entryId = Number(new URL(request.url).searchParams.get("entryId") ?? "");
     if (!Number.isInteger(entryId) || entryId <= 0) {
       return NextResponse.json({ error: "entryId must be a positive integer" }, { status: 400 });
-    }
-
-    const teamId = resolveTeamIdFromRequest(request);
-    let forecast: Forecast | null;
-    if (teamId === OWNER_TEAM_ID) {
-      forecast = loadLatestForecast();
-    } else {
-      const forecastRes = await fetch(new URL(`/api/forecast?teamId=${teamId}`, internalOrigin(request.url)), {
-        headers: internalForecastHeaders(request.headers),
-      });
-      forecast = forecastRes.ok ? await forecastRes.json() : null;
     }
 
     const bootstrap = await fpl<FplBootstrap>("/bootstrap-static/");
@@ -91,7 +74,7 @@ export async function GET(request: NextRequest) {
       live,
       fixtures,
       picks,
-      inputs: forecast ? poolLiveInputs(forecast) : {
+      inputs: leagueInputsFor(gameweek) ?? {
         componentXpByElement: {},
         parMargin: 0,
         marginProvisional: true,

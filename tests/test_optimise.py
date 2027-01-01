@@ -433,11 +433,11 @@ def test_dropping_beaten_players_never_changes_the_best_total(monkeypatch, seed)
     pin = next(p["id"] for p in pool if p["id"] not in held and p["elementType"] == 3)
     calls = [
         dict(held=[], bank=75, free_transfers=0, horizon_gws=2, unlimited=True),
-        dict(held=held, bank=1.0, free_transfers=1, horizon_gws=2, max_transfers=2),
+        *(dict(held=held, bank=1.0, free_transfers=1, horizon_gws=2, max_transfers=k) for k in range(4)),
         dict(held=held, bank=1.0, free_transfers=1, horizon_gws=2, force_in=[pin], force_out=[out]),
     ]
     short = [solve_squad(pool, **c) for c in calls]
     assert len(without_dominated(pool, set(), set(), 2)) < len(pool)  # the shortlist did something
-    monkeypatch.setattr(optimise, "without_dominated", lambda players, *_: players)
+    monkeypatch.setattr(optimise, "without_dominated", lambda players, *_, **__: players)
     full = [solve_squad(pool, **c) for c in calls]
     assert [(r.feasible, r.net_points, r.hit_cost) for r in short] == [(r.feasible, r.net_points, r.hit_cost) for r in full]

@@ -15,6 +15,7 @@ from pathlib import Path
 import urllib.error
 
 import pytest
+import threading
 
 import api.forecast as forecast_api
 import scripts.compute_forecast as cf
@@ -176,7 +177,25 @@ def test_a_refusal_on_a_later_call_is_named_but_not_retried(monkeypatch):
 
     status, payload = forecast_api.build_forecast_for_team(123456)
     assert (status, payload["fplRefused"]) == (503, True)
-    assert len(calls) == 2
+    assert len(calls) == len(set(calls))  # each asked for once
+
+
+def test_the_calls_after_the_first_run_side_by_side(monkeypatch):
+    """History, picks and transfers must all be under way at once: each waits for the others."""
+    together = threading.Barrier(3, timeout=5)
+
+    def fake_get(path: str, timeout: float = 15) -> dict:
+        if path.endswith("/entry/123456/"):
+            return {}
+        if path.endswith(("/history/", "/transfers/")) or "/event/" in path:
+            together.wait()
+        return {}  # no picks: the build stops there, after the calls
+
+    monkeypatch.setattr(forecast_api, "_fpl_get", fake_get)
+    monkeypatch.setattr(forecast_api.compute_forecast, "upcoming_gameweek", lambda b, now, fallback: fallback)
+    status, _ = forecast_api.build_forecast_for_team(123456)
+    assert status == 422
+    assert not together.broken
 
 
 def test_other_fpl_errors_are_still_a_plain_502(monkeypatch):
