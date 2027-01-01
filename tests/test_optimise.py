@@ -13,7 +13,7 @@ import pytest
 
 from engine.config import FT_MAX_BANKED, HIT_COST
 from engine.optimise import free_transfer_ledger
-from engine.optimise import derive_free_transfers, plan_transfers, solve_squad
+from engine.optimise import derive_free_transfers, plan_transfers, solve_squad, without_dominated
 from engine.squad import best_xi
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -412,3 +412,32 @@ def test_free_transfer_ledger_lists_each_week_and_matches_the_count():
         (5, 3, 2, None, 2),
     ]
     assert free_transfer_ledger(hist, chips, target_gw=2)[1] == []
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_dropping_beaten_players_never_changes_the_best_total(monkeypatch, seed):
+    """Small random pools with few clubs and a tight budget, so club limits and money both bind:
+    solving with and without the shortlist must give the same points, hits and feasibility."""
+    import random
+
+    import engine.optimise as optimise
+
+    rng = random.Random(seed)
+    pool = [
+        {**make_player(i, et, rng.choice("ABCDEFGHIJKL"), rng.randint(40, 90) / 10, 0), "perGameweek": [rng.randint(0, 8) for _ in range(2)]}
+        for i, et in enumerate([1] * 20 + [2] * 50 + [3] * 50 + [4] * 30)
+    ]
+    start = solve_squad(pool, held=[], bank=75, free_transfers=0, horizon_gws=1, unlimited=True)
+    held = start.squad_ids
+    out = held[0]
+    pin = next(p["id"] for p in pool if p["id"] not in held and p["elementType"] == 3)
+    calls = [
+        dict(held=[], bank=75, free_transfers=0, horizon_gws=2, unlimited=True),
+        dict(held=held, bank=1.0, free_transfers=1, horizon_gws=2, max_transfers=2),
+        dict(held=held, bank=1.0, free_transfers=1, horizon_gws=2, force_in=[pin], force_out=[out]),
+    ]
+    short = [solve_squad(pool, **c) for c in calls]
+    assert len(without_dominated(pool, set(), set(), 2)) < len(pool)  # the shortlist did something
+    monkeypatch.setattr(optimise, "without_dominated", lambda players, *_: players)
+    full = [solve_squad(pool, **c) for c in calls]
+    assert [(r.feasible, r.net_points, r.hit_cost) for r in short] == [(r.feasible, r.net_points, r.hit_cost) for r in full]

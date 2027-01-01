@@ -3,6 +3,7 @@ import { availabilityFlag } from "./availability";
 import { benchOrderFix, type BenchPlayer } from "./benchOrder";
 
 /** The bench problem worth acting on before the deadline, in one sentence, or null when there is none:
+ * a benched player the model starts (moving him up the bench would be the wrong advice), else
  * a stronger sub behind a weaker one in your own order (last week's, which FPL carries over), else a
  * doubtful starter whose likely first sub is a doubt too. The second is a proxy, not an autosub replay. */
 export function benchAdvice(forecast: Pick<Forecast, "squad" | "upcoming" | "targetGameweek">): string | null {
@@ -16,6 +17,9 @@ export function benchAdvice(forecast: Pick<Forecast, "squad" | "upcoming" | "tar
       return { id: p.id, webName: p.webName, xp: u?.projectedPoints ?? null, minutesRisk: !!u?.minutesRisk, chance: p.availability?.chance ?? null };
     });
   const fix = benchOrderFix(bench);
+  if (fix && forecast.squad.startingXi.includes(fix.behind.id)) {
+    return `Start ${fix.behind.webName}, on your bench last week (${fix.behind.xp!.toFixed(1)} xP)`;
+  }
   if (fix) return `Put ${fix.behind.webName} ahead of ${fix.ahead.webName} on your bench (${fix.reason})`;
   const doubtfulStarter = forecast.squad.startingXi.some((id) => {
     const p = byId.get(id);

@@ -90,7 +90,7 @@ export function getUrlTeamId(): string | null {
 
 /** Client-side: reflects the currently-viewed team in the address bar via
  * `history.replaceState` (no navigation/reload) so the URL is always
- * shareable as-is. `null` removes the param (e.g. after "Switch team"). */
+ * shareable as-is. `null` removes the param (e.g. after "Forget this team"). */
 export function setUrlTeamId(teamId: string | null): void {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);

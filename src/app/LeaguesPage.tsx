@@ -56,6 +56,8 @@ function RankHeader({ league }: { league: NonNullable<LeaguesResponse["league"]>
   );
 }
 
+const NO_LEAGUES = "This team isn't in a private league. Join or create one on the FPL website and it shows up here.";
+
 function LeagueTable({
   league,
   gameweek,
@@ -66,7 +68,7 @@ function LeagueTable({
   onSelectManager: (entryId: number, name: string) => void;
 }) {
   if (!league) {
-    return <div className="panel p-3 text-xs text-ink-faint">No private leagues found.</div>;
+    return <div className="panel p-3 text-xs text-ink-soft">{NO_LEAGUES}</div>;
   }
   return (
     <section className="space-y-2">
@@ -84,11 +86,12 @@ function LeagueTable({
       <div className="panel !p-0 overflow-hidden">
         <table className="w-full table-fixed text-xs sm:text-sm">
           <colgroup>
-            <col className="w-[13%]" />
-            <col className="w-[46%]" />
-            <col className="w-[13%]" />
-            <col className="w-[13%]" />
+            {/* Tot fits four digits and xP fits 100.0 on a 360px phone */}
+            <col className="w-[12%]" />
+            <col className="w-[43%]" />
             <col className="w-[15%]" />
+            <col className="w-[13%]" />
+            <col className="w-[17%]" />
           </colgroup>
           <thead className="bg-[var(--bg-0)]">
             <tr className="border-b border-line text-left eyebrow">
@@ -432,7 +435,7 @@ export default function LeaguesPage({ teamId }: { teamId?: string | null } = {})
     );
   }
   if (!data) {
-    return <div className="panel p-3 text-xs text-ink-faint">No private leagues found.</div>;
+    return <div className="panel p-3 text-xs text-ink-soft">{NO_LEAGUES}</div>;
   }
 
   const currentId = data.league?.leagueId ?? selectedId;
