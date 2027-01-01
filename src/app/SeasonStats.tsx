@@ -1,7 +1,9 @@
 "use client";
 
 import { Note } from "./Fold";
-import { useId, useState } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
+import { trophies as trophiesFrom } from "@/lib/trophies";
+import TrophyRoom from "./TrophyRoom";
 import type { CaptainWeek, SeasonHistory } from "@/lib/snapshots";
 import { seasonSummary } from "@/lib/playerStats";
 import Sparkline from "./Sparkline";
@@ -35,6 +37,13 @@ export default function SeasonStats({
 }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
+  const [room, setRoom] = useState(false);
+  const roomButton = useRef<HTMLButtonElement>(null);
+  const closeRoom = useCallback(() => {
+    setRoom(false);
+    roomButton.current?.focus({ preventScroll: true });
+  }, []);
+  const won = useMemo(() => trophiesFrom(history, captainWeeks), [history, captainWeeks]);
   const s = seasonSummary(history.gameweeks, captainWeeks);
   if (!s) return null;
   const c = s.captain;
@@ -43,7 +52,19 @@ export default function SeasonStats({
 
   return (
     <div className="panel rise p-4" data-testid="season-stats">
-      <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">YOUR SEASON</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">YOUR SEASON</h2>
+        {/* as tall as a thumb needs, without making the card taller */}
+        <button
+          ref={roomButton}
+          type="button"
+          onClick={() => setRoom(true)}
+          className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[var(--accent)]"
+        >
+          <span aria-hidden>🏆</span> Trophy room
+        </button>
+      </div>
+      {room && <TrophyRoom trophies={won} onClose={closeRoom} />}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Tile
           testId="season-average"

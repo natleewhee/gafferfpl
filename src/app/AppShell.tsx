@@ -63,6 +63,8 @@ import { STALE_AFTER_HOURS, describeAge, forecastAgeHours, sgDateTime } from "@/
 import CaptainShortlist from "./CaptainShortlist";
 import FixtureTicker from "./FixtureTicker";
 import SeasonStats from "./SeasonStats";
+import { allowShake, askShake } from "@/lib/shake";
+import { goToTab } from "@/lib/duelClient";
 import TeamFixtures from "./TeamFixtures";
 import { phoneStore, readPhoneTransfers, serverStore } from "@/lib/transferStore";
 import { liveTransfers, type PendingTransfer } from "@/lib/transfers";
@@ -106,6 +108,19 @@ async function copyProblemReport(ctx: { teamId: string | null; build?: string | 
  * 44px menu instead of two pills, so they stay one tap away on every tab
  * without costing a row of screen. A real button (aria-haspopup, aria-expanded);
  * Arrow keys move, Escape closes and returns focus to the button. */
+/** Bring a pitch into view (the one on this tab, else the Squad one) and knock everyone on it over. */
+function shakePlayers() {
+  const pitch = [...document.querySelectorAll<HTMLElement>("[data-testid=pitch3d]")].find((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.left > -r.width / 2 && r.left < window.innerWidth / 2;
+  });
+  if (!pitch) goToTab("squad");
+  else if (pitch.getBoundingClientRect().top < 0 || pitch.getBoundingClientRect().top > window.innerHeight * 0.4) {
+    window.scrollTo({ top: pitch.getBoundingClientRect().top + window.scrollY - 72, behavior: "smooth" });
+  }
+  setTimeout(askShake, pitch ? 500 : 900);
+}
+
 function TeamMenu({
   teamId,
   teamName,
@@ -313,6 +328,22 @@ function TeamMenu({
               >
                 <span className="flex-1">Ball passing</span>
                 <span aria-hidden className="text-ink-faint">{passing ? "On" : "Off"}</span>
+              </button>
+            )}
+            {pitchView === "3d" && !reducedMotion && (
+              <button
+                type="button"
+                role="menuitem"
+                className={`${itemClass} !h-auto py-2.5`}
+                onClick={() => {
+                  closeMenu();
+                  void allowShake().then(shakePlayers);
+                }}
+              >
+                <span>
+                  Shake the players
+                  <span className="mt-0.5 block max-w-56 font-normal leading-snug text-ink-faint">Or shake your phone. Tap the ball to blast it, double-tap a player for keepy-uppies.</span>
+                </span>
               </button>
             )}
             <div role="separator" className="border-t border-line" />

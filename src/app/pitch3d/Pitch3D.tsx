@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { lookFor, type PitchKits, type PitchLooks, type Position } from "@/lib/appearance";
 import { markPitch3dSlow, usePitchAmbient, usePrefersReducedMotion } from "@/lib/pitchView";
+import { onShake, onShakeAsked, takeShake } from "@/lib/shake";
 import { decideCelebration, type CelebrationEvent } from "./celebrate";
 import { formationSpots, SENT_OFF_X, SENT_OFF_Z } from "./spots";
 import type { FigureDef, StageHandle, StageState } from "./stage";
@@ -190,6 +191,10 @@ export default function Pitch3D({
             // straight onto the element: a pass should not re-render the whole pitch
             if (rootRef.current) rootRef.current.dataset.passes = String(n);
           },
+          onPoke: (kind) => {
+            if (rootRef.current) rootRef.current.dataset.poke = kind;
+            if (kind !== "juggle") navigator.vibrate?.(kind === "shake" ? [30, 40, 60] : 20);
+          },
           ambient: passingRef.current,
           // too slow here: every pitch switches to 2D for this visit (the menu says why and offers 3D again)
           onSlow: markPitch3dSlow,
@@ -230,6 +235,22 @@ export default function Pitch3D({
   useEffect(() => {
     if (ready) stageRef.current?.setAmbient(passing);
   }, [ready, passing]);
+
+  // Shaking the phone (or the menu's "Shake the players") knocks everyone over, on the pitch in view.
+  useEffect(() => {
+    if (!ready) return;
+    const asked = () => {
+      if (takeShake()) stageRef.current?.knockOver();
+    };
+    const first = setTimeout(asked, 900); // asked for on another tab: let the players arrive first
+    const offAsked = onShakeAsked(asked);
+    const offShake = onShake(() => stageRef.current?.knockOver());
+    return () => {
+      clearTimeout(first);
+      offAsked();
+      offShake();
+    };
+  }, [ready]);
 
   // A new live goal makes the scorer celebrate where he stands. The rules are in decideCelebration;
   // this only keeps the bookkeeping: events already dealt with, and the one pending event if busy.
