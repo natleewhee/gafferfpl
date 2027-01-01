@@ -20,9 +20,10 @@ from dataclasses import dataclass
 import pandas as pd
 
 from engine import baseline, model
-from engine.config import ROLLING_WINDOW
+from engine.config import MINUTES_WINDOW_GWS, ROLLING_WINDOW
 from engine.features import build_feature_frame
 from engine.history import ColdStart, archive_rates_for, links_by_name, season_rates
+from engine.minutes import average_profile, recent_profile
 from engine.model import ModelContext
 from engine.squad import best_xi
 from engine.team_goals import team_goal_rate_table
@@ -105,23 +106,26 @@ def _adapt_history(rows: pd.DataFrame, name_to_id: dict) -> tuple[list[dict], li
     return players, payloads
 
 
-def _history_minutes_model(before: pd.DataFrame, window: int = 6) -> dict:
+def _history_minutes_model(before: pd.DataFrame, window: int = MINUTES_WINDOW_GWS) -> dict:
     """A minutes model for a replayed gameweek, built only from rows before its
-    deadline: recent mean minutes and the share of recent games started 60+ /
-    played as a cameo. Leak-safe -- it is the same shape ``engine.model``
-    consumes live, just derived from history instead of team news."""
-    mm: dict[str, dict] = {}
+    deadline, with the same recency weights as the live one
+    (``engine.minutes.recent_profile``). The prior here is his position's
+    average; the archive has no injury news, so missed weeks count as zeros."""
+    minutes_by_id: dict[int, list[float]] = {}
+    position_by_id: dict[int, int | None] = {}
     for hist_id, sub in before.groupby("historical_id"):
-        mins = sub.sort_values("gw")["minutes"].tail(window).fillna(0.0).tolist()
-        if not mins:
-            continue
-        n = len(mins)
-        mm[str(int(hist_id))] = {
-            "expectedMinutes": sum(mins) / n,
-            "pStart": sum(1 for m in mins if m >= 60) / n,
-            "pCameo": sum(1 for m in mins if 0 < m < 60) / n,
-        }
-    return mm
+        mins = sub.sort_values("kickoff_time")["minutes"].tail(window).fillna(0.0).tolist()
+        if mins:
+            minutes_by_id[int(hist_id)] = mins
+            position_by_id[int(hist_id)] = _first_int(sub["element_type"])
+    rows_by_position: dict[int | None, list[float]] = {}
+    for hist_id, mins in minutes_by_id.items():
+        rows_by_position.setdefault(position_by_id[hist_id], []).extend(mins)
+    priors = {et: average_profile(rows) for et, rows in rows_by_position.items()}
+    return {
+        str(hist_id): recent_profile(mins, priors[position_by_id[hist_id]])
+        for hist_id, mins in minutes_by_id.items()
+    }
 
 
 def _first_int(series: pd.Series) -> int | None:

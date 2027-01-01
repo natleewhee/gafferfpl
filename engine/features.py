@@ -343,15 +343,23 @@ def _rate_features(
     # pass 1: blend per player without the position prior, tracking how many
     # games of evidence sit behind the blend.
     blended: dict[int, dict] = {}
-    evidence: dict[int, float] = {}
+    evidence: dict[tuple[int, str], float] = {}
     for player in players:
         pid = player["id"]
         sources: dict[str, list[tuple[float, float]]] = {n: [] for n in _RATE_NAMES}
 
         season_min = _to_number(player.get("minutes")) or 0.0
         recent_games = recent_min.get(pid, 0.0) / 90.0
-        has_archive = bool(archive_rates.get(pid))
-        evidence[pid] = season_min / 90.0 + recent_games + (RATE_ARCHIVE_GAMES if has_archive else 0.0)
+        arc = archive_rates.get(pid) or {}
+        # prior seasons count as up to RATE_ARCHIVE_GAMES games of evidence, and no more than he
+        # played in the seasons that carry that rate
+        archive_games = {
+            name: min(RATE_ARCHIVE_GAMES, (arc.get("games") or {}).get(name, RATE_ARCHIVE_GAMES))
+            for name in ARCHIVE_RATE_KEYS
+            if arc.get(name) is not None
+        }
+        for name in _RATE_NAMES:
+            evidence[pid, name] = season_min / 90.0 + recent_games + archive_games.get(name, 0.0)
 
         # A per-90 rate is total / (minutes / 90) -- for a tiny minutes sample
         # (a one-minute cameo) that extrapolation can be wildly extreme (a
@@ -380,11 +388,9 @@ def _rate_features(
                 for name in _RATE_NAMES:
                     sources[name].append((player_recent_weight, recent_sum[pid][name] / rp90))
 
-        arc = archive_rates.get(pid) or {}
-        for name in ARCHIVE_RATE_KEYS:
-            value = arc.get(name)
-            if value is not None:
-                sources[name].append((RATE_BLEND["archive"], float(value)))
+        for name, games in archive_games.items():
+            if games > 0:
+                sources[name].append((RATE_BLEND["archive"] * games / RATE_ARCHIVE_GAMES, float(arc[name])))
 
         blended[pid] = {}
         for name in _RATE_NAMES:
@@ -411,13 +417,13 @@ def _rate_features(
     for player in players:
         pid = player["id"]
         et = player["element_type"]
-        n = evidence.get(pid, 0.0)
         newcomer = newcomer_rates.get(pid)
         row = {}
         if newcomer and "source" in newcomer:
             row["source"] = newcomer["source"]
         for name in _RATE_NAMES:
             value, _weight = blended[pid][name]
+            n = evidence[pid, name]
             p = newcomer[name] if newcomer and name in newcomer else prior.get((et, name), 0.0)
             shrunk = p if value is None else (n * value + RATE_PRIOR_GAMES * p) / (n + RATE_PRIOR_GAMES)
             row[name] = min(shrunk, RATE_CLAMP.get(name, shrunk))

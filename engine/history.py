@@ -188,12 +188,15 @@ def season_rates(frame: pd.DataFrame) -> dict[tuple[str, int], dict]:
             "xg90": float(sub["expected_goals"].sum()) / per90,
             "xa90": float(sub["expected_assists"].sum()) / per90,
         }
+        games = {"xg90": per90, "xa90": per90}
         for column, rate in _SEASON_RATE_COLUMNS.items():
             if column not in sub:
                 continue
             rows = sub[sub[column].notna() & (sub["minutes"] > 0)]
             if not rows.empty and rows["minutes"].sum() > 0:
-                rec[rate] = float(rows[column].sum()) / (rows["minutes"].sum() / 90.0)
+                games[rate] = float(rows["minutes"].sum()) / 90.0
+                rec[rate] = float(rows[column].sum()) / games[rate]
+        rec["games"] = games
         out[(season, int(hist_id))] = rec
     return out
 
@@ -204,18 +207,22 @@ ARCHIVE_RATE_KEYS = ("xg90", "xa90", "dc90", "saves90", "bonus90", "yellow90", "
 
 
 def archive_rates_for(links: dict, rates: dict[tuple[str, int], dict]) -> dict[int, dict]:
-    """``{player_id: {rate: value}}``: each player's per-season rates, averaged
-    over the seasons in ``links[player_id]`` (``{season: historical_id}``)."""
+    """``{player_id: {rate: value, "games": {rate: n}}}``: each player's
+    per-season rates over the seasons in ``links[player_id]`` (``{season:
+    historical_id}``), averaged by minutes played, and the 90s behind each one,
+    so the rate blend can tell a full season from a 20-minute cameo. Per rate,
+    because only some seasons carry defensive contributions."""
     out: dict[int, dict] = {}
     for player_id, by_season in links.items():
         recs = [rates[(s, h)] for s, h in by_season.items() if (s, h) in rates]
         if not recs:
             continue
-        agg = {}
+        agg: dict = {"games": {}}
         for key in ARCHIVE_RATE_KEYS:
-            vals = [r[key] for r in recs if key in r]
+            vals = [(r["games"][key], r[key]) for r in recs if key in r]
             if vals:
-                agg[key] = sum(vals) / len(vals)
+                agg["games"][key] = sum(games for games, _ in vals)
+                agg[key] = sum(games * v for games, v in vals) / agg["games"][key]
         out[int(player_id)] = agg
     return out
 

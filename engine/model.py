@@ -6,10 +6,10 @@ uses (fplform, FantasyFootballPundit, FPL Review, FPL Pulse). Each component is
 
     xP = appearance                                   (per leg)
        + xG/90 * mins90 * attack_adj * goal_pts(pos)
-       + xA/90 * mins90 * attack_adj * 3
+       + (xA/90 + 0.15 * xG/90) * mins90 * attack_adj * 3   (FPL counts more assists than xA)
        + P(clean sheet) * cs_pts(pos) * P(60+)
-       - 0.5 * lambda_against * mins90                (GKP / DEF)
-       + saves/90 * mins90 * busyness / 3            (GKP)
+       - E[goals conceded // 2]                      (GKP / DEF)
+       + E[saves // 3]                               (GKP)
        + P(plays) * P(hit action threshold) * 2   (DEF / MID / FWD)
        + expected bonus
        - expected yellow-card cost
@@ -35,15 +35,16 @@ from dataclasses import dataclass, field
 
 from engine.config import (
     ASSIST_POINTS,
+    ASSISTS_PER_XG,
     CLEAN_SHEET_POINTS,
     DC_POINTS,
     DC_THRESHOLD,
     DC_VARIANCE_RATIO,
     GOAL_POINTS,
-    GOALS_CONCEDED_PENALTY_PER_GOAL,
+    GOALS_CONCEDED_PER_POINT,
     LEAGUE_AVG_GOALS_PER_TEAM,
     MINUTES_RISK_PSTART,
-    SAVE_POINTS_PER_SAVE,
+    SAVES_PER_POINT,
 )
 from engine.features import (
     availability_multiplier,
@@ -103,6 +104,21 @@ def dc_hit_probability(mean_actions: float, threshold: int, variance_ratio: floa
             for k in range(threshold)
         )
     return min(1.0, max(0.0, 1.0 - sum(math.exp(t) for t in log_terms)))
+
+
+def expected_steps(mean: float, size: int) -> float:
+    """Expected number of complete groups of ``size`` events in a match, when
+    the count is Poisson with ``mean``: FPL takes a point per 2 goals conceded
+    and gives one per 3 saves, and the leftovers score nothing. Dividing the
+    mean instead (the old way) charged defenders about 0.2 a match too much for
+    goals conceded and gave keepers about 0.3 too much for saves."""
+    if mean <= 0:
+        return 0.0
+    total, term = 0.0, math.exp(-mean)
+    for k in range(1, 31):
+        term *= mean / k
+        total += term * (k // size)
+    return total
 
 
 def _minutes_entry(feature_row: Mapping, ctx: ModelContext) -> dict | None:
@@ -197,6 +213,8 @@ def project_detail(feature_row: Mapping, target_gw: int, ctx: ModelContext) -> d
     dc90, saves90 = rate("dc90"), rate("saves90")
     bonus90, yellow90 = rate("bonus90"), rate("yellow90")
 
+    mins_if_playing = min(1.0, mins90 / p_appear) if p_appear > 0 else 0.0
+
     totals = dict.fromkeys(_COMPONENTS, 0.0)
     for leg in legs:
         lc = _leg_context(feature_row, leg, ctx)
@@ -204,15 +222,14 @@ def project_detail(feature_row: Mapping, target_gw: int, ctx: ModelContext) -> d
 
         totals["appearance"] += p_start60 * 2 + max(0.0, p_appear - p_start60) * 1
         totals["goals"] += xg90 * mins90 * attack_adj * GOAL_POINTS.get(et, 4)
-        totals["assists"] += xa90 * mins90 * attack_adj * ASSIST_POINTS
+        totals["assists"] += (xa90 + ASSISTS_PER_XG * xg90) * mins90 * attack_adj * ASSIST_POINTS
         totals["cleanSheet"] += math.exp(-lam_against) * CLEAN_SHEET_POINTS.get(et, 0) * p_start60
         if et in (_GK, _DEF):
-            totals["goalsConceded"] -= GOALS_CONCEDED_PENALTY_PER_GOAL * lam_against * mins90
+            totals["goalsConceded"] -= p_appear * expected_steps(lam_against * mins_if_playing, GOALS_CONCEDED_PER_POINT)
         if et == _GK:
             busyness = lam_against / LEAGUE_AVG_GOALS_PER_TEAM
-            totals["saves"] += saves90 * mins90 * busyness * SAVE_POINTS_PER_SAVE
+            totals["saves"] += p_appear * expected_steps(saves90 * busyness * mins_if_playing, SAVES_PER_POINT)
         if et in DC_THRESHOLD and p_appear > 0:
-            mins_if_playing = min(1.0, mins90 / p_appear)
             p_hit = dc_hit_probability(
                 dc90 * mins_if_playing, DC_THRESHOLD[et], DC_VARIANCE_RATIO.get(et, 1.0)
             )

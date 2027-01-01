@@ -4,9 +4,11 @@ import json
 
 import scripts.minutes_model as mm
 from engine.live import match_minutes
+from engine.minutes import average_profile, recent_profile
 from scripts.minutes_model import (
     MINUTES_SHRINKAGE_GAMES,
     PRIOR_APPEARANCE_WEIGHT,
+    available_matches,
     minutes_per_appearance,
     personal_prior_minutes,
     personal_start_rate,
@@ -145,8 +147,50 @@ def test_main_counts_matches_not_gameweeks(tmp_path, monkeypatch):
         (tmp_path / "event-live" / f"gw{g}.json").write_text(json.dumps({"elements": els}))
     assert mm.main() == 0
     out = json.loads((tmp_path / "minutes-model" / "2026-01-01.json").read_text())["predictions"]
-    assert out["1"]["gamesObserved"] == 6 and out["1"]["pStart"] == 1.0
+    assert out["1"]["gamesObserved"] == 6 and out["1"]["pStart"] > 0.99
     assert out["1"]["expectedMinutes"] <= 90
     assert out["1"]["per90Points"] == 2.0  # 12 points in 540 minutes
-    assert out["2"]["gamesObserved"] == 4 and out["2"]["pStart"] == 1.0  # the blank isn't a benching
-    assert "3" in out and out["3"]["pStart"] == 0.0  # no matches at all: still listed, not on the default
+    assert out["2"]["gamesObserved"] == 4 and out["2"]["pStart"] > 0.99  # the blank isn't a benching
+    assert "3" in out and out["3"]["pStart"] < 0.3  # no matches at all: still listed, not on the default
+
+
+# --- recent matches count most, and injury absences do not count -------------------------------
+
+
+def test_the_newest_matches_count_most():
+    prior = average_profile([90, 0])
+    lost_his_place = recent_profile([90] * 7 + [0] * 3, prior)
+    won_his_place = recent_profile([0] * 7 + [90] * 3, prior)
+    even = 0.5 * (lost_his_place["pStart"] + won_his_place["pStart"])
+    assert won_his_place["pStart"] > 0.5 > lost_his_place["pStart"]
+    assert abs(even - 0.5) < 1e-9
+
+
+def test_a_perfect_run_is_not_a_certain_start():
+    profile = recent_profile([90] * 10, average_profile([90, 0, 0]))
+    assert 0.9 < profile["pStart"] < 1
+    assert profile["pStart"] + profile["pCameo"] <= 1
+
+
+def gameweek(minutes_by_id):
+    return {"elements": [{"id": pid, "stats": {"minutes": m}} for pid, m in minutes_by_id.items()]}
+
+
+def test_matches_missed_injured_are_left_out_once_he_is_fit():
+    history = {1: gameweek({1: 90, 2: 90, 3: 0}), 2: gameweek({1: 0, 2: 0, 3: 0}), 3: gameweek({1: 0, 2: 0, 3: 0})}
+    ruled_out = {1: {3}, 2: {1, 3}, 3: {1, 3}}.__getitem__
+    matches = available_matches(history, set(), ruled_out)
+    assert matches == {1: [90], 2: [90, 0, 0], 3: [0, 0, 0]}  # 2 was dropped; 3 has nothing else to go on
+    # still injured or doubtful: a listed return often slips, so the blanks keep counting
+    assert available_matches(history, {1}, ruled_out)[1] == [90, 0, 0]
+
+
+def test_ruled_out_reads_the_forecast_frozen_before_the_deadline(tmp_path, monkeypatch):
+    monkeypatch.setattr(mm, "DATA_DIR", tmp_path)
+    (tmp_path / "forecast").mkdir()
+    pool = [{"id": i, "availability": a} for i, a in enumerate([
+        {"status": "i", "chance": 0}, {"status": "s", "chance": None}, {"status": "d", "chance": 25},
+        {"status": "a", "chance": None}, {"status": "u", "chance": 0}])]
+    (tmp_path / "forecast" / "gw7.json").write_text(json.dumps({"pool": pool}))
+    assert mm.ruled_out_ids(7) == {0, 1}
+    assert mm.ruled_out_ids(8) == set()

@@ -1,6 +1,7 @@
 """Walk-forward backtest of the minutes model's priors: OLD (before commit 0c05f35), NEW (0c05f35's
 position prior), NOW (NEW plus the personal prior scaled by how often the player features now, #243),
-CAP (NOW with an impact sub's prior capped at his own window average; tried and rejected) and BLEND (NOW with minutes per appearance blended with the window's own; what minutes_model runs).
+CAP (NOW with an impact sub's prior capped at his own window average; tried and rejected), BLEND (NOW with minutes per appearance blended with the window's own, #244)
+and RECENT (BLEND's prior, but the last ten gameweeks with the newest counting most, and without matches missed injured or banned; what minutes_model runs).
 
 Question: did the "minutes prior" fix (position prior = minutes per APPEARANCE x
 the player's shrunk appearance rate) predict next-gameweek minutes better than
@@ -42,12 +43,15 @@ from typing import Callable, Mapping
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from engine.config import MINUTES_WINDOW_GWS  # noqa: E402
 from engine.live import match_minutes  # noqa: E402
+from engine.minutes import average_profile, recent_profile  # noqa: E402
 from scripts.minutes_model import (  # noqa: E402
     DATA_DIR,
     MAX_MATCH_MINUTES,
     MINUTES_SHRINKAGE_GAMES,
     ROLLING_WINDOW,
+    available_matches,
     fetch_prior_season_stats,
     latest_bootstrap,
     load_entity_resolution,
@@ -57,6 +61,7 @@ from scripts.minutes_model import (  # noqa: E402
     personal_prior_minutes,
     personal_start_rate,
     position_prior_minutes,
+    ruled_out_ids,
     shrunk_appearance_rate,
 )
 
@@ -92,7 +97,7 @@ def capped_minutes(prior: float, minutes: list[int]) -> float:
 # methods that adjust the prior's minutes per appearance using the player's own window
 PER_APPEARANCE: dict[str, Callable[[float, list[int]], float]] = {
     "CAP": capped_minutes,
-    "BLEND": minutes_per_appearance,  # what minutes_model.main runs
+    "BLEND": minutes_per_appearance,  # the prior minutes_model.main uses
 }
 
 
@@ -116,6 +121,7 @@ METHODS: dict[str, Callable[[list[int], list[int]], float]] = {
 }
 # methods whose personal prior is scaled by the player's current appearance rate
 SCALED_PERSONAL = {"NOW", "CAP", "BLEND"}
+ALL_METHODS = [*METHODS, "RECENT"]
 
 # a personal prior: last season's minutes per start, with his start rate when known (a bare float
 # is minutes per start alone, start rate unknown, treated as 0)
@@ -129,8 +135,11 @@ def fit(
     element_type_by_id: Mapping[int, int],
     personal_minutes_by_id: Mapping[int, "float | tuple[float, float]"],
     anchor: str = "midpoint",
+    matches_by_id: Mapping[int, list[int]] | None = None,
 ) -> dict[int, dict]:
-    """expectedMinutes per player under each method, from the window GW payloads only. `anchor`
+    """expectedMinutes per player under each method, from the window GW payloads only.
+    `matches_by_id` is RECENT's longer window (minutes_model.available_matches), by default the
+    same gameweeks. `anchor`
     ("midpoint", as shipped, "start" or "position") is what NOW, CAP and BLEND shrink the personal
     appearance rate towards.
 
@@ -147,6 +156,12 @@ def fit(
         etype = element_type_by_id.get(pid)
         if etype is not None:
             position_rows.setdefault(etype, []).extend(mins)
+
+    recent = matches_by_id if matches_by_id is not None else per_player
+    recent_rows: dict[int, list[int]] = {}
+    for pid, matches in recent.items():
+        recent_rows.setdefault(element_type_by_id.get(pid), []).extend(matches)
+    profiles = {etype: average_profile(rows) for etype, rows in recent_rows.items()}
 
     out: dict[int, dict] = {}
     for pid, mins in per_player.items():
@@ -171,6 +186,9 @@ def fit(
             else:
                 prior = mps
             row[name] = (sum(mins) + MINUTES_SHRINKAGE_GAMES * prior) / (n + MINUTES_SHRINKAGE_GAMES)
+            if name == "BLEND":
+                profile = recent_profile(recent[pid] or [0], {**profiles[etype], "expectedMinutes": prior})
+                row["RECENT"] = profile["expectedMinutes"]
         out[pid] = row
     return out
 
@@ -215,8 +233,10 @@ def walk_forward(
     fixture_counts: Mapping[int, Counter] | None = None,
     window_size: int = ROLLING_WINDOW,
     anchor: str = "midpoint",
+    ruled_out: Callable[[int], set[int]] = lambda gw: set(),
 ) -> tuple[list[dict], dict, dict[int, list[int]]]:
-    """(per-prediction records, exclusion counts, GWs read while fitting each target)."""
+    """(per-prediction records, exclusion counts, GWs read while fitting each target).
+    `ruled_out(gw)`: players listed injured or banned at that gameweek's deadline, when known."""
     available = set(store.numbers())
     records: list[dict] = []
     excluded = Counter()
@@ -226,7 +246,9 @@ def walk_forward(
         if not all(w in available for w in window_gws):
             continue
         before = len(store.reads)
-        preds = fit([store.get(w) for w in window_gws], element_type_by_id, personal_minutes_by_id, anchor)
+        history = {w: store.get(w) for w in range(g - MINUTES_WINDOW_GWS, g) if w in available}
+        preds = fit([history[w] for w in window_gws], element_type_by_id, personal_minutes_by_id, anchor,
+                    available_matches(history, ruled_out(g), ruled_out))
         fit_reads[g] = store.reads[before:]
         # per match, as expectedMinutes is; a single-fixture GW is just his minutes
         target = {el["id"]: match_minutes(el) for el in store.get(g).get("elements", [])}
@@ -248,7 +270,7 @@ def walk_forward(
                 "gw": g, "id": pid, "etype": p["etype"], "personal": p["personal"],
                 "windowGames": len(p["window"]), "windowApps": apps,
                 "windowMax": max(p["window"]),
-                "actual": actual[pid], **{m: p[m] for m in METHODS},
+                "actual": actual[pid], **{m: p[m] for m in ALL_METHODS},
                 # naive references, not part of either method
                 "windowMean": sum(p["window"]) / len(p["window"]), "lastGW": p["window"][-1],
             })
@@ -262,7 +284,7 @@ def metrics(rows: list[dict]) -> dict:
     if not rows:
         return {"n": 0}
     out: dict = {"n": len(rows), "meanActual": round(sum(r["actual"] for r in rows) / len(rows), 2)}
-    for m in METHODS:
+    for m in [m for m in ALL_METHODS if m in rows[0]]:
         err = [r[m] - r["actual"] for r in rows]
         out[m] = {
             "MAE": round(sum(abs(e) for e in err) / len(err), 3),
@@ -377,8 +399,8 @@ def personal_minutes(element_ids: list[int]) -> tuple[dict[int, tuple[float, flo
 
 
 def fmt_table(title: str, groups: list[tuple[str, dict]]) -> str:
-    head = f"{'group':<16}{'n':>6}  " + "".join(f"{m + ' MAE':>9}" for m in METHODS) + "  " + "".join(
-        f"{m + ' RMSE':>10}" for m in METHODS) + "  " + "".join(f"{m + ' bias':>10}" for m in METHODS) + f"{'mean5 MAE/RMSE':>17}"
+    head = f"{'group':<16}{'n':>6}  " + "".join(f"{m + ' MAE':>9}" for m in ALL_METHODS) + "  " + "".join(
+        f"{m + ' RMSE':>10}" for m in ALL_METHODS) + "  " + "".join(f"{m + ' bias':>10}" for m in ALL_METHODS) + f"{'mean5 MAE/RMSE':>17}"
     lines = [title, head]
     for name, m in groups:
         if not m.get("n"):
@@ -386,9 +408,9 @@ def fmt_table(title: str, groups: list[tuple[str, dict]]) -> str:
             continue
         wm = m.get("reference", {}).get("windowMean")
         ref = f"{wm['MAE']:>9.2f}/{wm['RMSE']:<7.2f}" if wm else ""
-        lines.append(f"{name:<16}{m['n']:>6}  " + "".join(f"{m[k]['MAE']:>9.2f}" for k in METHODS) + "  "
-                     + "".join(f"{m[k]['RMSE']:>10.2f}" for k in METHODS) + "  "
-                     + "".join(f"{m[k]['bias']:>+10.2f}" for k in METHODS) + ref)
+        lines.append(f"{name:<16}{m['n']:>6}  " + "".join(f"{m[k]['MAE']:>9.2f}" for k in ALL_METHODS) + "  "
+                     + "".join(f"{m[k]['RMSE']:>10.2f}" for k in ALL_METHODS) + "  "
+                     + "".join(f"{m[k]['bias']:>+10.2f}" for k in ALL_METHODS) + ref)
     return "\n".join(lines)
 
 
@@ -415,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
 
     store = GameweekStore(load_finished_gameweeks(fixtures))
     fc = team_fixture_counts(fixtures) if fixtures else None
-    records, excluded, fit_reads = walk_forward(store, etype, personal, team if fc else None, fc)
+    records, excluded, fit_reads = walk_forward(store, etype, personal, team if fc else None, fc, ruled_out=ruled_out_ids)
     leak = {g: r for g, r in fit_reads.items() if any(x >= g for x in r)}
     assert not leak, f"leakage: {leak}"
 

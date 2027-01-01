@@ -15,8 +15,11 @@ season — a new signing or promoted-team player still falls back to the
 position prior, same as before.
 
 Outputs, per player:
-  p_start, p_cameo, p_unused  — categorical from recent minutes buckets
-  expected_minutes            — shrunk mean minutes per GW
+  p_start, p_cameo, p_unused  — chance of 60+ minutes, of fewer, of none
+  expected_minutes            — minutes per match
+                                (all four: the last ten gameweeks, newest counting
+                                most, without matches missed injured or banned;
+                                see engine/minutes.py and ruled_out_ids)
   per_90_points                — shrunk points-per-90-played rate
 
 Downstream (compute_forecast.py) multiplies expected_minutes/90 x per_90_points
@@ -33,13 +36,16 @@ import urllib.error
 import urllib.request
 from io import StringIO
 from pathlib import Path
+from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from engine.config import MINUTES_WINDOW_GWS  # noqa: E402
 from engine.live import match_minutes  # noqa: E402
+from engine.minutes import average_profile, recent_profile  # noqa: E402
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-ROLLING_WINDOW = 5  # matches compute_forecast's dumb-slice window for now
+ROLLING_WINDOW = 5  # gameweeks behind the prior and per90Points
 
 # Pseudo-observations for empirical Bayes shrinkage. Small on purpose — this
 # is meant to be conservative, not to manufacture confidence from nothing.
@@ -70,12 +76,50 @@ def latest_bootstrap() -> tuple[str, dict] | None:
     return files[-1].stem, load_json(files[-1])
 
 
-def load_event_live_history() -> list[dict]:
+def load_event_live_history() -> dict[int, dict]:
+    """The last MINUTES_WINDOW_GWS finished gameweeks' payloads by gameweek, oldest first."""
     d = DATA_DIR / "event-live"
     if not d.exists():
-        return []
-    files = sorted(d.glob("gw*.json"), key=lambda p: int(p.stem.removeprefix("gw")))
-    return [load_json(f) for f in files[-ROLLING_WINDOW:]]
+        return {}
+    gw_of = lambda p: int(p.stem.removeprefix("gw"))  # noqa: E731
+    files = sorted(d.glob("gw*.json"), key=gw_of)
+    return {gw_of(f): load_json(f) for f in files[-MINUTES_WINDOW_GWS:]}
+
+
+def ruled_out_ids(gw: int) -> set[int]:
+    """Players FPL listed as injured or suspended, with no chance of playing, at that gameweek's
+    deadline: read from the forecast frozen before it. Empty when there is no such forecast."""
+    path = DATA_DIR / "forecast" / f"gw{gw}.json"
+    if not path.exists():
+        return set()
+    out = set()
+    for player in load_json(path).get("pool") or []:
+        availability = player.get("availability") or {}
+        if availability.get("status") in ("i", "s") and not availability.get("chance"):
+            out.add(player["id"])
+    return out
+
+
+def available_matches(
+    history: dict[int, dict], not_fit_now: set[int], ruled_out: Callable[[int], set[int]] = ruled_out_ids
+) -> dict[int, list[int]]:
+    """Minutes per match for each player, oldest first, leaving out matches he missed while
+    injured or banned: they say nothing about his place once he is fit. Counting them as benchings
+    under-predicted fully fit players who had been out by 16 minutes a match in GW12-18 of 2026-27
+    (199 player-weeks; RMSE 31.5, against 27.8 without them).
+
+    Someone still injured or doubtful (`not_fit_now`) keeps his zeros: a listed return often slips,
+    and dropping them was worse for the weeks after it (RMSE 24.9 to 26.6, 764 player-weeks). So
+    does a player ruled out of every match in the window, as there is nothing else to go on."""
+    everything: dict[int, list[int]] = {}
+    fit: dict[int, list[int]] = {}
+    for gw, payload in history.items():
+        out = ruled_out(gw)
+        for el in payload.get("elements", []):
+            minutes = match_minutes(el)
+            everything.setdefault(el["id"], []).extend(minutes)
+            fit.setdefault(el["id"], []).extend(m for m in minutes if m > 0 or el["id"] not in out or el["id"] in not_fit_now)
+    return {pid: fit[pid] or minutes for pid, minutes in everything.items()}
 
 
 def load_entity_resolution() -> dict[str, dict]:
@@ -215,14 +259,6 @@ def position_prior_minutes(appearance_minutes: list[int], appearance_rate: float
     return sum(appearance_minutes) / len(appearance_minutes) * max(0.0, min(1.0, appearance_rate))
 
 
-def bucket(minutes: int) -> str:
-    if minutes >= 60:
-        return "start"
-    if minutes >= 1:
-        return "cameo"
-    return "unused"
-
-
 def main() -> int:
     bootstrap_result = latest_bootstrap()
     if bootstrap_result is None:
@@ -230,7 +266,8 @@ def main() -> int:
         return 1
     bootstrap_date, bootstrap = bootstrap_result
 
-    history = load_event_live_history()
+    window = load_event_live_history()
+    history = [window[gw] for gw in sorted(window)[-ROLLING_WINDOW:]]
     if not history:
         print("No finished-gameweek data yet (data/event-live is empty) — nothing to fit")
         return 0
@@ -269,6 +306,13 @@ def main() -> int:
             return 0.0
         return position_points.get(etype, 0) / total_minutes * 90
 
+    not_fit_now = {el["id"] for el in bootstrap["elements"] if el.get("status") in ("i", "d")}
+    matches_by_id = available_matches(window, not_fit_now)
+    matches_by_position: dict[int, list[int]] = {}
+    for pid, matches in matches_by_id.items():
+        matches_by_position.setdefault(element_type_by_id.get(pid), []).extend(matches)
+    position_profiles = {etype: average_profile(rows) for etype, rows in matches_by_position.items()}
+
     predictions: dict[str, dict] = {}
     for pid, minutes_list in per_player.items():
         etype = element_type_by_id.get(pid)
@@ -278,12 +322,6 @@ def main() -> int:
         # this file gets the model's 45-minute fringe default
         minutes_list = minutes_list or [0]
         n = len(minutes_list)
-        buckets = [bucket(m) for m in minutes_list]
-
-        p_start = buckets.count("start") / n
-        p_cameo = buckets.count("cameo") / n
-        p_unused = buckets.count("unused") / n
-
         personal_minutes, personal_per90 = personal_prior(pid, resolved, prior_season_stats)
         prior_source = "position"
         appearances = sum(1 for m in minutes_list if m > 0)
@@ -304,9 +342,8 @@ def main() -> int:
             prior_minutes = own * rate
             prior_per90 = position_prior_per90(etype)
 
-        shrunk_minutes = (
-            sum(minutes_list) + MINUTES_SHRINKAGE_GAMES * prior_minutes
-        ) / (n + MINUTES_SHRINKAGE_GAMES)
+        matches = matches_by_id[pid] or [0]
+        profile = recent_profile(matches, {**position_profiles[etype], "expectedMinutes": prior_minutes})
 
         total_minutes = sum(minutes_list)
         total_points = points_by_player[pid]
@@ -315,19 +352,19 @@ def main() -> int:
         ) / (total_minutes + PER90_SHRINKAGE_MINUTES)
 
         predictions[str(pid)] = {
-            "gamesObserved": n,
-            "pStart": round(p_start, 3),
-            "pCameo": round(p_cameo, 3),
-            "pUnused": round(p_unused, 3),
-            "expectedMinutes": round(shrunk_minutes, 1),
+            "gamesObserved": len(matches),
+            "pStart": round(profile["pStart"], 3),
+            "pCameo": round(profile["pCameo"], 3),
+            "pUnused": round(1 - profile["pStart"] - profile["pCameo"], 3),
+            "expectedMinutes": round(profile["expectedMinutes"], 1),
             "per90Points": round(shrunk_per90, 2),
             "priorSource": prior_source,
         }
 
     out = {
         "bootstrapDate": bootstrap_date,
-        "gameweeksUsed": len(history),
-        "rollingWindow": ROLLING_WINDOW,
+        "gameweeksUsed": len(window),
+        "rollingWindow": MINUTES_WINDOW_GWS,
         "priorSeason": PRIOR_SEASON,
         "personalPriorHits": personal_prior_hits,
         "predictions": predictions,
@@ -338,7 +375,7 @@ def main() -> int:
     out_path = out_dir / f"{bootstrap_date}.json"
     out_path.write_text(json.dumps(out, indent=2, sort_keys=True))
     print(
-        f"minutes model: {len(predictions)} players, {len(history)} GWs, "
+        f"minutes model: {len(predictions)} players, {len(window)} GWs, "
         f"{personal_prior_hits} using {PRIOR_SEASON} personal prior -> {out_path}"
     )
     return 0

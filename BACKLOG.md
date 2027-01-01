@@ -39,6 +39,13 @@ Still open from the last review:
 
 ## Tried and left out (1 Jan 2027)
 
+- **Centring home advantage.** The model gives home sides x1.15 and away sides
+  x1.0, so the average fixture reads 7.5% high. Scaling it back did not improve
+  the error or the picked XIs in 2023-24 to 2026-27, so it stays.
+- **Dropping missed matches for players who are still injured or doubtful.**
+  It helps once a player is fit and hurts before that (`available_matches` in
+  `scripts/minutes_model.py`).
+
 - **Correcting the projections by position.** The frozen forecasts run 0.29 hot
   for midfielders and 0.21 cold for defenders (GW3-18, regular starters, both
   over 2 standard errors). A correction learnt only from earlier weeks cut the
