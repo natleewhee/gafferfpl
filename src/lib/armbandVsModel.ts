@@ -3,6 +3,8 @@
  * FPL's rule that the vice takes over when the captain doesn't play (the model's vice is its second
  * pick). Points are what the armband added: (captain's points) × (multiplier − 1). */
 
+import type { LineupVsModel } from "./lineupVsModel";
+
 export type ArmbandPick = { id: number; name: string; points: number };
 export type ArmbandWeek = { gameweek: number; mine: ArmbandPick | null; model: ArmbandPick | null; multiplier: number };
 
@@ -14,6 +16,8 @@ export type ArmbandVsModel = {
   net: number;
   wonDiffs: number;
   lostDiffs: number;
+  /** your starting XI vs the model's over the same weeks (lineupVsModel); set by the loader */
+  lineup?: LineupVsModel | null;
 };
 
 export function armbandVsModel(input: ArmbandWeek[]): ArmbandVsModel | null {
