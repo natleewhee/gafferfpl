@@ -105,6 +105,32 @@ test("with no FPL ban-risk data in the build, the digest never says there are no
   await expect(watch).not.toContainText("no ban risks");
 });
 
+test("with no FPL ban-risk data, the caveat still shows beside other items on the Watch row", async ({ page, context }) => {
+  const fc = latest();
+  for (const p of fc.squad.players) {
+    if (p.availability) delete p.availability.risks;
+    p.priceWatch = null;
+  }
+  // one starter about to fall in price puts an item on the row
+  const starter = fc.squad.players.find((p: { id: number }) => fc.squad.startingXi.includes(p.id));
+  starter.priceWatch = { percent: -95, likelihood: -5 };
+  await context.clearCookies();
+  await page.clock.install({ time: beforeDeadline() });
+  await page.addInitScript(() => {
+    (window as Window & { __gafferSkipFrameCheck?: boolean }).__gafferSkipFrameCheck = true;
+  });
+  await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/forecast*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ ...fc, teamName: "Guest FC" }) }));
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/?team=999111&tab=squad");
+  await page.getByRole("group", { name: "Now or next gameweek" }).getByRole("button", { name: /^Next/ }).click();
+  const watch = page.getByTestId("digest-watch");
+  await expect(watch).toContainText(`price may fall: ${starter.webName}`);
+  await expect(watch).toContainText("ban-risk data not in this build yet");
+  await expect(watch).not.toContainText("no ban risks");
+});
+
 test("chips about to run out, and a price move on the best transfer, show in the digest", async ({ page }) => {
   const fc = latest();
   await openNext(page, beforeDeadline());
@@ -159,7 +185,10 @@ test("Watch names the players one yellow from a ban, once, with no wall of FPL w
     for (const i of [0, 1]) f.squad.players[i].availability.risks = [{ kind: "suspension_risk", gameweek: null, notes: note }];
   });
   const watch = page.getByTestId("digest-watch");
-  await expect(watch).toContainText(`${fc.squad.players[0].webName}, ${fc.squad.players[1].webName}: one yellow from a ban`);
+  // each with their chance of the booking, by position (engine/config.py BRINK_BOOKING_RATE)
+  const pct: Record<string, number> = { GKP: 3, DEF: 14, MID: 19, FWD: 7 };
+  const named = [0, 1].map((i) => `${fc.squad.players[i].webName} ${pct[fc.squad.players[i].position]}%`).join(", ");
+  await expect(watch).toContainText(`one yellow from a ban, chance of that booking: ${named}`);
   await expect(watch).not.toContainText("Premier League yellow cards");
 });
 

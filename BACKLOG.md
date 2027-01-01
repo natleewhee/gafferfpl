@@ -13,9 +13,10 @@ Still open from the last review:
 - [x] Reconcile real finished gameweeks: all 18 so far (normal weeks, Wildcard,
   Bench Boost, Free Hit) match FPL to the point, built from the committed
   snapshots by `scripts/reconcile-from-snapshots.mjs`.
-- [ ] Still uncaptured: a week with a hit and a double gameweek (none in the
-  owner's season yet). The hit week also settles whether FPL's `points` is
-  gross or net of the hit.
+- [ ] Still unseen: a week with a hit and a double gameweek (none in the
+  owner's season yet). `tests/unit/reconcile.test.ts` now builds every
+  finished week from the snapshots itself, so the first PR after one lands
+  checks it, and the hit week settles whether FPL's `points` is gross or net.
 - [ ] Whether the par line (the gameweek average) is net or gross of hits;
   until known, the band compares the gross projection.
 - [ ] Postponed after kickoff: blank gameweeks and matches postponed before
@@ -23,16 +24,31 @@ Still open from the last review:
   match called off after it has started is not.
 - [ ] A stale or failed FPL response shows the last good data with its age;
   the season-rollover case (no current gameweek) is not handled specially.
-- [ ] Free Hit week should plan from the squad that comes back, not the
-  one-week Free Hit squad.
+- [x] Free Hit week plans from the squad that comes back
+  (`compute_forecast.squad_after_free_hit`, guests too): after the GW18 Free
+  Hit, the GW19 forecast holds the GW17 squad.
 - [x] Price-change watch (risers/fallers) from FPL's own projection fields
   (`price_change_percent`, `price_change_hourly_rate`,
   `price_change_projections`), which every bootstrap snapshot now carries.
 - [x] Flag suspension and loan-ban risk from `scout_risks` (shown in the
   digest, and counted in the projection: `engine.features.ban_risk`,
   `loan_ruled_out`).
-- [ ] A guest's par line and rank describe next week's forecast, not the
-  current gameweek; say so or fix it.
+- [x] A guest's par line and rank during a live week: both come from the
+  manager's finished weeks (median margin over the average, and the rank fit),
+  not from next week's forecast, so they hold for the week being played.
+
+## Tried and left out (1 Jan 2027)
+
+- **Correcting the projections by position.** The frozen forecasts run 0.29 hot
+  for midfielders and 0.21 cold for defenders (GW3-18, regular starters, both
+  over 2 standard errors). A correction learnt only from earlier weeks cut the
+  per-player error (2.32 to 2.28) but its picked XIs scored less (651 to 614-628
+  over GW6-18), so the track record card reports the lean and the model keeps
+  its numbers.
+- **Blending the model with FPL's `ep_next`.** Over GW16-18 no blend beat the
+  model's own picks (model XIs 183 points, FPL's 151). The track record now
+  scores FPL's projection beside the model's, so this can be looked at again
+  with more weeks.
 
 ## 3D players for all players (in progress)
 

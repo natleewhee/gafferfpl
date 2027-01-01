@@ -5,7 +5,7 @@ import { chipPlan, chipPlanText, rebuildsSquad } from "@/lib/chipPlan";
 import { useEffect, useState } from "react";
 import type { Forecast } from "@/lib/snapshots";
 import type { PendingSwap } from "@/lib/squadView";
-import { availabilityFlag, hasRiskData, risksForGameweek } from "@/lib/availability";
+import { availabilityFlag, hasRiskData, risksForGameweek, banRiskLabel } from "@/lib/availability";
 import { benchAdvice } from "@/lib/benchAdvice";
 import { sgDateTime } from "@/lib/time";
 import { bestTransfer, captainPick, windowText } from "@/lib/weekDigest";
@@ -116,7 +116,7 @@ export default function NextDigest({
   const riskComplete = riskKnown && riskCovered === forecast.squad.players.length;
   const banRisk = forecast.squad.players
     .filter((p) => risksForGameweek(p.availability, forecast.targetGameweek).some((r) => r.kind === "suspension_risk"))
-    .map((p) => p.webName);
+    .map(banRiskLabel);
   const loanRisk = forecast.squad.players
     .filter((p) => risksForGameweek(p.availability, forecast.targetGameweek).some((r) => r.kind === "loan_ineligible"))
     .map((p) => p.webName);
@@ -126,11 +126,14 @@ export default function NextDigest({
   const watch = [
     out.length ? `${out.join(", ")} ${out.length === 1 ? "is" : "are"} out` : null,
     doubts.length ? `${doubts.join(", ")} ${doubts.length === 1 ? "is a doubt" : "are doubts"}` : null,
-    banRisk.length ? `${banRisk.join(", ")}: one yellow from a ban` : null,
+    banRisk.length ? `one yellow from a ban, chance of that booking: ${banRisk.join(", ")}` : null,
     loanRisk.length ? `${loanRisk.join(", ")}: can't face their parent club` : null,
     bench,
     falling.length ? `price may fall: ${falling.join(", ")}` : null,
   ].filter((x): x is string => x != null);
+  // with other items on the row, the caveat must still show: a list without a ban warning would
+  // otherwise read as "no ban risks" when the build simply has no risk data
+  if (watch.length && !riskKnown) watch.push("FPL ban-risk data not in this build yet");
 
   // FPL's price signal on the move's players: sell a faller first, buy a riser first (as on Scenarios)
   // only real signals, so a squad copy without price data never hides the pool's (as on Scenarios)

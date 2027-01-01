@@ -3,22 +3,31 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildLivePayload, buildTracker } from "../../src/lib/liveBlend.ts";
+import { fixturesFromSnapshots } from "../../scripts/reconcile-from-snapshots.mjs";
 
 /* The app's live score for a FINISHED gameweek must equal FPL's own figure.
- * Fixtures come from `node scripts/reconcile-from-snapshots.mjs` (every
- * finished week in the committed snapshots) or
- * `node scripts/capture-reconcile.mjs <team> <gw>`; with none saved this test
- * has nothing to check and says so. */
+ * Every finished week in the committed snapshots is checked, built fresh by
+ * scripts/reconcile-from-snapshots.mjs, so a new week is checked the day its
+ * data lands. Saved files in tests/fixtures/reconcile add other weeks or teams
+ * (`node scripts/capture-reconcile.mjs <team> <gw>`). */
 const dir = join(import.meta.dirname, "..", "fixtures", "reconcile");
-const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")) : [];
+const saved: { name: string; fixture: unknown }[] = (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")) : []).map(
+  (name) => ({ name, fixture: JSON.parse(readFileSync(join(dir, name), "utf8")) }),
+);
+// every finished week in the committed snapshots, built fresh (a new week, a hit or a double is
+// checked the day its data lands); a saved file for the same week gives way to it
+const fresh: { name: string; fixture: unknown }[] = fixturesFromSnapshots(join(import.meta.dirname, "..", ".."));
+const freshNames = new Set(fresh.map((f) => f.name));
+const all = [...fresh, ...saved.filter((f) => !freshNames.has(f.name))];
 
-if (files.length === 0) {
+if (all.length === 0) {
   test("reconciliation with FPL (no fixtures captured yet)", { skip: "run scripts/capture-reconcile.mjs" }, () => {});
 }
 
-for (const file of files) {
-  test(`reconciles with FPL: ${file}`, () => {
-    const d = JSON.parse(readFileSync(join(dir, file), "utf8"));
+for (const { name, fixture } of all) {
+  test(`reconciles with FPL: ${name}`, () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const d = fixture as any;
     const payload = buildLivePayload({
       bootstrap: d.bootstrap,
       live: d.live,

@@ -37,3 +37,14 @@ export function risksForGameweek(
 export function hasRiskData(players: { availability?: Availability | null }[]): boolean {
   return players.some((p) => Array.isArray(p.availability?.risks));
 }
+
+/** How often a player one yellow from a ban is booked in a match they play, by position: measured on
+ * 814 such player-matches in 2022-23 to 2025-26 (engine/config.py BRINK_BOOKING_RATE, which the
+ * forecast uses; re-measure with `python -m scripts.brink_booking_rate`). */
+export const BRINK_BOOKING_RATE: Record<string, number> = { GKP: 0.03, DEF: 0.135, MID: 0.19, FWD: 0.07 };
+
+/** "Groß 19%": the player's name and their chance of the booking that brings the ban. */
+export function banRiskLabel(p: { webName: string; position?: string | null }): string {
+  const rate = p.position ? BRINK_BOOKING_RATE[p.position] : undefined;
+  return rate == null ? p.webName : `${p.webName} ${Math.round(rate * 100)}%`;
+}
