@@ -85,7 +85,7 @@ test("seasonSummary adds up bench points, hits and the best and worst weeks", ()
   ]);
   assert.deepEqual(s, {
     weeks: 3, average: 62, best: { gameweek: 2, points: 85 }, worst: { gameweek: 3, points: 41 },
-    benchPoints: 17, transfers: 3, hitPoints: 4, hitWeeks: 1, captain: null,
+    benchPoints: 17, transfers: 3, hitPoints: 4, hitWeeks: 1, captain: null, vsAverage: null, vsTop1k: null,
   });
   assert.equal(seasonSummary([]), null);
 });
@@ -135,4 +135,23 @@ test("teamRuns ranks every team by how easy its next fixtures are", () => {
 test("teamRuns treats an unrated fixture as middling and skips tags with too few teams", () => {
   const { rows } = teamRuns([{ team: "ARS", opponents: [[leg("X", null)]] }], 1, 5);
   assert.deepEqual(rows.map((r) => [r.ease, r.averageDifficulty, r.tag]), [[3, 3, null]]);
+});
+
+test("seasonSummary puts each week against FPL's average, where the week carries one", () => {
+  const row = (gameweek: number, points: number, average?: number) => ({
+    gameweek, points, average, benchPoints: 0, totalPoints: null, rank: null, overallRank: null, transfers: 0, hit: 0, teamValue: 100,
+  });
+  const s = seasonSummary([row(1, 60, 50), row(2, 40, 45), row(3, 55, 55), row(4, 70)])!;
+  // +10, −5, 0 over the three weeks with an average; GW4 has none
+  assert.deepEqual(s.vsAverage, { weeks: 3, above: 1, perGw: 1.7 });
+  assert.equal(seasonSummary([row(1, 60)])!.vsAverage, null);
+});
+
+test("seasonSummary puts each week against the top 1k's average, on the weeks it was recorded", () => {
+  const row = (gameweek: number, points: number, top1k?: number) => ({
+    gameweek, points, top1k, benchPoints: 0, totalPoints: null, rank: null, overallRank: null, transfers: 0, hit: 0, teamValue: 100,
+  });
+  const s = seasonSummary([row(16, 80), row(17, 78, 65.9), row(18, 71, 73.3)])!;
+  assert.deepEqual(s.vsTop1k, { weeks: 2, above: 1, perGw: 4.9 });
+  assert.equal(seasonSummary([row(1, 60)])!.vsTop1k, null);
 });

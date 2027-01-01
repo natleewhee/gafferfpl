@@ -177,10 +177,23 @@ export default function History({ history }: { history: SeasonHistory }) {
 
           <ul id="history-rows" className="mt-3 divide-y divide-line text-xs">
             {[...gws].reverse().slice(0, showAll ? undefined : RECENT_ROWS).map((g) => {
+              const vsAvg = g.average != null && g.points != null ? g.points - g.average : null;
+              // the week before, for how far the overall rank moved (a smaller number is better)
+              const prev = gws[gws.indexOf(g) - 1];
+              const moved = prev?.overallRank != null && g.overallRank != null ? prev.overallRank - g.overallRank : null;
+              const vsTop = g.top1k != null && g.points != null ? Math.round(g.points - g.top1k) : null;
               return (
                 <li key={g.gameweek} className="flex items-start gap-3 py-1.5">
                   <span className="w-9 font-mono text-ink-faint">GW{g.gameweek}</span>
                   <span className="stat w-8 text-ink">{g.points}</span>
+                  {vsAvg != null && (
+                    <span className="w-16 whitespace-nowrap" data-testid="history-row-vs-avg" title={`FPL average ${g.average}${g.highest != null ? `, highest ${g.highest}` : ""}`}>
+                      <Delta value={vsAvg} tight>
+                        {vsAvg === 0 ? "±0" : Math.abs(vsAvg)}
+                      </Delta>
+                      <span className="text-ink-faint"> vs avg</span>
+                    </span>
+                  )}
                   {/* a hit is a cost, not an error: the amber of every other bad number (red is for errors) */}
                   {g.hit > 0 && <span className="text-[var(--down)]">−{g.hit}</span>}
                   {/* each figure keeps its label: at 360px "rank" ended one line and "193k" began the next */}
@@ -188,11 +201,30 @@ export default function History({ history }: { history: SeasonHistory }) {
                     {[
                       `rank ${compactRank(g.overallRank)}`,
                       `bench ${g.benchPoints ?? "—"}`,
+                      ...(vsTop != null ? ["top 1k"] : []),
                     ].map((part, i) => (
                       // the separator sits outside the unbreakable part, so lines break between figures
                       <Fragment key={part}>
                         {i > 0 && " · "}
-                        <span className="whitespace-nowrap">{part}</span>
+                        <span className="whitespace-nowrap">
+                          {part}
+                          {i === 2 && vsTop != null && (
+                            <>
+                              {" "}
+                              <Delta value={vsTop} tight testId="history-row-vs-top1k">
+                                {vsTop === 0 ? "±0" : Math.abs(vsTop)}
+                              </Delta>
+                            </>
+                          )}
+                          {i === 0 && moved != null && moved !== 0 && (
+                            <>
+                              {" "}
+                              <Delta value={moved} tight testId="history-row-rank-move">
+                                {compactRank(Math.abs(moved))}
+                              </Delta>
+                            </>
+                          )}
+                        </span>
                       </Fragment>
                     ))}
                   </span>
