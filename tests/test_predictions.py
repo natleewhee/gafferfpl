@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
 
+import pandas as pd
 import pytest
 
 import scripts.log_predictions as lp
@@ -40,9 +41,10 @@ def wired(monkeypatch, tmp_path):
     monkeypatch.setattr(lp.cf, "load_minutes_model", lambda: {})
     monkeypatch.setattr(lp.cf, "load_team_strength_seasons", lambda: {})
     monkeypatch.setattr(lp.cf, "load_history_fixtures_seasons", lambda: {})
-    monkeypatch.setattr(lp, "load_history", lambda _d: type("A", (), {"frame": None})())
+    monkeypatch.setattr(lp.cf, "load_understat_seasons", lambda: {})
+    monkeypatch.setattr(lp.cf, "load_history", lambda _d: type("A", (), {"frame": pd.DataFrame()})())
     monkeypatch.setattr(
-        lp,
+        lp.cf,
         "classify",
         lambda pid, *a, **k: ColdStart() if pid == 999 else HasHistory(rows=5),
     )
@@ -83,16 +85,30 @@ def test_newcomer_has_a_model_prediction_but_no_baseline_one(wired, monkeypatch)
     assert out["baseline"]["999"] is None  # the fixture-blind baseline can't project a newcomer
 
 
-def test_second_run_in_the_window_is_a_no_op(wired, monkeypatch):
-    monkeypatch.setattr(lp.cf, "load_bootstrap", lambda: _bootstrap(NOW + timedelta(hours=20)))
-    assert lp.main(now=NOW) == 0
-
+def test_the_last_run_before_the_deadline_is_the_one_kept(wired, monkeypatch):
+    monkeypatch.setattr(lp.cf, "load_bootstrap", lambda: _bootstrap(NOW + timedelta(hours=40)))
     path = wired / "predictions" / "gw7.json"
-    frozen = path.read_bytes()
-    path.write_bytes(frozen[:-1] + b' ')  # tamper, then re-run
-    tampered = path.read_bytes()
-    assert lp.main(now=NOW + timedelta(hours=1)) == 0
-    assert path.read_bytes() == tampered  # untouched
+    stamp = lambda: json.loads(path.read_text())["generatedAt"]  # noqa: E731
+    lp.main(now=NOW)
+    later = NOW + timedelta(hours=24)
+    lp.main(now=later)
+    assert stamp() == later.isoformat()  # the next day's team news is in it
+    lp.main(now=NOW + timedelta(hours=41))
+    assert stamp() == later.isoformat()  # nothing is written once the deadline has passed
+
+
+def test_the_frozen_numbers_are_the_ones_the_app_shows(wired, monkeypatch):
+    # the record used to leave out prior-season and newcomer rates, and scored another forecast
+    boot = _bootstrap(NOW + timedelta(hours=10))
+    monkeypatch.setattr(lp.cf, "load_bootstrap", lambda: boot)
+    monkeypatch.setattr(lp.cf, "load_fixtures", lambda: [
+        {"event": 7, "team_h": 1, "team_a": 2, "team_h_difficulty": 3, "team_a_difficulty": 3}])
+    monkeypatch.setattr(lp.cf, "archive_rates", lambda *_: {1: {"xg90": 0.9, "games": {"xg90": 30.0}}})
+    lp.main(now=NOW)
+    frozen = json.loads((wired / "predictions" / "gw7.json").read_text())["model"]
+    shown = {str(p["id"]): p["perGameweek"][0] for p in lp.cf.build_pool_context(boot, 7)["pool"]}
+    assert frozen == shown
+    assert frozen["1"] > frozen["999"]
 
 
 def test_logs_the_next_gameweek_while_the_last_one_is_not_yet_finished(wired, monkeypatch):

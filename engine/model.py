@@ -50,6 +50,7 @@ from engine.features import (
     availability_multiplier,
     ban_length,
     ban_risk,
+    comeback_multiplier,
     fdr_multiplier,
     loan_ruled_out,
     team_fixtures,
@@ -240,9 +241,9 @@ def project_detail(feature_row: Mapping, target_gw: int, ctx: ModelContext) -> d
         totals = {name: value * leg_weight for name, value in totals.items()}
 
     weeks_ahead = 0 if ctx.availability_gw is None else max(0, target_gw - ctx.availability_gw)
-    availability = availability_multiplier(
-        element, weeks_ahead, (ctx.deadlines_by_gw or {}).get(target_gw)
-    )
+    deadlines = ctx.deadlines_by_gw or {}
+    availability = availability_multiplier(element, weeks_ahead, deadlines.get(target_gw))
+    availability *= comeback_multiplier(element, weeks_ahead, deadlines.get(target_gw), deadlines.get(target_gw - 1))
     # One yellow from a ban: a booking next week rules them out of the
     # gameweek(s) after it. Only next week's booking is counted, since FPL's
     # flag is about the current cut-off and may lapse after that deadline.

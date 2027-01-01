@@ -10,6 +10,8 @@ from engine.config import (
     ASSISTS_PER_XG,
     BRINK_BOOKING_RATE,
     CLEAN_SHEET_POINTS,
+    COMEBACK_FIRST_WEEK,
+    COMEBACK_LATER_WEEKS,
     DC_THRESHOLD,
     GOAL_POINTS,
     LEAGUE_AVG_GOALS_PER_TEAM,
@@ -188,6 +190,25 @@ def test_doubtful_discount_applies_to_the_next_gameweek_only():
     row = feature_row(xg90=0.8)
     assert project(row, 3, doubt) == pytest.approx(0.5 * project(row, 3, fit), abs=0.01)
     assert project(row, 4, doubt) == pytest.approx(project(row, 4, fit))
+
+
+def test_an_injured_player_is_eased_back_in():
+    fixtures = [fixture(g, 10, 20) for g in range(3, 9)]
+    row = feature_row(xg90=0.8)
+    full = project(row, 3, ctx(fixtures=fixtures))
+    unknown = ctx(fixtures=fixtures, element={"status": "i", "news": "Knee injury - Unknown return date"}, availability_gw=3)
+    weeks = [project(row, g, unknown) for g in range(3, 9)]
+    assert weeks[:3] == [0.0, 0.0, 0.0]
+    assert weeks[3] == pytest.approx(COMEBACK_FIRST_WEEK * full, abs=0.011)
+    assert weeks[4] == weeks[5] == pytest.approx(COMEBACK_LATER_WEEKS * full, abs=0.011)
+    dated = ctx(
+        fixtures=fixtures, availability_gw=3,
+        element={"status": "i", "news": "Calf injury - Expected back 28 Nov", "news_added": "2026-11-10T09:00:00Z"},
+        deadlines_by_gw={3: "2026-11-21T11:00:00Z", 4: "2026-11-29T11:00:00Z", 5: "2026-12-05T11:00:00Z"},
+    )
+    assert project(row, 3, dated) == 0.0
+    assert project(row, 4, dated) == pytest.approx(COMEBACK_FIRST_WEEK * full, abs=0.011)
+    assert project(row, 5, dated) == pytest.approx(COMEBACK_LATER_WEEKS * full, abs=0.011)
 
 
 def test_player_who_left_stays_at_zero_in_later_weeks():
