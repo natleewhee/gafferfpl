@@ -874,7 +874,10 @@ export function buildTracker(payload: LivePayload, prev: LivePayload | null): Tr
   const buffer = payload.marginProvisional ? payload.parBufferProvisional : payload.parBuffer;
   const anyMatchStarted = payload.fixtures.some((f) => f.started);
   const lowConfidence = payload.marginProvisional || !anyMatchStarted;
-  const gapToPar = projectedTotal - par;
+  // FPL takes a hit off the total that sets your rank, so the band and the rank estimate do too
+  const hit = payload.picks.hit ?? 0;
+  const netProjected = projectedTotal - hit;
+  const gapToPar = netProjected - par;
 
   let band: TrackerView["band"] = gapToPar < 0 ? "red" : gapToPar > buffer ? "green" : "amber";
   if (lowConfidence && band === "green") band = "amber"; // AE4: never assert green while thin
@@ -922,10 +925,10 @@ export function buildTracker(payload: LivePayload, prev: LivePayload | null): Tr
     anyMatchStarted,
     armbandId,
     rows,
-    estimatedRank: estimateRank(payload.rankCalibration, projectedTotal, payload.liveAverage),
+    estimatedRank: estimateRank(payload.rankCalibration, netProjected, payload.liveAverage),
     benchCover: benchBoost ? [] : benchCover(payload.picks.starters, payload.picks.bench, statusById, positionById),
     benchBoost,
-    hit: payload.picks.hit ?? 0,
+    hit,
   };
 }
 

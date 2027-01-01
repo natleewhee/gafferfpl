@@ -196,7 +196,7 @@ test("when the armband is the only player left, his xP is shown", () => {
 });
 
 test("the safety words say how far the projection is from the safe line, and agree with the band", () => {
-  const v = (projectedTotal: number) => ({ projectedTotal, par: 58, buffer: 4 });
+  const v = (projected: number) => ({ gapToPar: projected - 58, buffer: 4 });
   assert.equal(safetyText(v(61.6)), "0.4 short of safe");
   assert.equal(safetyText(v(70.25)), "8.3 above safe");
   assert.equal(safetyText(v(62.02)), "right on the safe line");

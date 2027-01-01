@@ -256,6 +256,17 @@ def test_par_margin_is_the_median_delta_over_completed_gameweeks():
     assert provisional is False
 
 
+def test_par_margin_and_rank_calibration_count_points_after_a_hit():
+    events = [{"id": i, "finished": True, "average_entry_score": 50} for i in range(1, 5)]
+    net = [
+        {"event": i, "points": 50 + 3 * i, "event_transfers_cost": 0, "overall_rank": 100_000 * i}
+        for i in range(1, 5)
+    ]
+    hits = [{**e, "points": e["points"] + 4, "event_transfers_cost": 4} for e in net]
+    assert cf.par_margin(hits, events, min_gameweeks=3) == cf.par_margin(net, events, min_gameweeks=3)
+    assert cf.rank_calibration(hits, events, min_gameweeks=4) == cf.rank_calibration(net, events, min_gameweeks=4)
+
+
 def test_par_margin_is_zero_and_provisional_below_the_gameweek_floor():
     events = [{"id": 1, "finished": True, "average_entry_score": 50}]
     current = [{"event": 1, "points": 58}]

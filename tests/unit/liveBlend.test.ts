@@ -275,3 +275,14 @@ test("benchCover: a sub shared by two starters is a clash only when the pair can
   cover = benchCover(starters, [12, 13, 14, 16], status, pos);
   assert.deepEqual(cover.map((c) => [c.outId, c.inId, c.clashesWith]), [[2, 14, []], [3, 14, []]]);
 });
+
+test("a points hit counts against the safety band and the rank estimate", () => {
+  const p = load("live-b.json"); // a green week, 4.6 above the safe line, before any hit
+  const clean = buildTracker(p, null);
+  const hit = buildTracker({ ...p, picks: { ...p.picks, hit: 8 } }, null);
+  assert.equal(clean.band, "green");
+  assert.equal(hit.band, "amber");
+  assert.ok(Math.abs(clean.gapToPar - hit.gapToPar - 8) < 1e-9);
+  assert.equal(hit.projectedTotal, clean.projectedTotal); // the screen takes the hit off itself
+  assert.ok(hit.estimatedRank!.rank > clean.estimatedRank!.rank);
+});
