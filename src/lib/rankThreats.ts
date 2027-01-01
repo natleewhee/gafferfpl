@@ -45,6 +45,15 @@ export function stillToPlayCount(view: TrackerView): { toPlay: number; total: nu
   return { toPlay: counting.filter((r) => toPlay(r.status)).length, total: counting.length, side: view.benchBoost ? "15" : "XI" };
 }
 
+/** How far the projection is from the safety line (par plus its buffer), in words: "0.4 short of safe".
+ * Uses the same figures as the band, before any hit, so the words and the colour always agree. */
+export function safetyText(view: Pick<TrackerView, "projectedTotal" | "par" | "buffer">): string {
+  const gap = view.projectedTotal - (view.par + view.buffer);
+  const size = Math.abs(gap).toFixed(1);
+  if (Number(size) === 0) return "right on the safe line";
+  return `${size} ${gap > 0 ? "above" : "short of"} safe`;
+}
+
 export function buildRankThreats(
   payload: LivePayload,
   prev: LivePayload | null,

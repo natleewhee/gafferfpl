@@ -7,7 +7,7 @@ import {
   type LivePayload,
   type TrackerView,
 } from "@/lib/liveBlend";
-import { buildRankThreats, stillToPlayCount } from "@/lib/rankThreats";
+import { buildRankThreats, safetyText, stillToPlayCount } from "@/lib/rankThreats";
 import { clockTime } from "@/lib/time";
 import { staleness } from "@/lib/staleness";
 import { duePoll } from "@/lib/pollBackoff";
@@ -20,7 +20,6 @@ import RollingNumber from "./RollingNumber";
 import { compactRank } from "@/lib/rankChart";
 import VsFieldCard from "./VsFieldCard";
 import { useVsFieldGroup } from "./useVsFieldGroup";
-import { beforeWeek } from "@/lib/form";
 
 /* The in-gameweek surface (KTD7): while matches are live it leads the page with
  * a projected final total, the par band and arrow, and a per-player breakdown,
@@ -62,12 +61,9 @@ export default function LiveTracker({
   onActive,
   onWeek,
   onScore,
-  form = [],
 }: {
   // Told the live score after each poll, so the header can carry it while you scroll (Nat, 19 Dec).
   onScore?: (score: LiveScore | null) => void;
-  /** the manager's gameweek points from their history; the card keeps the last 7 before the live week */
-  form?: { gameweek: number; points: number }[];
   // Told whenever matches go live or stop, so other cards can make way.
   onActive?: (active: boolean) => void;
   // Told the live gameweek's state after each poll, so the Team tab can open on the right half.
@@ -233,7 +229,6 @@ export default function LiveTracker({
       now={now}
       online={online}
       teamId={teamId}
-      form={form}
     />
   );
 }
@@ -283,7 +278,6 @@ function TrackerPanel({
   now,
   online,
   teamId,
-  form,
 }: {
   view: TrackerView;
   payload: LivePayload;
@@ -294,7 +288,6 @@ function TrackerPanel({
   now: number;
   online: boolean;
   teamId?: string | null;
-  form: { gameweek: number; points: number }[];
 }) {
   const fresh = staleness({
     lastOkMs: lastOk ? Date.parse(lastOk) : null,
@@ -309,13 +302,9 @@ function TrackerPanel({
   // When the Vs the field card is up it already lists the players you don't own (by the chosen group), so
   // the pitch and the count under the score say the rest; without the card, Still to play carries them.
   const vsCardShown = Boolean(payload.eoGroups?.top1k || payload.eoGroups?.overall) && vs.chosen != null;
-  const { toPlay, side } = stillToPlayCount(view);
+  const { toPlay } = stillToPlayCount(view);
   const currentScore = scoreSoFar(view);
 
-  // Safety score: score above this and you're in the clear (green) --
-  // reframed from the raw par/gap numbers, which read as unexplained jargon
-  // rather than a single actionable threshold.
-  const safetyScore = view.par + view.buffer;
   const bandStatus: Record<TrackerView["band"], string> = {
     green: "In the clear",
     amber: "Borderline",
@@ -377,9 +366,21 @@ function TrackerPanel({
           </div>
         )}
       </div>
-      {toPlay > 0 && vsCardShown && (
-        <p className="-mt-1 text-xs text-ink-soft" data-testid="to-play-line">
-          <span className="font-semibold text-ink">{toPlay}</span> of your {side} still to play
+      {/* the verdict, on one row under the numbers it reads (it used to sit below the pitch and bench) */}
+      <div className="-mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft" data-testid="live-verdict">
+        <span className={BAND_CLASS[view.band]}>{bandStatus[view.band]}</span>
+        <span>{safetyText(view)}</span>
+        {toPlay > 0 && (
+          <span data-testid="to-play-line">
+            <span aria-hidden>&middot; </span>
+            <span className="font-semibold text-ink">{toPlay}</span> to play
+          </span>
+        )}
+        {!payload.provisional && view.lowConfidence && <span className="chip">low confidence</span>}
+      </div>
+      {payload.provisional && (
+        <p className="text-xs text-[var(--warn)]" data-testid="provisional-note">
+          Your forecast couldn&rsquo;t be built, so these are rough.
         </p>
       )}
       {view.hit > 0 && (
@@ -398,7 +399,7 @@ function TrackerPanel({
       )}
 
       {/* the score and the pitch come first during a live week: the two things checked every few
-          minutes (Nat, 19 Dec). The safety line, Vs the field and the schedule follow. */}
+          minutes (Nat, 19 Dec). Vs the field and the schedule follow. */}
       <LivePitch
         rows={view.rows}
         gameweek={payload.gameweek}
@@ -406,26 +407,8 @@ function TrackerPanel({
         polledAt={lastOk ? Date.parse(lastOk) : 0}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className={BAND_CLASS[view.band]}>{bandStatus[view.band]}</span>
-        <span className="text-xs text-ink-soft">
-          score above <span className="font-mono font-semibold text-ink">{safetyScore.toFixed(0)}</span>{" "}
-          and you&rsquo;re in the clear
-        </span>
-        {payload.provisional ? (
-          <span className="chip">provisional</span>
-        ) : (
-          view.lowConfidence && <span className="chip">low confidence</span>
-        )}
-      </div>
-      {payload.provisional && (
-        <p className="text-xs text-[var(--warn)]" data-testid="provisional-note">
-          Your forecast couldn&rsquo;t be built, so these are rough.
-        </p>
-      )}
-
       {/* the live answer people look for next: am I gaining or losing on the field */}
-      <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} form={beforeWeek(form, payload.gameweek)} />
+      <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} />
 
       {!vsCardShown && <StillToPlayCard view={view} lines={threatLines} />}
 
@@ -440,7 +423,7 @@ function TrackerPanel({
             average you&rsquo;ve typically needed to score to hold rank in past gameweeks) — that
             sum is &ldquo;par&rdquo; ({view.par.toFixed(1)}), the break-even line. The safety score
             adds a buffer on top ({view.buffer.toFixed(0)} pts, a cushion since the margin itself
-            is an estimate): score above the safety score and you&rsquo;re safely in the clear;
+            is an estimate), which makes it {(view.par + view.buffer).toFixed(1)}: score above the safety score and you&rsquo;re safely in the clear;
             between par and the safety score is borderline; below par you&rsquo;re on track to
             lose rank.
           </p>

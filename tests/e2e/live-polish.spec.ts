@@ -63,6 +63,9 @@ test("a hit is written once, under the scoreboard, instead of wrapping the score
   await openLive(page, "2d", 360, (d) => {
     d.picks.hit = 4;
   });
+  // the verdict stays on one row at 360px
+  await expect(page.getByTestId("live-verdict")).toBeVisible({ timeout: 15000 });
+  expect((await page.getByTestId("live-verdict").boundingBox())!.height).toBeLessThan(32);
   const note = page.getByTestId("hit-note");
   await expect(note).toBeVisible({ timeout: 15000 });
   await expect(note).toContainText("after your −4 hit");
@@ -145,4 +148,32 @@ test("each hanging chip paints over the row in front, so no club code is hidden 
     return z;
   });
   expect(lifted).toBe(200);
+});
+
+test("the feed shows the newest event, and the earlier ones open on a tap without moving the pitch before that", async ({ page }) => {
+  const at = Date.now();
+  await page.addInitScript((t) => {
+    const item = (i: number, name: string) => ({ key: `k${i}`, id: i, name, what: ["scored"], delta: 4, minutes: 50 + i, at: t });
+    localStorage.setItem("gaffer-feed:6", JSON.stringify(["Newest", "Second", "Third", "Fourth"].map((n, i) => item(i, n))));
+  }, at);
+  await openLive(page, "2d", 360);
+  const feed = page.getByTestId("live-feed");
+  await expect(feed).toContainText("Newest", { timeout: 15000 });
+  await expect(feed).not.toContainText("Second");
+  expect((await feed.boundingBox())!.height, "two lines at most").toBeLessThan(60);
+  const more = feed.getByRole("button", { name: /3 earlier/ });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
+  await expect(feed.locator("li")).toHaveCount(3);
+});
+
+test("bench cover stays away when every starter still to play is covered", async ({ page }) => {
+  await openLive(page, "2d", 390, (d) => {
+    // only Porro is left to play, and the bench has cover for him
+    for (const p of d.squad as { id: number; webName: string }[])
+      if (p.webName !== "Porro" && !d.liveByElement[p.id].fixtureStarted) Object.assign(d.liveByElement[p.id], { fixtureStarted: true, fixtureFinished: true, minutes: 90 });
+  });
+  await expect(page.getByTestId("to-play-line")).toContainText("2 to play", { timeout: 15000 }); // Porro, and Van Dijk on the pitch
+  await expect(page.getByTestId("bench-cover")).toHaveCount(0);
 });

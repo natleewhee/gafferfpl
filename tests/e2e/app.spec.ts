@@ -149,15 +149,18 @@ test.describe("Live tab", () => {
     const y = async (l: Locator) => (await l.boundingBox())!.y;
     const score = await y(panel.getByText(/^score( ·|$)/));
     const pitch = await y(panel.getByRole("button", { name: /^Van Dijk,/ }).first());
-    // (this fixture has no Top 1k data, so no Vs the field card: the safety line is next)
-    const field = await y(panel.getByText(/and you.re in the clear/));
+    const verdict = await y(panel.getByTestId("live-verdict"));
+    const look = await y(panel.getByTestId("pitch-look"));
     expect(pitch, "the pitch sits right under the score").toBeGreaterThan(score);
     // the score, projection and rank share one row, so the pitch starts high on a phone
     const tops = await panel.getByTestId("live-scoreboard").locator(".stat").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(tops.length).toBe(3);
     expect(new Set(tops).size, "one row").toBe(1);
-    expect(field, "the safety line follows the pitch").toBeGreaterThan(pitch);
-    expect(await y(panel.locator("details", { hasText: /How .* worked out/ })), "the method note is last").toBeGreaterThan(field);
+    expect(verdict, "the verdict is read with the score").toBeGreaterThan(score);
+    expect(verdict, "and comes before the pitch").toBeLessThan(pitch);
+    await expect(panel.getByTestId("live-verdict")).toHaveText(/(In the clear|Borderline|At risk)\s*[\d.]+ (short of|above) safe\s*· 4 to play/);
+    expect(look, "the Photos / Shirts and heat map buttons sit under the pitch").toBeGreaterThan(pitch);
+    expect(await y(panel.locator("details", { hasText: /How .* worked out/ })), "the method note is last").toBeGreaterThan(look);
     // the live score rides in the sticky header, on one line
     const ticker = page.getByTestId("header-ticker");
     await expect(ticker).toHaveAttribute("data-live", "true");

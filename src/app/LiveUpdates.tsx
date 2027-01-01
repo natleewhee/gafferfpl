@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { commentate } from "@/lib/commentary";
 import type { TrackerRow } from "@/lib/liveBlend";
 import { sgKickoff } from "@/lib/liveLabels";
@@ -57,29 +58,56 @@ export function NextUpLines({ rows }: { rows: TrackerRow[] }) {
   );
 }
 
-export function LiveFeed({ feed }: { feed: FeedItem[] }) {
-  if (!feed.length) return null;
+function FeedLine({ f }: { f: FeedItem }) {
   return (
-    <div className="mb-2 rounded-xl border border-line px-3 py-2">
-      <p className="eyebrow mb-1">What just happened</p>
-      <ul className="space-y-1" aria-live="polite">
-        {feed.map((f) => (
-          <li key={f.key} className="flex items-baseline justify-between gap-2 text-xs leading-snug">
-            <span className="min-w-0">
-              <span className="text-ink">{commentate(f.name, f.what, f.delta, f.key)}</span>
-              {f.minutes > 0 && <span className="font-mono text-ink-faint"> · {f.minutes}&prime;</span>}
-            </span>
-            {f.delta !== 0 && (
-              <span
-                className={`shrink-0 font-mono text-xs font-bold ${f.delta > 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}
-              >
-                {f.delta > 0 ? "+" : "\u2212"}
-                {Math.abs(f.delta).toFixed(0)}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+    <span className="flex min-w-0 flex-1 items-baseline justify-between gap-2 text-xs leading-snug">
+      <span className="min-w-0">
+        <span className="text-ink">{commentate(f.name, f.what, 0, f.key)}</span>
+        {f.minutes > 0 && <span className="font-mono text-ink-faint"> · {f.minutes}&prime;</span>}
+      </span>
+      {f.delta !== 0 && (
+        <span className={`shrink-0 font-mono text-xs font-bold ${f.delta > 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>
+          {f.delta > 0 ? "+" : "\u2212"}
+          {Math.abs(f.delta).toFixed(0)}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** The newest event, with the earlier ones a tap away: eight lines here pushed the pitch down the
+ * screen as a match went on. */
+export function LiveFeed({ feed }: { feed: FeedItem[] }) {
+  const [open, setOpen] = useState(false);
+  if (!feed.length) return null;
+  const [latest, ...earlier] = feed;
+  return (
+    <div className="mb-2 rounded-xl border border-line px-3 py-1.5" data-testid="live-feed">
+      <h3 className="sr-only">What just happened</h3>
+      <div className="flex min-h-8 items-center gap-3">
+        <div className="flex min-w-0 flex-1" aria-live="polite" data-testid="live-feed-latest">
+          <FeedLine f={latest} />
+        </div>
+        {earlier.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+            className="hit-44 relative inline-flex h-8 shrink-0 items-center text-xs font-medium text-ink-soft hover:text-ink"
+          >
+            {earlier.length} earlier <span aria-hidden className="ml-1">{open ? "\u25B4" : "\u25BE"}</span>
+          </button>
+        )}
+      </div>
+      {open && earlier.length > 0 && (
+        <ul className="space-y-1 border-t border-line py-1.5">
+          {earlier.map((f) => (
+            <li key={f.key} className="flex">
+              <FeedLine f={f} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

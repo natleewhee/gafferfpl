@@ -305,26 +305,10 @@ export default function LivePitch({
 
   return (
     <div>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs text-ink-soft" role="status">
-          {moodText}
-        </span>
-        <div className="flex shrink-0 items-center gap-2">
-          {view === "2d" && <FaceToggle />}
-          {view === "2d" && <button
-            type="button"
-            aria-pressed={heat}
-            onClick={() => setHeat((h) => !h)}
-            className={`hit-44 relative inline-flex h-8 items-center rounded-full border px-3 text-xs font-semibold transition-colors ${
-              heat
-                ? "border-[var(--accent-2)] bg-[color-mix(in_srgb,var(--accent-2)_16%,transparent)] text-[var(--accent-2)]"
-                : "border-line text-ink-soft hover:border-border-strong"
-            }`}
-          >
-            Heat map
-          </button>}
-        </div>
-      </div>
+      {/* the lights and the shirts already show this; the words are for screen readers */}
+      <p className="sr-only" role="status">
+        {moodText}
+      </p>
       <LiveFeed feed={fx.feed} />
       {view === "3d" ? (
         <>
@@ -365,11 +349,6 @@ export default function LivePitch({
         </div>
       </PitchScene>
 
-      <Note label="What the colours and marks mean">
-        Outline fills with minutes played and glows while playing · dashed = yet to start · ★ bonus not added yet · bar under a name = points against the model&rsquo;s expected
-        (white tick) · coloured block = this week&rsquo;s opponent, H home, A away, green easy to red hard (FPL&rsquo;s difficulty) · tap a player for the breakdown · times in SGT
-      </Note>
-
       {benched.length > 0 && (
         <div className="mt-3">
           <p className="eyebrow mb-1.5">Bench</p>
@@ -391,6 +370,26 @@ export default function LivePitch({
         </div>
       )}
 
+      {/* how the pitch looks is set once and left, so it sits under the pitch, not above it */}
+      <div className="mb-1.5 mt-3 flex items-center gap-2" data-testid="pitch-look">
+        <FaceToggle />
+        <button
+          type="button"
+          aria-pressed={heat}
+          onClick={() => setHeat((h) => !h)}
+          className={`hit-44 relative inline-flex h-8 items-center rounded-full border px-3 text-xs font-semibold transition-colors ${
+            heat
+              ? "border-[var(--accent-2)] bg-[color-mix(in_srgb,var(--accent-2)_16%,transparent)] text-[var(--accent-2)]"
+              : "border-line text-ink-soft hover:border-border-strong"
+          }`}
+        >
+          Heat map
+        </button>
+      </div>
+      <Note label="What the colours and marks mean">
+        Outline fills with minutes played and glows while playing · dashed = yet to start · ★ bonus not added yet · bar under a name = points against the model&rsquo;s expected
+        (white tick) · coloured block = this week&rsquo;s opponent, H home, A away, green easy to red hard (FPL&rsquo;s difficulty) · tap a player for the breakdown · times in SGT
+      </Note>
         </>
       )}
 

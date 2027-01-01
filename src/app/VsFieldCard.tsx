@@ -11,7 +11,6 @@ import {
   type PlayerImportance,
 } from "@/lib/importance";
 import type { LivePayload, TrackerView } from "@/lib/liveBlend";
-import FormSparkline from "./FormSparkline";
 import ImpactFeed from "./ImpactFeed";
 import type { VsFieldGroup } from "./useVsFieldGroup";
 import {
@@ -29,7 +28,7 @@ import {
  * players put you ahead of them (edges) or behind (threats). The numbers come from importance.ts;
  * the words from vsField.ts. Shows nothing when the live payload carries no comparison groups. */
 
-const SHOWN = 3; // edges and threats listed before "Show all"
+const SHOWN = 3; // edges and threats listed before the rest fold away
 const ALL_CAP = 15;
 
 export default function VsFieldCard({
@@ -38,15 +37,12 @@ export default function VsFieldCard({
   view,
   now,
   vs,
-  form = [],
 }: {
   payload: LivePayload;
   prev: LivePayload | null;
   view: TrackerView;
   now: number;
   vs: VsFieldGroup;
-  /** the manager's last finished gameweeks' points, for the sparkline beside the headline */
-  form?: { gameweek: number; points: number }[];
 }) {
   const { league, groups, chosen, group, remember } = vs;
 
@@ -178,22 +174,16 @@ export default function VsFieldCard({
       )}
 
       {delta && (
-        <div className="flex items-end gap-3">
-          {/* scoreboard figure (Data desk step 2): mono, with the manager's recent form beside it */}
-          <p className="flex min-w-0 flex-wrap items-baseline gap-x-2" data-testid="vs-delta">
-            <span
-              className={`font-mono text-3xl font-bold leading-none tracking-tight tabular-nums ${delta.sign > 0 ? "text-[var(--up)]" : delta.sign < 0 ? "text-[var(--down)]" : "text-ink"}`}
-            >
-              {delta.value}
-            </span>
-            <span className="text-xs text-ink-soft">{delta.text}</span>
-          </p>
-          <FormSparkline series={form} caption={`your last ${form.length} GW`} />
-        </div>
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2" data-testid="vs-delta">
+          {/* scoreboard figure (Data desk step 2): mono */}
+          <span
+            className={`font-mono text-3xl font-bold leading-none tracking-tight tabular-nums ${delta.sign > 0 ? "text-[var(--up)]" : delta.sign < 0 ? "text-[var(--down)]" : "text-ink"}`}
+          >
+            {delta.value}
+          </span>
+          <span className="text-xs text-ink-soft">{delta.text}</span>
+        </p>
       )}
-      <p className="font-mono text-xs font-semibold text-ink-soft" data-testid="vs-line">
-        {vsLine(me, averages)}
-      </p>
       {group?.proxy && (
         <p className="text-xs text-ink-faint" data-testid="vs-proxy-note">
           {group.label}: ownership, not EO. It counts benched players and ignores captains.
@@ -221,23 +211,22 @@ export default function VsFieldCard({
             </div>
           </div>
 
-          <div className="-mb-1">
-          {(moreEdges.length > 0 || moreThreats.length > 0) && (
-            <details className="border-t border-line text-xs text-ink-faint" data-testid="vs-all">
-              <summary className="flex min-h-11 cursor-pointer items-center font-medium text-ink-soft hover:text-ink">Show all <span aria-hidden className="ml-1">&#9662;</span></summary>
-              <div className="space-y-3 pb-1">
-                {moreEdges.length > 0 && <ul className="space-y-0.5">{moreEdges.map(edgeLine)}</ul>}
-                {moreThreats.length > 0 && <ul className="space-y-0.5">{moreThreats.map(threatLine)}</ul>}
-                <p data-testid="vs-legend" className="leading-snug">
-                  The % is how much a player&rsquo;s points count for you, minus how much they count for {groupNoun(group.id, group.label)}{" "}
-                  (their effective ownership). Above zero you gain on them when he scores; below zero you lose ground.
-                </p>
-              </div>
-            </details>
-          )}
-
-          <ImpactFeed payload={payload} prev={prev} mult={mult} group={group} names={names} />
-          </div>
+          {/* one row for the detail: every group's average, the rest of the players, and what moved you */}
+          <details className="-mb-1 border-t border-line text-xs text-ink-faint" data-testid="vs-all">
+            <summary className="flex min-h-11 cursor-pointer items-center font-medium text-ink-soft hover:text-ink">All players and swings <span aria-hidden className="ml-1">&#9662;</span></summary>
+            <div className="space-y-3 pb-1">
+              <p className="font-mono text-xs font-semibold text-ink-soft" data-testid="vs-line">
+                {vsLine(me, averages)}
+              </p>
+              {moreEdges.length > 0 && <ul className="space-y-0.5">{moreEdges.map(edgeLine)}</ul>}
+              {moreThreats.length > 0 && <ul className="space-y-0.5">{moreThreats.map(threatLine)}</ul>}
+              <p data-testid="vs-legend" className="leading-snug">
+                The % is how much a player&rsquo;s points count for you, minus how much they count for {groupNoun(group.id, group.label)}{" "}
+                (their effective ownership). Above zero you gain on them when he scores; below zero you lose ground.
+              </p>
+              <ImpactFeed payload={payload} prev={prev} mult={mult} group={group} names={names} />
+            </div>
+          </details>
         </>
       )}
     </section>
