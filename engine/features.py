@@ -17,6 +17,7 @@ from datetime import date, datetime
 import pandas as pd
 
 from engine.config import (
+    BRINK_BOOKING_RATE,
     FEATURE_SHRINKAGE_GAMES,
     RATE_ARCHIVE_GAMES,
     RATE_BLEND,
@@ -134,6 +135,51 @@ def availability_multiplier(
     if status == "i" and back is None:
         return 0.0 if weeks_ahead < UNKNOWN_RETURN_WEEKS else 1.0
     return 1.0
+
+
+def _risk_entries(el: dict, kind: str) -> list[dict]:
+    raw = el.get("scout_risks")
+    if not isinstance(raw, list):
+        return []
+    return [r for r in raw if isinstance(r, dict) and r.get("property") == kind]
+
+
+def _as_int(value) -> int | None:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def loan_ruled_out(el: dict, target_gw: int) -> bool:
+    """True when FPL's ``scout_risks`` says a loan clause keeps the player out of
+    their match against the parent club in ``target_gw`` (``loan_ineligible``)."""
+    return any(_as_int(r.get("gameweek")) == target_gw for r in _risk_entries(el, "loan_ineligible"))
+
+
+_BAN_LENGTH_RE = re.compile(r"(\d+)\s*-?\s*match", re.IGNORECASE)
+
+
+def ban_length(el: dict) -> int:
+    """Matches a ``suspension_risk`` player would miss if booked once more: the
+    number in FPL's note ("a 1-match suspension"), else 1. 0 with no such risk."""
+    entries = [r for r in _risk_entries(el, "suspension_risk") if r.get("gameweek") is None]
+    if not entries:
+        return 0
+    m = _BAN_LENGTH_RE.search(str(entries[0].get("notes") or ""))
+    length = int(m.group(1)) if m else 1
+    return max(1, min(length, 3))
+
+
+def ban_risk(el: dict, element_type: int, next_gw_legs: int, p_appear: float) -> float:
+    """Chance a player one yellow card from a ban is booked in the next
+    gameweek, and so misses the ones after it (see ``BRINK_BOOKING_RATE``).
+    0 for a player FPL does not flag, or whose club has no match next week."""
+    if ban_length(el) == 0 or next_gw_legs <= 0 or el.get("status") in UNAVAILABLE_STATUSES:
+        return 0.0
+    rate = BRINK_BOOKING_RATE.get(int(element_type), 0.0)
+    p_clean = (1.0 - rate * max(0.0, min(1.0, p_appear))) ** next_gw_legs
+    return 1.0 - p_clean
 
 
 def _to_number(value) -> float | None:

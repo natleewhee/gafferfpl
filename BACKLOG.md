@@ -25,7 +25,9 @@ Still open from the last review:
 - [x] Price-change watch (risers/fallers) from FPL's own projection fields
   (`price_change_percent`, `price_change_hourly_rate`,
   `price_change_projections`), which every bootstrap snapshot now carries.
-- [ ] Flag suspension and loan-ban risk from `scout_risks`.
+- [x] Flag suspension and loan-ban risk from `scout_risks` (shown in the
+  digest, and counted in the projection: `engine.features.ban_risk`,
+  `loan_ruled_out`).
 - [ ] A guest's par line and rank describe next week's forecast, not the
   current gameweek; say so or fix it.
 
