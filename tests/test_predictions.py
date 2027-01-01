@@ -300,3 +300,28 @@ def test_an_already_scored_week_gains_the_fpl_figure_once_it_is_frozen(score_wir
     }
     sp.main(fetch=lambda gw: calls.append(gw) or live)
     assert calls == [5]  # added once, never fetched again
+
+
+
+# --- the top 1k's average score per gameweek ---------------------------------
+
+
+def test_top1k_average_is_eo_weighted_points():
+    snap = {"eo": {"1": 150.0, "2": 50.0, "3": "bad"}}
+    live = {"elements": [{"id": 1, "stats": {"total_points": 10}}, {"id": 2, "stats": {"total_points": 4}}]}
+    assert sp.top1k_average(snap, live) == pytest.approx(15 + 2)
+    assert sp.top1k_average({"eo": {}}, live) is None
+
+
+def test_top1k_record_keeps_each_checked_week_once(tmp_path):
+    (tmp_path / "eo").mkdir()
+    (tmp_path / "event-live").mkdir()
+    (tmp_path / "eo" / "top1k-gw5.json").write_text(json.dumps({"eo": {"1": 100.0}, "n": 1000, "avgHit": 0.4}))
+    (tmp_path / "event-live" / "gw5.json").write_text(json.dumps({"elements": [{"id": 1, "stats": {"total_points": 7}}]}))
+    events = [{"id": 5, "data_checked": True}, {"id": 6, "data_checked": False}]
+    rec = sp.update_top1k_record(events, tmp_path)
+    assert rec["gameweeks"]["5"]["average"] == 7.0
+    # a later snapshot for the same week doesn't overwrite the kept figure
+    (tmp_path / "eo" / "top1k-gw5.json").write_text(json.dumps({"eo": {"1": 200.0}}))
+    assert sp.update_top1k_record(events, tmp_path)["gameweeks"]["5"]["average"] == 7.0
+    assert "6" not in rec["gameweeks"]

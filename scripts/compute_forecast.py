@@ -458,14 +458,38 @@ def _gw_model_vs_baseline(gw: int) -> dict | None:
     return None
 
 
-def build_history(hist: dict, include_model_record: bool = True) -> dict | None:
+def load_top1k_record() -> dict[int, float]:
+    """Gameweek -> the top 1k's average score (data/record/top1k.json, kept by
+    scripts/score_predictions.py). Empty when the file is missing or unreadable."""
+    path = DATA_DIR / "record" / "top1k.json"
+    try:
+        weeks = json.loads(path.read_text()).get("gameweeks") or {}
+        return {int(gw): float(w["average"]) for gw, w in weeks.items() if isinstance(w, dict) and w.get("average") is not None}
+    except (OSError, ValueError, TypeError, KeyError):
+        return {}
+
+
+def build_history(
+    hist: dict,
+    include_model_record: bool = True,
+    events: list[dict] | None = None,
+    top1k: dict[int, float] | None = None,
+) -> dict | None:
     """The season-so-far record for the history view: one row per finished
     gameweek (points, bench, rank, hits, team value + the model/baseline row
-    if scored) and a summary line per completed past season."""
+    if scored) and a summary line per completed past season. With
+    ``events`` (bootstrap's), each finished week also carries FPL's average
+    and highest score, so the view can put each week against the field;
+    with ``top1k`` (gameweek -> score), the top 1k's average too."""
     current = hist.get("current") or []
     past = hist.get("past") or []
     if not current and not past:
         return None
+    field = {
+        e.get("id"): e
+        for e in (events or [])
+        if e.get("finished") and isinstance(e.get("average_entry_score"), (int, float))
+    }
     gameweeks = []
     for e in current:
         gw = e.get("event")
@@ -482,6 +506,12 @@ def build_history(hist: dict, include_model_record: bool = True) -> dict | None:
                 "teamValue": round((e.get("value") or 0) / 10, 1),
             }
         )
+        if gw in field:
+            row["average"] = field[gw]["average_entry_score"]
+            if isinstance(field[gw].get("highest_score"), (int, float)):
+                row["highest"] = field[gw]["highest_score"]
+        if top1k and gw in top1k:
+            row["top1k"] = top1k[gw]
         if include_model_record:
             # the out-of-sample record is the app owner's; a guest's rows omit it
             row["modelVsBaseline"] = _gw_model_vs_baseline(gw) if gw else None
@@ -1770,7 +1800,7 @@ def build_personal_forecast(
         "scenarios": scenarios,
         # Per-team chip windows (None = unknown, see compute_chip_status).
         "chips": compute_chip_status(bootstrap.get("chips"), season_history.get("chips"), target_gw),
-        "history": build_history(season_history, include_model_record),
+        "history": build_history(season_history, include_model_record, bootstrap.get("events"), load_top1k_record()),
         # the gameweeks the cards' recentPoints / recentMinutes / recentExpected cover, oldest first
         "recentGameweeks": recent_gws,
     }

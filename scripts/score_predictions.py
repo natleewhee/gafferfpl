@@ -151,6 +151,55 @@ def summarise(entries: list[dict]) -> dict:
     }
 
 
+
+def top1k_average(eo_snapshot: dict, live: dict) -> float | None:
+    """The top 1k's average score for a finished gameweek, from its EO snapshot
+    (each player's effective ownership in %, captaincy included) and the real
+    points: sum of EO/100 x points. Gross of hits, like a manager's own
+    ``points``; the snapshot is read during the week, so autosubs aren't in it."""
+    eo = eo_snapshot.get("eo")
+    if not isinstance(eo, dict) or not eo:
+        return None
+    points = {
+        el["id"]: (el.get("stats", {}) or {}).get("total_points", 0) or 0 for el in live.get("elements", [])
+    }
+    total = 0.0
+    for pid, pct in eo.items():
+        try:
+            total += float(pct) / 100.0 * points.get(int(pid), 0)
+        except (TypeError, ValueError):
+            continue
+    return round(total, 1)
+
+
+def update_top1k_record(events: list[dict], data_dir: Path | None = None) -> dict:
+    """``data/record/top1k.json``: the top 1k's average score per finished,
+    data-checked gameweek. The EO snapshots it is built from are pruned after
+    two weeks (scripts/snapshot_eo.py), so each week is kept here once, while
+    both its snapshot and its frozen live points are on disk."""
+    data_dir = data_dir or DATA_DIR
+    path = data_dir / "record" / "top1k.json"
+    record = json.loads(path.read_text()) if path.exists() else {}
+    weeks = record.setdefault("gameweeks", {})
+    for event in events:
+        gw = event.get("id")
+        if not event.get("data_checked") or str(gw) in weeks:
+            continue
+        eo_path = data_dir / "eo" / f"top1k-gw{gw}.json"
+        live_path = data_dir / "event-live" / f"gw{gw}.json"
+        if not eo_path.exists() or not live_path.exists():
+            continue
+        snap = json.loads(eo_path.read_text())
+        avg = top1k_average(snap, json.loads(live_path.read_text()))
+        if avg is None:
+            continue
+        weeks[str(gw)] = {"average": avg, "avgHit": snap.get("avgHit"), "n": snap.get("n"), "asOf": snap.get("asOf")}
+        print(f"GW{gw}: top 1k average {avg} (n={snap.get('n')})")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=2, sort_keys=True))
+    return record
+
+
 def main(fetch=fetch_event_live) -> int:
     bootstrap = cf.load_bootstrap()
     if bootstrap is None:
@@ -217,6 +266,11 @@ def main(fetch=fetch_event_live) -> int:
                 residuals["byPosition"][pos].extend(vals)
             residuals["gameweeksIncluded"].append(gw)
             residuals_already.add(gw)
+
+    try:
+        update_top1k_record(bootstrap.get("events", []))
+    except (OSError, ValueError) as exc:  # a side record: never fail the scoring pass for it
+        print(f"top 1k record skipped ({exc!r})", file=sys.stderr)
 
     running["entries"].sort(key=lambda e: e["gameweek"])
     running["summary"] = summarise(running["entries"])

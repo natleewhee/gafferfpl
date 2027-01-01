@@ -120,6 +120,10 @@ export type SeasonSummary = {
   hitPoints: number;
   hitWeeks: number;
   captain: CaptainSummary | null;
+  /** points against FPL's gameweek average, over the weeks that carry one; null when none does */
+  vsAverage: { weeks: number; above: number; perGw: number } | null;
+  /** the same against the top 1k's average score, over the weeks it was recorded */
+  vsTop1k: { weeks: number; above: number; perGw: number } | null;
 };
 
 export type CaptainSummary = {
@@ -148,7 +152,19 @@ export function seasonSummary(gameweeks: HistoryGameweek[], captainWeeks?: Capta
   const played = gameweeks.filter((g): g is HistoryGameweek & { gameweek: number; points: number } => num(g.gameweek) && num(g.points));
   if (played.length === 0) return null;
   let best = played[0], worst = played[0], total = 0, bench = 0, transfers = 0, hitPoints = 0, hitWeeks = 0;
+  let avgWeeks = 0, above = 0, margin = 0;
+  let kWeeks = 0, kAbove = 0, kMargin = 0;
   for (const g of played) {
+    if (num(g.top1k)) {
+      kWeeks += 1;
+      kMargin += g.points - g.top1k;
+      if (g.points > g.top1k) kAbove += 1;
+    }
+    if (num(g.average)) {
+      avgWeeks += 1;
+      margin += g.points - g.average;
+      if (g.points > g.average) above += 1;
+    }
     total += g.points;
     if (g.points > best.points) best = g;
     if (g.points < worst.points) worst = g;
@@ -168,6 +184,8 @@ export function seasonSummary(gameweeks: HistoryGameweek[], captainWeeks?: Capta
     transfers,
     hitPoints,
     hitWeeks,
+    vsAverage: avgWeeks ? { weeks: avgWeeks, above, perGw: round1(margin / avgWeeks) } : null,
+    vsTop1k: kWeeks ? { weeks: kWeeks, above: kAbove, perGw: round1(kMargin / kWeeks) } : null,
     captain: captainSummary(captainWeeks),
   };
 }

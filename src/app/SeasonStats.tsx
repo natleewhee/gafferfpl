@@ -49,7 +49,17 @@ export default function SeasonStats({
           testId="season-average"
           label="Average"
           value={`${s.average} pts`}
-          note={s.best && s.worst ? `best GW${s.best.gameweek} ${s.best.points} · worst GW${s.worst.gameweek} ${s.worst.points}` : undefined}
+          note={[
+            s.vsAverage
+              ? `${s.vsAverage.perGw >= 0 ? "+" : "−"}${Math.abs(s.vsAverage.perGw)} a week vs the average, above it ${s.vsAverage.above} of ${s.vsAverage.weeks}`
+              : null,
+            s.vsTop1k
+              ? `${s.vsTop1k.perGw >= 0 ? "+" : "−"}${Math.abs(s.vsTop1k.perGw)} vs the top 1k over ${s.vsTop1k.weeks} GW`
+              : null,
+            s.best && s.worst ? `best GW${s.best.gameweek} ${s.best.points} · worst GW${s.worst.gameweek} ${s.worst.points}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || undefined}
         />
         <Tile testId="season-bench" label="On the bench" value={`${s.benchPoints} pts`} note={`over ${s.weeks} GW`} />
         <Tile

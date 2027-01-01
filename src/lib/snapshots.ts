@@ -401,6 +401,11 @@ export type HistoryGameweek = {
   hit: number; // points spent on transfers
   teamValue: number; // £m
   modelVsBaseline?: GwModelVsBaseline | { status: string } | null; // absent for a guest
+  /** FPL's average and highest score that gameweek; absent in a forecast built before they were added */
+  average?: number | null;
+  highest?: number | null;
+  /** the top 1k's average score that gameweek (from its EO snapshot); only on weeks it was recorded */
+  top1k?: number | null;
 };
 
 export type HistorySeason = {
