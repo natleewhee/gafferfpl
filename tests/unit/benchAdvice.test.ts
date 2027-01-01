@@ -34,3 +34,9 @@ test("a doubtful first sub matters only when a starter is a doubt too", () => {
   assert.equal(benchAdvice(forecast({ xp: [3, 0, 0], subChance: 75 })), null);
   assert.match(benchAdvice(forecast({ xp: [3, 0, 0], subChance: 75, starterChance: 50 })) ?? "", /^your likely first sub, P13, is also a doubt/);
 });
+
+test("a benched player the model starts is a start, not a bench move", () => {
+  const f = forecast({ xp: [1, 5.2, 0.5] });
+  f.squad.startingXi = [1, 14];
+  assert.equal(benchAdvice(f), "Start P14, on your bench last week (5.2 xP)");
+});

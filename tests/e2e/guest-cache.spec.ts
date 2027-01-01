@@ -62,7 +62,7 @@ test("with nothing saved, a refusal still shows the team ID screen and its error
   await expect(page.getByTestId("saved-forecast-note")).toHaveCount(0);
 });
 
-test("Switch team forgets the saved copy", async ({ page }) => {
+test("Forget this team clears the saved copy", async ({ page }) => {
   await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(guestForecast()) }));
   await page.goto("/?team=999333");
   await expect(page.getByTestId("team-bar")).toContainText("Cached FC");
@@ -70,7 +70,7 @@ test("Switch team forgets the saved copy", async ({ page }) => {
   await expect.poll(saved).toBe(true);
   await page.getByRole("button", { name: "Team options" }).click();
   await page.getByRole("menuitem", { name: "Change team" }).click();
-  await page.getByTestId("team-bar").getByRole("button", { name: "Switch team" }).click();
+  await page.getByTestId("team-bar").getByRole("button", { name: "Forget this team" }).click();
   await expect(page.getByRole("heading", { name: "Enter your FPL team ID" })).toBeVisible();
   await expect.poll(saved).toBe(false);
 });
@@ -129,4 +129,37 @@ test("a refused refresh shows up in the problem report", async ({ page, context 
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain("Recent errors (newest first, SGT):");
   expect(text).toMatch(/forecast: .*FPL is refusing requests/);
+});
+
+test("someone who opens another team's link gets to the team ID screen in one tap, and back to a saved team", async ({ page, context }) => {
+  await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(guestForecast()) }));
+  await page.goto("/?team=999333");
+  await page.getByRole("button", { name: "See my team" }).click();
+  await expect(page.getByRole("heading", { name: "Enter your FPL team ID" })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("team")).toBeNull();
+
+  await context.addCookies([{ name: "fpl_team_id", value: "999444", url: `http://localhost:${process.env.PW_PORT ?? 3123}` }]);
+  await page.goto("/?team=999333");
+  await page.getByRole("button", { name: "Back to my team" }).click();
+  await expect(page.getByRole("button", { name: "Back to my team" })).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.get("team")).toBe("999444");
+});
+
+test("a pasted league link says what is wrong instead of opening a stranger's team", async ({ page }) => {
+  await page.goto("/");
+  const input = page.getByRole("textbox", { name: "FPL team ID" });
+  await input.fill("https://fantasy.premierleague.com/leagues/12345/standings/c");
+  await expect(input).toHaveValue("");
+  await expect(page.getByText("That link has no team ID in it")).toBeVisible();
+  await expect(page.getByRole("button", { name: "View squad" })).toBeDisabled();
+});
+
+test("Change team can be cancelled without losing the team", async ({ page }) => {
+  await page.route("**/api/forecast*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(guestForecast()) }));
+  await page.goto("/?team=999333");
+  await page.getByRole("button", { name: "Team options" }).click();
+  await page.getByRole("menuitem", { name: "Change team" }).click();
+  await page.getByTestId("team-bar").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByTestId("team-bar").getByRole("textbox")).toHaveCount(0);
+  await expect(page.getByText("Cached FC").first()).toBeVisible();
 });

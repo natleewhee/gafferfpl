@@ -96,6 +96,42 @@ def with_held_rows(players: list[dict], held, cards: dict) -> list[dict]:
     return players + extra if extra else players
 
 
+# In any legal squad, at most this many clubs besides a given player's own are full (14 other players, 3 a club).
+_MAX_FULL_CLUBS = (SQUAD_SIZE - 1) // CLUB_LIMIT
+
+
+def without_dominated(players: list[dict], keep: set[int], banned: set[int], horizon_gws: int) -> list[dict]:
+    """``players`` minus those who can't improve any squad, so the solver has far fewer to weigh.
+
+    A buy is beaten by another buy in the same position who costs no more and projects at least as
+    much in every week of the window. He is dropped only when such players come from so many clubs
+    that one always fits in his place: some can already be in the squad (position count - 1) and
+    some can be at clubs that are full. So the best total is exactly the same as without this.
+
+    ``keep`` (held and pinned-in players) are never dropped, and, like ``banned`` ones, never count
+    as the better player: swapping one in would change the number of transfers, or break a pin."""
+    rows: dict[int, list[tuple]] = {}
+    for p in players:
+        if p["id"] in keep or p["id"] in banned:
+            continue
+        per_gw = tuple(p["perGameweek"][:horizon_gws])
+        # a better player always sorts first; the id settles exact ties, so two equals can't drop each other
+        rows.setdefault(p["elementType"], []).append((-sum(per_gw), _to_tenths(p["price"]), p["id"], per_gw, p["team"]))
+    dropped: set[int] = set()
+    for elem_type, ranked in rows.items():
+        ranked.sort(key=lambda r: r[:3])
+        clubs_needed = SQUAD_COMPOSITION[elem_type] - 1 + _MAX_FULL_CLUBS + 1
+        for i, (_, price, pid, per_gw, _team) in enumerate(ranked):
+            clubs: set = set()
+            for _, other_price, _, other_gw, other_team in ranked[:i]:
+                if other_price <= price and other_team not in clubs and all(a >= b for a, b in zip(other_gw, per_gw)):
+                    clubs.add(other_team)
+                    if len(clubs) == clubs_needed:
+                        dropped.add(pid)
+                        break
+    return [p for p in players if p["id"] not in dropped]
+
+
 def solve_squad(
     players: list[dict],
     held: list[int] | set[int],
@@ -144,6 +180,7 @@ def solve_squad(
     # solve as if the pin weren't there.
     if any(pid not in by_id for pid in force_in or []):
         return _infeasible(horizon_gws)
+    players = without_dominated(players, held_ids | set(force_in or []), set(force_out or []), horizon_gws)
     prob = pulp.LpProblem("squad", pulp.LpMaximize)
 
     x = {p["id"]: pulp.LpVariable(f"x_{p['id']}", cat="Binary") for p in players}

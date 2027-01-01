@@ -11,7 +11,7 @@ test("the players-left count is never cut, even next to a long captain name", as
   await page.route("**/api/live*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await page.route("**/api/recap*", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   const row = (entryId: number, rank: number, entryName: string, captainName: string | null, chip: string | null = null) => ({
-    entryId, entryName, playerName: `Manager ${rank}`, rank, lastRank: rank + 1, totalPoints: 700 - rank, eventPoints: 50, projectedXp: 60,
+    entryId, entryName, playerName: `Manager ${rank}`, rank, lastRank: rank + 1, totalPoints: 1100 - rank, eventPoints: 50, projectedXp: 100,
     chip, captainName, playersPlayed: 6, playersLive: 1, playersToPlay: 4,
   });
   await page.route(/\/api\/league(\?|$)/, (r) =>
@@ -43,6 +43,9 @@ test("the players-left count is never cut, even next to a long captain name", as
   expect(parts).toHaveLength(1);
   for (const o of parts) expect(o).toBeLessThanOrEqual(0.5);
   expect(captainCut).toBe(true);
+  // a four-digit season total and a three-digit xP are shown whole
+  const cut = await status.evaluate((el) => [...el.closest("tr")!.querySelectorAll("td.font-mono")].filter((td) => td.scrollWidth > td.clientWidth).map((td) => td.textContent));
+  expect(cut).toEqual([]);
   // the whole count is on screen, not clipped by the row
   await expect(status.locator("[data-part=left]")).toBeInViewport();
 });

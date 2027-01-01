@@ -54,6 +54,7 @@ import {
   cleanTeamIdInput,
   forecastErrorMessage,
   isValidTeamIdInput,
+  rejectedInputHint,
 } from "@/lib/forecastErrors";
 import { inviteShareData } from "@/lib/invite";
 import { recordError } from "@/lib/errorLog";
@@ -390,6 +391,8 @@ function TeamIdBar({
   error: string | null;
 }) {
   const [draft, setDraft] = useState("");
+  const [rejected, setRejected] = useState(""); // why what was typed or pasted left the field empty
+  const hint = draft ? (isValidTeamIdInput(draft) ? "" : INVALID_TEAM_ID_MESSAGE) : rejected;
   const inputRef = useRef<HTMLInputElement>(null);
   // "Change team" again while the field is open: keep it open and put focus in it
   useEffect(() => {
@@ -419,20 +422,23 @@ function TeamIdBar({
       <p role="status" className={loading && slow ? "text-xs text-ink-soft" : "sr-only"}>
         {loading && slow ? SLOW_LOAD_NOTE : ""}
       </p>
-      {editing && draft && !isValidTeamIdInput(draft) && (
-        <p id="team-id-bar-hint" className="text-xs text-ink-soft">
-          {INVALID_TEAM_ID_MESSAGE}
+      {editing && hint && (
+        <p id="team-id-bar-hint" role="status" className="text-xs text-ink-soft">
+          {hint}
         </p>
       )}
       {editing && (
         <div className="flex flex-wrap items-center gap-2">
           <input
             value={draft}
-            onChange={(e) => setDraft(cleanTeamIdInput(e.target.value))}
+            onChange={(e) => {
+              setDraft(cleanTeamIdInput(e.target.value));
+              setRejected(rejectedInputHint(e.target.value));
+            }}
             placeholder="Team ID"
             inputMode="numeric"
             aria-label="Team ID"
-            aria-describedby={draft && !isValidTeamIdInput(draft) ? "team-id-bar-hint" : undefined}
+            aria-describedby={hint ? "team-id-bar-hint" : undefined}
             ref={inputRef}
             autoFocus
             className="h-11 w-36 rounded-lg border border-line bg-[var(--bg-2)] px-2.5 text-xs text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none"
@@ -449,14 +455,25 @@ function TeamIdBar({
             View
           </button>
           <button
+            className="inline-flex h-11 items-center rounded-lg px-2.5 text-xs text-ink-soft"
+            onClick={() => {
+              setDraft("");
+              setRejected("");
+              setEditing(false);
+            }}
+          >
+            Cancel
+          </button>
+          <button
             className="inline-flex h-11 items-center rounded-lg px-2.5 text-xs text-ink-faint underline"
             onClick={() => {
               setDraft("");
+              setRejected("");
               setEditing(false);
               onReset();
             }}
           >
-            Switch team
+            Forget this team
           </button>
         </div>
       )}
@@ -466,31 +483,39 @@ function TeamIdBar({
 
 /** Shown only while viewing a team via a shared `?team=` link that differs
  * from (or hasn't yet been saved as) this browser's own saved team --
- * confirms whose team is on screen before anything else, per Nat's own
- * choice when this was planned, rather than silently treating a link as
- * "now your default". */
+ * says so rather than silently treating a link as "now your default", and
+ * offers the way to your own team. The line above it names the team. */
 function SharedLinkBanner({
-  teamName,
-  managerName,
+  hasOwnTeam,
   onMakeMine,
+  onMyTeam,
 }: {
-  teamName?: string;
-  managerName?: string;
+  /** this browser already has a saved team to go back to */
+  hasOwnTeam: boolean;
   onMakeMine: () => void;
+  /** back to the saved team, or the team-ID screen for someone who has none yet */
+  onMyTeam: () => void;
 }) {
   return (
     <div className="mx-1 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--accent)]/40 bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] px-3 py-2 text-xs">
-      <span className="text-ink">
-        You&rsquo;re viewing <span className="font-semibold">{teamName ?? "this team"}</span>
-        {managerName && <span className="text-ink-soft"> ({managerName})</span>}
+      <span className="text-ink">Opened from a shared link</span>
+      <span className="flex flex-wrap gap-2">
+        {/* a friend who opened someone else's link most likely wants their own squad, so that comes first */}
+        <button
+          type="button"
+          onClick={onMyTeam}
+          className="inline-flex h-11 items-center rounded-lg bg-[var(--accent)] px-3 font-bold text-[var(--bg-0)]"
+        >
+          {hasOwnTeam ? "Back to my team" : "See my team"}
+        </button>
+        <button
+          type="button"
+          onClick={onMakeMine}
+          className="inline-flex h-11 items-center rounded-lg border border-line px-2.5 font-medium text-ink-soft transition-colors hover:border-border-strong"
+        >
+          Make this mine
+        </button>
       </span>
-      <button
-        type="button"
-        onClick={onMakeMine}
-        className="inline-flex h-11 items-center rounded-lg border border-line px-2.5 font-medium text-ink-soft transition-colors hover:border-border-strong"
-      >
-        Make this my team
-      </button>
     </div>
   );
 }
@@ -579,6 +604,8 @@ function TeamIdGate({
 }) {
   const [draft, setDraft] = useState("");
   const valid = isValidTeamIdInput(draft);
+  const [rejected, setRejected] = useState(""); // why what was typed or pasted left the field empty
+  const hint = draft ? (valid ? "" : INVALID_TEAM_ID_MESSAGE) : rejected;
   return (
     <>
       {/* Dimmed backdrop -- deliberately generic chrome, never this app's own
@@ -621,7 +648,10 @@ function TeamIdGate({
             <div className="flex w-full gap-2">
               <input
                 value={draft}
-                onChange={(e) => setDraft(cleanTeamIdInput(e.target.value))}
+                onChange={(e) => {
+                  setDraft(cleanTeamIdInput(e.target.value));
+                  setRejected(rejectedInputHint(e.target.value));
+                }}
                 placeholder="Team ID or link"
                 // numeric keypad for typing; a pasted Points page link still works (cleanTeamIdInput picks the ID out)
                 inputMode="numeric"
@@ -630,22 +660,22 @@ function TeamIdGate({
                   if (e.key === "Enter" && valid && !loading) onSubmit(draft);
                 }}
                 aria-label="FPL team ID"
-                aria-describedby={draft && !valid ? "team-id-hint" : undefined}
+                aria-describedby={hint ? "team-id-hint" : undefined}
                 className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-[var(--bg-2)] px-3 text-sm text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none"
               />
               {/* h-11 (44px, adapt.md's minimum touch target) here too --
                * this is the very first tap a new visitor makes. */}
               <button
-                className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-lg border border-line px-3 text-sm font-medium text-ink-soft transition-colors hover:border-border-strong disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-lg bg-[var(--accent)] px-3 text-sm font-bold text-[var(--bg-0)] transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!valid || loading}
                 onClick={() => onSubmit(draft)}
               >
                 {loading ? "Loading…" : "View squad"}
               </button>
             </div>
-            {draft && !valid && !loading && (
-              <span id="team-id-hint" className="text-xs text-ink-soft">
-                {INVALID_TEAM_ID_MESSAGE}
+            {hint && !loading && (
+              <span id="team-id-hint" role="status" className="text-xs text-ink-soft">
+                {hint}
               </span>
             )}
             <span role="status" className={loading && slow ? "text-xs text-ink-soft" : "sr-only"}>
@@ -1232,9 +1262,9 @@ export default function AppShell({
         )}
         {isViewingSharedLink && (
           <SharedLinkBanner
-            teamName={forecast.teamName}
-            managerName={forecast.managerName}
+            hasOwnTeam={savedTeamId != null}
             onMakeMine={makeThisMyTeam}
+            onMyTeam={() => (savedTeamId ? void loadTeam(savedTeamId) : resetTeam())}
           />
         )}
         <div className="pt-1">

@@ -4,9 +4,11 @@ import {
   FPL_REFUSED_MESSAGE,
   INVALID_TEAM_ID_MESSAGE,
   TIMEOUT_MESSAGE,
+  LINK_WITHOUT_ID_MESSAGE,
   cleanTeamIdInput,
   forecastErrorMessage,
   isValidTeamIdInput,
+  rejectedInputHint,
 } from "@/lib/forecastErrors";
 
 test("a team ID is 1 to 9 digits with no leading zero", () => {
@@ -61,4 +63,14 @@ test("an FPL refusal is named for what it is, whatever the status", () => {
   assert.match(FPL_REFUSED_MESSAGE, /^FPL is refusing requests from our server right now\. Try again in a few minutes\.$/);
   // without the flag a 503 keeps its old wording
   assert.match(forecastErrorMessage(503, "1", true, false), /first gameweek hasn't finished yet/);
+});
+
+test("a link that isn't a team's page is refused, not mistaken for a team", () => {
+  for (const link of ["https://fantasy.premierleague.com/leagues/12345/standings/c", "https://fantasy.premierleague.com/my-team"]) {
+    assert.equal(cleanTeamIdInput(link), "", link);
+    assert.equal(rejectedInputHint(link), LINK_WITHOUT_ID_MESSAGE, link);
+  }
+  assert.equal(cleanTeamIdInput("https://gaffer.example/?team=2000001"), "2000001");
+  assert.equal(rejectedInputHint("Alex"), INVALID_TEAM_ID_MESSAGE);
+  for (const fine of ["", " ", "42", "https://fantasy.premierleague.com/entry/42/history"]) assert.equal(rejectedInputHint(fine), "", fine);
 });

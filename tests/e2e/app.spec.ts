@@ -2359,7 +2359,7 @@ test.describe("Guest teams", () => {
     await expect(page.locator("span[role=alert]")).toHaveCount(0);
   });
 
-  test("Switch team while a lookup is loading is not undone when the lookup answers", async ({ page }) => {
+  test("Forget this team while a lookup is loading is not undone when the lookup answers", async ({ page }) => {
     let calls = 0;
     await page.route("**/api/forecast*", async (route) => {
       calls++;
@@ -2373,7 +2373,7 @@ test.describe("Guest teams", () => {
     await bar.getByRole("textbox", { name: "Team ID" }).fill("535353");
     await bar.getByRole("button", { name: "View", exact: true }).click(); // slow second lookup
     await openTeamMenu(page, "Change team");
-    await bar.getByRole("button", { name: "Switch team" }).click();
+    await bar.getByRole("button", { name: "Forget this team" }).click();
     await page.waitForTimeout(3000);
     await expect(page.getByRole("textbox", { name: "FPL team ID" })).toBeVisible(); // still on the gate
     await expect(page.locator("span[role=alert]")).toHaveCount(0);
