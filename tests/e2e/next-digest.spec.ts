@@ -86,6 +86,8 @@ test("with no FPL ban-risk data in the build, the digest never says there are no
     if (p.availability) delete p.availability.risks;
     if (p.availability) p.availability.status = "a";
     if (p.availability) p.availability.chance = null;
+    // nothing else to watch either (1 Jan data: "price may fall: Tavernier"), so the row shows its caveat
+    p.priceWatch = null;
   }
   await context.clearCookies();
   await page.clock.install({ time: beforeDeadline() });

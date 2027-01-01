@@ -26,7 +26,8 @@ test("every transfer pair reads out → in side by side at 360px, no name shorte
         // no name shortened with an ellipsis
         const cut = Array.from(e.querySelectorAll(".truncate")).some((n) => n.scrollWidth > n.clientWidth + 0.5);
         const label = e.querySelector("[data-testid='price-soon']") != null; // a third line: "sell first"
-        return { text: e.textContent, oneLine: Math.abs(out.top - inn.top) < 2 && !cut, h: e.getBoundingClientRect().height, max: label ? 56 : 40 };
+        // three lines come to 57.5px at 360px (1 Jan data: Tavernier "sell first"); a fourth would add 15
+        return { text: e.textContent, oneLine: Math.abs(out.top - inn.top) < 2 && !cut, h: e.getBoundingClientRect().height, max: label ? 62 : 40 };
       }),
     );
     for (const r of rows) {
