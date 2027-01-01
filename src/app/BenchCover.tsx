@@ -3,8 +3,8 @@
 import type { BenchCoverItem, TrackerRow } from "@/lib/liveBlend";
 
 /** "If a starter doesn't play, who comes on?" for everyone whose match is yet
- * to start, from FPL's own autosub rules. Only shown while there is
- * someone left to cover. */
+ * to start, from FPL's own autosub rules. Only shown when a place could go
+ * unfilled: "everyone is covered" is nothing to act on or worry about. */
 export default function BenchCover({ cover, rows }: { cover: BenchCoverItem[]; rows: TrackerRow[] }) {
   if (cover.length === 0) return null;
   const name = (id: number) => rows.find((r) => r.id === id)?.webName ?? `#${id}`;
@@ -18,15 +18,15 @@ export default function BenchCover({ cover, rows }: { cover: BenchCoverItem[]; r
   // pairs that really can't both be replaced, from replaying them together (benchCover)
   const clashes = cover.flatMap((c) => c.clashesWith.filter((o) => o > c.outId).map((o) => [c.outId, o] as const));
 
+  if (gaps.length === 0 && clashes.length === 0) return null;
+
   return (
     <details className="mt-3 rounded-xl border border-line px-3 py-2 text-xs" data-testid="bench-cover">
       <summary className="-mx-3 -my-2 min-h-11 cursor-pointer list-none px-3 py-3">
         <span className="eyebrow">Bench cover</span>
         <span className="ml-2 text-ink-soft">
           {gaps.length === 0
-            ? clashes.length > 0
-              ? `each of ${cover.length} starters still to play is covered, but not all at once`
-              : `all ${cover.length} starters still to play are covered`
+            ? `each of ${cover.length} starters still to play is covered, but not all at once`
             : `${covered} of ${cover.length} covered`}
         </span>
         {gaps.length > 0 && (

@@ -41,7 +41,7 @@ test("with the Vs the field card up, there is no second list: one line says how 
   const card = page.getByTestId("vs-field");
   await expect(card.locator("[data-testid=vs-threat]:visible").first()).toBeVisible();
   await expect(page.getByTestId("rank-threats")).toHaveCount(0);
-  await expect(page.getByTestId("to-play-line")).toHaveText(/^\d+ of your XI still to play$/);
+  await expect(page.getByTestId("to-play-line")).toHaveText(/^· \d+ to play$/);
   await card.getByRole("button", { name: "Overall" }).click();
   await expect(page.getByTestId("rank-threats")).toHaveCount(0);
   // the card sits above the safety-score method note, right under the score

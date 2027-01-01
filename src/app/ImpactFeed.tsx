@@ -8,8 +8,8 @@ import { readJson, writeJson } from "@/lib/storage";
 import { advanceStore, parseStore, squadKeyOf, SWING_STORAGE_KEY, swingLines, totalsOf, type SwingStore } from "@/lib/swings";
 
 /* "Swings": the last five scoring events, each priced against the chosen group. It works out the events
- * from one poll to the next and keeps them in local storage, so a reload does not empty it. Collapsed by
- * default. Nothing here moves, so there is nothing for prefers-reduced-motion to switch off. */
+ * from one poll to the next and keeps them in local storage, so a reload does not empty it. It sits
+ * inside the Vs the field card's closed detail. Nothing here moves, so there is nothing for prefers-reduced-motion to switch off. */
 
 export default function ImpactFeed({
   payload,
@@ -49,10 +49,8 @@ export default function ImpactFeed({
     : [];
 
   return (
-    <details className="border-t border-line text-xs text-ink-faint" data-testid="vs-swings">
-      <summary className="flex min-h-11 cursor-pointer items-center font-medium text-ink-soft hover:text-ink">
-        Swings <span aria-hidden className="ml-1">&#9662;</span>
-      </summary>
+    <div data-testid="vs-swings">
+      <h4 className="mb-1 font-medium text-ink-soft">Swings</h4>
       {lines.length > 0 ? (
         <ul className="space-y-1 pb-1">
           {lines.map((l) => (
@@ -64,6 +62,6 @@ export default function ImpactFeed({
       ) : (
         <p className="pb-2 text-xs text-ink-faint">Goals, assists, cards and bonus that move you against {group.label} will appear here as they happen.</p>
       )}
-    </details>
+    </div>
   );
 }

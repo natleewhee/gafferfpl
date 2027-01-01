@@ -57,7 +57,7 @@ test("the card shows the switch, the comparison line, edges and threats", async 
   await expect(card.locator("[data-testid=vs-threat]:visible")).toHaveText([/−95%\s*Salah · plays 23:30/, /−60%\s*Isak · full time/, /−45%\s*Foden · plays 23:30/]);
 });
 
-test("Show all lists the rest", async ({ page }) => {
+test("All players and swings lists the rest", async ({ page }) => {
   await mock(page);
   await open(page);
   const card = page.getByTestId("vs-field");
@@ -65,7 +65,7 @@ test("Show all lists the rest", async ({ page }) => {
   const edges = card.locator("[data-testid=vs-edge]:visible");
   await expect(threats).toHaveCount(3);
   await expect(edges).toHaveCount(3);
-  await card.getByText("Show all").click();
+  await card.getByText("All players and swings").click();
   await expect(threats).toHaveCount(4); // Rice is the fourth
   await expect(threats.last()).toContainText("Rice");
   await expect(edges).toHaveCount(10);
@@ -113,7 +113,7 @@ for (const width of [390, 360]) {
     await mock(page);
     await open(page);
     const card = page.getByTestId("vs-field");
-    await card.getByText("Show all").click();
+    await card.getByText("All players and swings").click();
     const scroll = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
     expect(scroll.w).toBeLessThanOrEqual(scroll.c);
     const box = await card.boundingBox();
@@ -144,6 +144,7 @@ async function mockPolls(page: Page, poll: { current: "live-eo.json" | "live-eo-
       : route.fulfill({ contentType: "application/json", body: fixture(poll.current) }),
   );
 }
+const openDetail = (page: Page) => page.getByTestId("vs-all").locator("summary").click();
 const nextPoll = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 
 test.describe("Swings", () => {
@@ -152,9 +153,8 @@ test.describe("Swings", () => {
     await mockPolls(page, poll);
     await open(page);
     const swings = page.getByTestId("vs-swings");
-    await expect(swings).toBeVisible();
-    await expect(swings.locator("p")).toBeHidden(); // collapsed, and nothing has happened yet
-    await swings.getByText("Swings").click();
+    await expect(swings).toBeHidden(); // collapsed, and nothing has happened yet
+    await openDetail(page);
     await expect(swings).toContainText("will appear here as they happen");
 
     poll.current = "live-eo-b.json"; // Palmer scores (I have him, 130% of the top 1k have him) and Isak assists (I don't)
@@ -168,7 +168,7 @@ test.describe("Swings", () => {
 
     await page.reload();
     await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
-    await page.getByTestId("vs-swings").getByText("Swings").click();
+    await openDetail(page);
     await expect(page.getByTestId("vs-swings").getByTestId("vs-swing")).toHaveCount(2);
     await expect(page.getByTestId("vs-swings").getByTestId("vs-swing").first()).toContainText("Isak assist +3");
   });
@@ -181,7 +181,7 @@ test.describe("Swings", () => {
     await page.reload(); // the goal came in while nobody was looking
     await page.getByRole("button", { name: /^Van Dijk,/ }).waitFor();
     const swings = page.getByTestId("vs-swings");
-    await swings.getByText("Swings").click();
+    await openDetail(page);
     await expect(swings.getByTestId("vs-swing")).toHaveCount(2);
   });
 
@@ -193,7 +193,7 @@ test.describe("Swings", () => {
     poll.current = "live-eo-b.json";
     await nextPoll(page);
     const swings = page.getByTestId("vs-swings");
-    await swings.getByText("Swings").click();
+    await openDetail(page);
     await expect(swings.getByTestId("vs-swing")).toHaveCount(2);
     const moving = await swings.evaluate((el) =>
       [el, ...el.querySelectorAll("*")].filter((n) => {
@@ -314,7 +314,7 @@ test("the headline follows the switch, and edges and threats sit side by side at
   const box = (await card.boundingBox())!;
   const widest = await card.evaluate((el) => Math.max(...[...el.querySelectorAll("*")].map((c) => c.getBoundingClientRect().right)));
   expect(widest).toBeLessThanOrEqual(box.x + box.width + 0.5);
-  // the legend is one tap away, inside Show all
-  await card.getByText("Show all").click();
+  // the legend is one tap away, inside the closed detail
+  await card.getByText("All players and swings").click();
   await expect(card.getByTestId("vs-legend")).toContainText("effective ownership");
 });

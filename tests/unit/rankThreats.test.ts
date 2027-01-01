@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildTracker, pickThreats, type FplBootstrap, type FplFixture, type LivePayload, type LiveThreat } from "../../src/lib/liveBlend.ts";
-import { buildRankThreats, stillToPlayCount } from "../../src/lib/rankThreats.ts";
+import { buildRankThreats, stillToPlayCount, safetyText } from "../../src/lib/rankThreats.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const load = (): LivePayload => JSON.parse(readFileSync(join(here, "..", "e2e", "fixtures", "live-a.json"), "utf8"));
@@ -193,4 +193,11 @@ test("when the armband is the only player left, his xP is shown", () => {
   assert.equal(l.length, 1);
   assert.match(l[0].text, /armband is on Saka/);
   assert.match(l[0].text, /still expects about [\d.]+ pts from your 1 to play/);
+});
+
+test("the safety words say how far the projection is from the safe line, and agree with the band", () => {
+  const v = (projectedTotal: number) => ({ projectedTotal, par: 58, buffer: 4 });
+  assert.equal(safetyText(v(61.6)), "0.4 short of safe");
+  assert.equal(safetyText(v(70.25)), "8.3 above safe");
+  assert.equal(safetyText(v(62.02)), "right on the safe line");
 });
