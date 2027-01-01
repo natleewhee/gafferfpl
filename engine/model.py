@@ -45,7 +45,14 @@ from engine.config import (
     MINUTES_RISK_PSTART,
     SAVE_POINTS_PER_SAVE,
 )
-from engine.features import availability_multiplier, fdr_multiplier, team_fixtures
+from engine.features import (
+    availability_multiplier,
+    ban_length,
+    ban_risk,
+    fdr_multiplier,
+    loan_ruled_out,
+    team_fixtures,
+)
 from engine.strength import expected_goals
 
 _GK, _DEF = 1, 2
@@ -168,8 +175,14 @@ def project_detail(feature_row: Mapping, target_gw: int, ctx: ModelContext) -> d
     show it as an estimate.
     """
     provisional = bool(feature_row.get("provisional") or feature_row.get("cold_start"))
+    element = (ctx.elements_by_id or {}).get(int(feature_row["player_id"]), {})
     legs = team_fixtures(feature_row["team"], target_gw, ctx.fixtures)
     opponents = [_leg_context(feature_row, leg, ctx)["opponent"] for leg in legs]
+    # A loan clause rules them out of the match against their parent club. FPL
+    # names the gameweek, not the club, so in a double one leg is dropped
+    # (the legs are averaged: which one is the parent club is not known).
+    loan_out = bool(legs) and loan_ruled_out(element, target_gw)
+    leg_weight = (len(legs) - 1) / len(legs) if loan_out else 1.0
 
     et = int(feature_row["element_type"])
     mins90, p_start60, p_appear, expected_minutes = _minutes_profile(feature_row, ctx)
@@ -206,12 +219,22 @@ def project_detail(feature_row: Mapping, target_gw: int, ctx: ModelContext) -> d
             totals["defensiveContribution"] += p_appear * p_hit * DC_POINTS
         totals["bonus"] += bonus90 * mins90
         totals["cards"] -= yellow90 * mins90
+    if leg_weight != 1.0:
+        totals = {name: value * leg_weight for name, value in totals.items()}
 
-    element = (ctx.elements_by_id or {}).get(int(feature_row["player_id"]), {})
     weeks_ahead = 0 if ctx.availability_gw is None else max(0, target_gw - ctx.availability_gw)
     availability = availability_multiplier(
         element, weeks_ahead, (ctx.deadlines_by_gw or {}).get(target_gw)
     )
+    # One yellow from a ban: a booking next week rules them out of the
+    # gameweek(s) after it. Only next week's booking is counted, since FPL's
+    # flag is about the current cut-off and may lapse after that deadline.
+    p_ban = 0.0
+    if ctx.availability_gw is not None and 1 <= weeks_ahead <= ban_length(element):
+        next_legs = len(team_fixtures(feature_row["team"], ctx.availability_gw, ctx.fixtures))
+        next_legs = max(0, next_legs - (1 if loan_ruled_out(element, ctx.availability_gw) else 0))
+        p_ban = ban_risk(element, et, next_legs, p_appear)
+        availability *= 1.0 - p_ban
     points = sum(totals.values()) * availability
 
     return {

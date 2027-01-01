@@ -6,7 +6,8 @@ import math
 
 import pytest
 
-from engine.config import CLEAN_SHEET_POINTS, DC_THRESHOLD, GOAL_POINTS, LEAGUE_AVG_GOALS_PER_TEAM
+from engine.config import BRINK_BOOKING_RATE, CLEAN_SHEET_POINTS, DC_THRESHOLD, GOAL_POINTS, LEAGUE_AVG_GOALS_PER_TEAM
+from engine.features import ban_length, ban_risk
 from engine.model import ModelContext, minutes_risk_flag, project, project_detail
 from engine.strength import team_strength_table
 
@@ -177,6 +178,65 @@ def test_player_who_left_stays_at_zero_in_later_weeks():
     )
     assert project(feature_row(xg90=0.8), 4, gone) == 0.0
 
+
+
+def _brink(notes="This player currently has 4 Premier League yellow cards and will face a 1-match suspension on receiving their next."):
+    return {"status": "a", "chance_of_playing_next_round": None,
+            "scout_risks": [{"property": "suspension_risk", "gameweek": None, "notes": notes, "url": None}]}
+
+
+def test_yellow_card_ban_risk_discounts_the_week_after_next_only():
+    fixtures = [fixture(3, 10, 20), fixture(4, 10, 20), fixture(5, 10, 20)]
+    brink = ctx(fixtures=fixtures, element=_brink(), availability_gw=3)
+    fit = ctx(fixtures=fixtures, availability_gw=3)
+    row = feature_row(element_type=3, xg90=0.5)
+    # next week itself is untouched: the booking comes in that match
+    assert project(row, 3, brink) == pytest.approx(project(row, 3, fit))
+    # the week after loses BRINK_BOOKING_RATE[MID] * P(appears)
+    p_ban = BRINK_BOOKING_RATE[3] * 0.98
+    assert project(row, 4, brink) == pytest.approx((1 - p_ban) * project(row, 4, fit), abs=0.01)
+    assert project(row, 5, brink) == pytest.approx(project(row, 5, fit))
+
+
+def test_two_match_ban_reaches_two_weeks_and_a_blank_next_week_carries_no_risk():
+    fixtures = [fixture(3, 10, 20), fixture(4, 10, 20), fixture(5, 10, 20), fixture(6, 10, 20)]
+    two = ctx(fixtures=fixtures, element=_brink("will face a 2-match suspension"), availability_gw=3)
+    fit = ctx(fixtures=fixtures, availability_gw=3)
+    row = feature_row(element_type=2, xg90=0.2)
+    assert project(row, 5, two) < project(row, 5, fit)
+    assert project(row, 6, two) == pytest.approx(project(row, 6, fit))
+    blank_next = ctx(fixtures=fixtures[1:], element=_brink(), availability_gw=3)
+    assert project(row, 4, blank_next) == pytest.approx(project(row, 4, ctx(fixtures=fixtures[1:], availability_gw=3)))
+
+
+def test_ban_risk_ignores_gameweek_tagged_and_unknown_entries():
+    el = {"status": "a", "scout_risks": [{"property": "suspension_risk", "gameweek": 7, "notes": ""},
+                                         {"property": "something_new", "gameweek": None}]}
+    assert ban_length(el) == 0
+    assert ban_risk(el, 3, 1, 1.0) == 0.0
+    assert ban_length({"scout_risks": "junk"}) == 0
+    # an already suspended player is not booked again
+    assert ban_risk({**_brink(), "status": "s"}, 3, 1, 1.0) == 0.0
+
+
+def test_loan_clause_drops_the_match_against_the_parent_club():
+    fixtures = [fixture(3, 10, 20), fixture(4, 10, 20)]
+    loan = {"status": "a", "scout_risks": [{"property": "loan_ineligible", "gameweek": 4, "notes": "Loan clause."}]}
+    loaned = ctx(fixtures=fixtures, element=loan, availability_gw=3)
+    fit = ctx(fixtures=fixtures, availability_gw=3)
+    row = feature_row(xg90=0.8)
+    assert project(row, 3, loaned) == pytest.approx(project(row, 3, fit))
+    assert project(row, 4, loaned) == 0.0
+
+
+def test_loan_clause_in_a_double_keeps_one_leg():
+    fixtures = [fixture(4, 10, 20), fixture(4, 30, 10)]
+    loan = {"status": "a", "scout_risks": [{"property": "loan_ineligible", "gameweek": "4", "notes": ""}]}
+    loaned = project_detail(feature_row(xg90=0.8), 4, ctx(fixtures=fixtures, element=loan, availability_gw=4))
+    fit = project_detail(feature_row(xg90=0.8), 4, ctx(fixtures=fixtures, availability_gw=4))
+    assert loaned["points"] == pytest.approx(fit["points"] / 2, abs=0.01)
+    assert sum(loaned["components"].values()) == pytest.approx(loaned["points"], abs=0.05)
+    assert len(loaned["opponents"]) == 2  # both fixtures still listed
 
 def test_cold_start_player_still_gets_a_provisional_number():
     result = project(feature_row(cold_start=True, xg90=0.5), 3, ctx())

@@ -34,6 +34,17 @@ TRANSFER_ADVICE_GWS = 3
 # 5 Dec") uses the date instead.
 UNKNOWN_RETURN_WEEKS = 3
 
+# FPL's scout_risks "suspension_risk": one more yellow card and the player is
+# banned (a 1-match ban for 5 yellows by GW19, 2 for 10 by GW32). The chance a
+# player on the brink is booked in a match they play, by position, measured over
+# 814 such player-matches in 2022-23 to 2025-26 (4 yellows going into a match
+# at or before GW19): GKP 0 of 9, DEF 42 of 312, MID 83 of 436, FWD 4 of 57.
+# Their own season yellow rate would have said about 35%; players on the brink
+# are booked far less often than their rate suggests, so the measured rate is
+# used instead. The goalkeeper figure is a small prior, not the 0 of 9.
+# Re-measure with `python -m scripts.brink_booking_rate`.
+BRINK_BOOKING_RATE = {1: 0.03, 2: 0.135, 3: 0.19, 4: 0.07}
+
 # Completed seasons the multi-season archive and backtest cover -- the same list
 # as scripts/resolve_entities.py's PAST_SEASONS. Inherits KTD3.
 ARCHIVE_SEASONS = ["2025-26", "2024-25", "2023-24"]
