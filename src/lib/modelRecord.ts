@@ -4,7 +4,16 @@
  * transfers, no hits, no autosubs: it tests the projections, not anyone's team. Data:
  * data/record/running.json. */
 
-export type RecordEntry = { gameweek: number; modelPoints?: number | null; baselinePoints?: number | null };
+export type RecordEntry = {
+  gameweek: number;
+  modelPoints?: number | null;
+  baselinePoints?: number | null;
+  /** the same pick from FPL's own frozen projection (ep_next); only on weeks it was frozen */
+  fplPoints?: number | null;
+};
+
+/** The model against FPL's own projection, on the weeks both were frozen before the deadline. */
+export type VsFpl = { weeks: number; perGw: number; wins: number; se: number | null };
 
 export type ModelRecord = {
   weeks: { gameweek: number; model: number; baseline: number; delta: number }[];
@@ -19,7 +28,20 @@ export type ModelRecord = {
   se: number | null;
   /** where the projections run hot or cold, by position (see positionBias); absent when not computed */
   bias?: PositionBias[];
+  /** null until a week has FPL's projection frozen beside the model's */
+  vsFpl: VsFpl | null;
 };
+
+export function vsFpl(entries: RecordEntry[]): VsFpl | null {
+  const d = entries
+    .filter((e) => typeof e.modelPoints === "number" && typeof e.fplPoints === "number")
+    .map((e) => (e.modelPoints as number) - (e.fplPoints as number));
+  if (d.length === 0) return null;
+  const n = d.length;
+  const perGw = d.reduce((s, x) => s + x, 0) / n;
+  const se = n > 1 ? Math.sqrt(d.reduce((s, x) => s + (x - perGw) ** 2, 0) / (n - 1) / n) : null;
+  return { weeks: n, perGw, wins: d.filter((x) => x > 0).length, se };
+}
 
 export function modelRecord(entries: RecordEntry[]): ModelRecord | null {
   const weeks = entries
@@ -43,6 +65,7 @@ export function modelRecord(entries: RecordEntry[]): ModelRecord | null {
     wins: weeks.filter((w) => w.delta > 0).length,
     ties: weeks.filter((w) => w.delta === 0).length,
     se: variance == null ? null : Math.sqrt(variance / n),
+    vsFpl: vsFpl(entries),
   };
 }
 

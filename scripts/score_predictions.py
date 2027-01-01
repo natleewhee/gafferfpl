@@ -109,12 +109,25 @@ def score_gameweek(gw: int, predictions: dict, elements_by_id: dict, live: dict)
     baseline_pts = xi_actual_points(
         select_squad(_projection_list(predictions["baseline"], elements_by_id)), actuals
     )
-    return {
+    entry = {
         "gameweek": gw,
         "modelPoints": round(model_pts, 1),
         "baselinePoints": round(baseline_pts, 1),
         "delta": round(model_pts - baseline_pts, 1),
     }
+    fpl_pts = fpl_points(predictions, elements_by_id, actuals)
+    if fpl_pts is not None:
+        entry["fplPoints"] = fpl_pts
+    return entry
+
+
+def fpl_points(predictions: dict, elements_by_id: dict, actuals: dict) -> float | None:
+    """The same fifteen-and-XI pick from FPL's own frozen ``ep_next``, scored
+    the same way. None when the week has no FPL projection frozen."""
+    fpl = predictions.get("fpl")
+    if not isinstance(fpl, dict) or not fpl:
+        return None
+    return round(xi_actual_points(select_squad(_projection_list(fpl, elements_by_id)), actuals), 1)
 
 
 def summarise(entries: list[dict]) -> dict:
@@ -123,12 +136,18 @@ def summarise(entries: list[dict]) -> dict:
     model_total = sum(e["modelPoints"] for e in scored)
     baseline_total = sum(e["baselinePoints"] for e in scored)
     per_gw = round((model_total - baseline_total) / n, 3) if n else 0.0
+    vs_fpl = [e for e in scored if isinstance(e.get("fplPoints"), (int, float))]
     return {
         "gameweeksScored": n,
         "modelTotal": round(model_total, 1),
         "baselineTotal": round(baseline_total, 1),
         "pooledDeltaPerGw": per_gw,
         "meaningful": per_gw >= MEANINGFUL_EDGE_PER_GW,
+        # the model against FPL's own projection, on the weeks both were frozen
+        "fplGameweeksScored": len(vs_fpl),
+        "modelVsFplPerGw": (
+            round(sum(e["modelPoints"] - e["fplPoints"] for e in vs_fpl) / len(vs_fpl), 3) if vs_fpl else None
+        ),
     }
 
 
@@ -143,6 +162,29 @@ def main(fetch=fetch_event_live) -> int:
     already = {e["gameweek"] for e in running["entries"]}
     residuals = load_residuals()
     residuals_already = set(residuals["gameweeksIncluded"])
+
+    # A week scored before FPL's projection was frozen for it (the file was
+    # filled in later from a pre-deadline snapshot) gets that one figure added;
+    # its model and baseline figures stay as they were.
+    for entry in running["entries"]:
+        if "modelPoints" not in entry or "fplPoints" in entry:
+            continue
+        pred_path = DATA_DIR / "predictions" / f"gw{entry['gameweek']}.json"
+        if not pred_path.exists():
+            continue
+        predictions = json.loads(pred_path.read_text())
+        if not predictions.get("fpl"):
+            continue
+        try:
+            live = fetch(entry["gameweek"])
+        except urllib.error.URLError as exc:
+            print(f"GW{entry['gameweek']}: live fetch failed ({exc!r}) — FPL figure skipped", file=sys.stderr)
+            continue
+        actuals = {
+            el["id"]: (el.get("stats", {}) or {}).get("total_points", 0) for el in live.get("elements", [])
+        }
+        entry["fplPoints"] = fpl_points(predictions, elements_by_id, actuals)
+        print(f"GW{entry['gameweek']}: FPL projection {entry['fplPoints']} (added)")
 
     for event in bootstrap.get("events", []):
         gw = event["id"]

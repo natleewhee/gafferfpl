@@ -1,5 +1,5 @@
-"""U9: freeze this gameweek's model and baseline projections before the
-deadline, so they can be scored against reality afterwards (R14, KD3, KTD7).
+"""U9: freeze this gameweek's model and baseline projections (and FPL's own
+``ep_next``, as a third comparison) before the deadline, so they can be scored against reality afterwards (R14, KD3, KTD7).
 
 Writes ``data/predictions/gwNN.json`` exactly once, only inside the
 ``PREDICTION_WINDOW_HOURS`` window before the upcoming deadline. A later run in
@@ -47,6 +47,25 @@ def upcoming_event(bootstrap: dict, now: datetime) -> dict | None:
         ),
         None,
     )
+
+
+def fpl_projection_map(bootstrap: dict, gw: int) -> dict[str, float] | None:
+    """FPL's own expected points for ``gw`` (``ep_next``), frozen beside the
+    model's so the track record can compare the two on the same weeks.
+
+    ``ep_next`` is for FPL's next gameweek, so this is None unless the
+    snapshot's next gameweek is ``gw`` (a snapshot from after the deadline
+    would describe the week after)."""
+    nxt = next((e.get("id") for e in bootstrap.get("events", []) if e.get("is_next")), None)
+    if nxt != gw:
+        return None
+    out: dict[str, float] = {}
+    for el in bootstrap.get("elements", []):
+        try:
+            out[str(el["id"])] = float(el["ep_next"])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out or None
 
 
 def main(now: datetime | None = None) -> int:
@@ -105,6 +124,9 @@ def main(now: datetime | None = None) -> int:
         "model": model_map,
         "baseline": baseline_map,
     }
+    fpl_map = fpl_projection_map(bootstrap, gw)
+    if fpl_map is not None:
+        payload["fpl"] = fpl_map
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2, sort_keys=True))
     print(f"GW{gw} predictions frozen ({len(model_map)} players) -> {out_path}")
