@@ -389,7 +389,7 @@ function TrackerPanel({
       </div>
       {payload.provisional && (
         <p className="text-xs text-[var(--warn)]" data-testid="provisional-note">
-          Your forecast couldn&rsquo;t be built, so these are rough.
+          FPL didn&rsquo;t send your past gameweeks, so these are rough.
         </p>
       )}
       {view.hit > 0 && (

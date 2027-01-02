@@ -30,18 +30,20 @@ const squadIds = [...differing.filter((id) => id !== transferredIn).slice(0, 14)
 let currentSquad = squadIds;
 const realFetch = globalThis.fetch;
 const seen: string[] = [];
-let forecastReply: () => Response;
+let historyReply: () => Response;
+// five finished gameweeks averaging 50, then the one being played
+const history = [60, 55, 48, 70, 52].map((points, i) => ({ event: i + 5, points, event_transfers_cost: i === 3 ? 4 : 0, overall_rank: 500_000 - i * 10_000 }));
 beforeEach(() => {
   seen.length = 0;
   currentSquad = squadIds;
-  forecastReply = () => Response.json({ ...gw11, parMargin: 7, marginProvisional: false });
+  historyReply = () => Response.json({ current: [...history, { event: 10, points: 12, event_transfers_cost: 0, overall_rank: 777_000 }] });
   globalThis.fetch = (async (input: string | URL | Request) => {
     const url = String(input instanceof Request ? input.url : input);
     seen.push(url);
-    if (url.includes("/api/forecast")) return forecastReply();
+    if (url.includes("/history/")) return historyReply();
     if (url.includes("/bootstrap-static/")) {
       return Response.json({
-        events: [{ id: 10, is_current: true, finished: false, deadline_time: "2026-10-30T10:00:00Z" }],
+        events: [...history.map((h) => ({ id: h.event, finished: true, average_entry_score: 50 })), { id: 10, is_current: true, finished: false, deadline_time: "2026-10-30T10:00:00Z" }],
         elements: currentSquad.map((id, i) => ({
           id, team: 1 + (i % 2), element_type: i === 0 ? 1 : 3, web_name: `P${id}`, code: id,
         })),
@@ -68,7 +70,6 @@ beforeEach(() => {
 });
 afterEach(async () => {
   globalThis.fetch = realFetch;
-  (await import("../../src/lib/liveInputs.ts")).clearGuestForecastCache();
 });
 
 const req = (path: string) => new NextRequest(`http://localhost${path}`);
@@ -101,82 +102,49 @@ test("fixture difficulty still comes from this gameweek's fixture", async () => 
   assert.equal(json.squad[1].fdrRating, 4); // team 2 is away: team_a_difficulty
 });
 
-test("a guest gets the same per-player components, with par from their own forecast", async () => {
+test("a guest gets the same per-player components, with par and rank from their season history", async () => {
   const { GET } = await import("../../src/app/api/live/route.ts");
   const json = await (await GET(req("/api/live?teamId=999"))).json();
   assert.deepEqual(json.componentXpByElement[String(squadIds[0])], comps10.get(squadIds[0]));
   assert.deepEqual(json.componentXpByElement[String(transferredIn)], comps10.get(transferredIn));
-  assert.equal(json.parMargin, 7);
+  assert.equal(json.parMargin, 5); // leads 10, 5, -2, 16 (after a 4-point hit), 2; the week in play is not counted
   assert.equal(json.marginProvisional, false);
+  assert.equal(json.rankCalibration.recentRanks["9"], 460_000); // the rank this gameweek started from
+  assert.equal(json.provisional, undefined);
 });
 
-test("repeated guest calls inside the window do not re-run /api/forecast", async () => {
-  const { GET } = await import("../../src/app/api/live/route.ts");
-  for (let i = 0; i < 3; i += 1) assert.equal((await GET(req("/api/live?teamId=999"))).status, 200);
-  assert.equal(seen.filter((u) => u.includes("/api/forecast")).length, 1);
-  // a different guest is a different forecast
-  await GET(req("/api/live?teamId=1000"));
-  assert.equal(seen.filter((u) => u.includes("/api/forecast")).length, 2);
-});
-
-test("the guest forecast fetch asks for a 900s revalidate window", async () => {
-  const { GUEST_FORECAST_TTL_S } = await import("../../src/lib/liveInputs.ts");
-  let init: RequestInit | undefined;
-  const inner = globalThis.fetch;
-  globalThis.fetch = (async (input: string | URL | Request, i?: RequestInit) => {
-    if (String(input).includes("/api/forecast")) init = i;
-    return inner(input, i);
-  }) as typeof fetch;
+test("a guest's live view never builds a forecast, and the owner's asks for no history", async () => {
   const { GET } = await import("../../src/app/api/live/route.ts");
   await GET(req("/api/live?teamId=999"));
-  assert.equal(GUEST_FORECAST_TTL_S, 900);
-  assert.equal((init as { next?: { revalidate?: number } } | undefined)?.next?.revalidate, 900);
+  assert.ok(seen.some((u) => u.includes("/entry/999/history/")));
+  assert.ok(!seen.some((u) => u.includes("/api/forecast")));
+  seen.length = 0;
+  await GET(req("/api/live"));
+  assert.ok(!seen.some((u) => u.includes("/history/")));
 });
 
-test("a failed guest forecast falls back to pool inputs, flagged provisional, and is not a 503", async () => {
+test("without the season history a guest still gets live points, flagged provisional", async () => {
   const { GET } = await import("../../src/app/api/live/route.ts");
-  forecastReply = () => Response.json({ error: "boom" }, { status: 502 });
-  const res = await GET(req("/api/live?teamId=999"));
-  assert.equal(res.status, 200);
-  const json = await res.json();
-  assert.equal(json.provisional, true);
-  assert.equal(json.marginProvisional, true);
-  assert.deepEqual(json.componentXpByElement[String(squadIds[0])], comps10.get(squadIds[0]));
-  // a healthy guest and the owner are not flagged
-  forecastReply = () => Response.json(gw11);
-  const ok = await (await GET(req("/api/live?teamId=1000"))).json();
-  assert.equal(ok.provisional, undefined);
-  assert.equal((await (await GET(req("/api/live"))).json()).provisional, undefined);
+  for (const reply of [() => new Response("no", { status: 502 }), () => { throw new Error("network"); }]) {
+    historyReply = reply;
+    const res = await GET(req("/api/live?teamId=999"));
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.equal(json.provisional, true);
+    assert.equal(json.marginProvisional, true);
+    assert.deepEqual(json.componentXpByElement[String(squadIds[0])], comps10.get(squadIds[0]));
+  }
 });
 
-test("a thrown forecast fetch also falls back", async () => {
-  const { GET } = await import("../../src/app/api/live/route.ts");
-  forecastReply = () => { throw new Error("network"); };
-  const json = await (await GET(req("/api/live?teamId=999"))).json();
-  assert.equal(json.provisional, true);
-});
-
-test("three polls inside two minutes make at most one forecast fetch after a failure", async () => {
-  const { GET } = await import("../../src/app/api/live/route.ts");
-  forecastReply = () => Response.json({ error: "boom" }, { status: 502 });
-  for (let i = 0; i < 3; i += 1) assert.equal((await GET(req("/api/live?teamId=999"))).status, 200);
-  assert.equal(seen.filter((u) => u.includes("/api/forecast")).length, 1);
-});
-
-test("the failure is forgotten after two minutes, and a later success is cached", async () => {
-  const { guestForecastInputs, GUEST_FAILURE_TTL_S } = await import("../../src/lib/liveInputs.ts");
-  const url = new URL("http://localhost/api/live");
-  const forecasts = () => seen.filter((u) => u.includes("/api/forecast")).length;
-  forecastReply = () => Response.json({ error: "boom" }, { status: 503 });
-  assert.equal(await guestForecastInputs("777", url, 1_000), null);
-  assert.equal(await guestForecastInputs("777", url, 1_000 + 119_000), null);
-  assert.equal(forecasts(), 1);
-  forecastReply = () => Response.json(gw11);
-  assert.equal(GUEST_FAILURE_TTL_S, 120);
-  assert.ok(await guestForecastInputs("777", url, 1_000 + 120_000));
-  assert.equal(forecasts(), 2);
-  assert.ok(await guestForecastInputs("777", url, 1_000 + 121_000));
-  assert.equal(forecasts(), 2);
+test("a new team: margin provisional under 3 finished gameweeks, rank unknown under 4", async () => {
+  const { guestSeasonInputs } = await import("../../src/lib/liveInputs.ts");
+  const events = history.map((h) => ({ id: h.event, finished: true, average_entry_score: 50 }));
+  const at = (n: number) => guestSeasonInputs({ current: history.slice(0, n) }, events);
+  assert.deepEqual([at(0).parMargin, at(0).marginProvisional, at(0).rankCalibration], [0, true, null]);
+  assert.equal(at(2).marginProvisional, true);
+  assert.deepEqual([at(3).parMargin, at(3).rankCalibration], [5, null]);
+  assert.equal(at(4).parMargin, 7.5);
+  assert.equal(at(4).rankCalibration?.lastKnownEvent, 8);
 });
 
 test("the owner's par and rank inputs come from the gw10 file, not next week's gw11", async () => {
@@ -186,19 +154,4 @@ test("the owner's par and rank inputs come from the gw10 file, not next week's g
   const g11 = gw11 as unknown as { rankCalibration: unknown };
   assert.notDeepEqual(g10.rankCalibration, g11.rankCalibration); // the files really differ
   assert.deepEqual(json.rankCalibration, g10.rankCalibration);
-});
-
-test("a guest's held player outside the committed pool keeps xP from their own forecast, marked as next week's", async () => {
-  const outOfPool = 99999999;
-  const ownComps = { appearance: 2, goals: 1.5 };
-  currentSquad = [...squadIds.slice(0, 14), outOfPool];
-  forecastReply = () => Response.json({ ...gw11, squadComponents: { [String(outOfPool)]: ownComps } });
-  const { GET } = await import("../../src/app/api/live/route.ts");
-  const json = await (await GET(req("/api/live?teamId=999"))).json();
-  assert.deepEqual(json.componentXpByElement[String(outOfPool)], ownComps);
-  assert.deepEqual(json.provisionalXpIds, [outOfPool]);
-  assert.deepEqual(json.componentXpByElement[String(squadIds[0])], comps10.get(squadIds[0])); // pool players stay on gw10
-  // the owner has no such fallback
-  const owner = await (await GET(req("/api/live"))).json();
-  assert.equal(owner.componentXpByElement[String(outOfPool)], undefined);
 });

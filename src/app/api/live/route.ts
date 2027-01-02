@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fpl, upstreamFailure } from "@/lib/fplApi";
 import { liveFailureBody } from "@/lib/liveErrors";
-import { guestForecastInputs, liveInputsFor } from "@/lib/liveInputs";
+import { liveInputsFor, type SeasonHistory } from "@/lib/liveInputs";
 import {
   buildLivePayload,
   liveGameweek,
@@ -12,8 +12,6 @@ import {
 } from "@/lib/liveBlend";
 import { buildEoGroups } from "@/lib/eoGroups";
 import { OWNER_TEAM_ID, resolveTeamIdFromRequest } from "@/lib/teamId";
-import { internalOrigin } from "@/lib/internalOrigin";
-import { internalForecastHeaders } from "@/lib/internalCall";
 
 export async function GET(req: NextRequest) {
   try {
@@ -36,16 +34,16 @@ export async function GET(req: NextRequest) {
     const bootstrap = await fpl<FplBootstrap>("/bootstrap-static/");
     const gameweek = liveGameweek(bootstrap);
 
-    // Components come from the forecast built for THIS gameweek; a guest's own
-    // par/rank inputs come from their on-demand forecast, cached for 15 minutes.
+    // Expected points come from the forecast built for THIS gameweek; a guest's own par and rank
+    // inputs come from their season history, which changes once a week.
     const owner = teamId === OWNER_TEAM_ID;
-    const [guestInputs, live, fixtures, picks] = await Promise.all([
-      owner ? null : guestForecastInputs(teamId, new URL(internalOrigin(req.url)), Date.now(), internalForecastHeaders(req.headers)),
+    const [history, live, fixtures, picks] = await Promise.all([
+      owner ? null : fpl<SeasonHistory>(`/entry/${teamId}/history/`, 900).catch(() => null),
       fpl<FplLive>(`/event/${gameweek}/live/`),
       fpl<FplFixture[]>(`/fixtures/?event=${gameweek}`),
       fpl<FplPicks>(`/entry/${teamId}/event/${gameweek}/picks/`),
     ]);
-    const inputs = liveInputsFor({ liveGw: gameweek, owner, guestInputs });
+    const inputs = liveInputsFor({ liveGw: gameweek, owner, history, events: bootstrap.events });
     if (!inputs) {
       return NextResponse.json(
         { error: "no committed forecast snapshot on disk", code: "no_snapshot" },
