@@ -1,5 +1,6 @@
 "use client";
 
+import { FoldArrow } from "./Fold";
 import { useRef, useState } from "react";
 import { Dropdown } from "./Dropdown";
 import type { ForecastPlayer, Player } from "@/lib/snapshots";
@@ -111,12 +112,12 @@ export default function TransferForm({ squad, allPlayers, bank, bankNote, pendin
           aria-expanded={open}
           aria-controls="transfer-form-body"
           onClick={() => setOpen((v) => !v)}
-          className="flex min-h-11 w-full items-center justify-between gap-2 text-left"
+          className="flex min-h-11 w-full items-center gap-1.5 text-left"
         >
-          <span className="eyebrow !text-ink-soft">
+          <FoldArrow open={open} />
+          <span className="eyebrow">
             Log a transfer{pending.length > 0 ? ` (${pending.length} pending)` : ""}
           </span>
-          <span aria-hidden className="text-ink-faint">{open ? "▾" : "▸"}</span>
         </button>
       </h2>
       <div id="transfer-form-body" hidden={!open} className="pb-4">
@@ -131,8 +132,8 @@ export default function TransferForm({ squad, allPlayers, bank, bankNote, pendin
 
       {pending.length > 0 && (
         <div className="mt-3 rounded-lg border border-line px-3 py-2">
-          <div className="font-mono text-xs font-bold tracking-[0.12em] text-ink-soft">
-            PENDING TRANSFERS
+          <div className="text-xs font-semibold text-ink-soft">
+            Pending transfers
           </div>
           <ul className="mt-1 divide-y divide-[var(--line)]">
             {pending.map((t) => {
@@ -226,7 +227,7 @@ export default function TransferForm({ squad, allPlayers, bank, bankNote, pendin
       />
 
       <button
-        className="mt-4 w-full rounded-lg bg-gradient-to-b from-[var(--accent)] to-[#23c78c] py-2 text-sm font-bold text-black shadow-[0_0_20px_var(--accent-glow)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-white/5 disabled:text-ink-faint disabled:shadow-none"
+        className="mt-4 min-h-11 w-full rounded-lg bg-[var(--accent)] py-2 text-sm font-bold text-[var(--bg-0)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-white/5 disabled:text-ink-faint"
         disabled={outId === "" || inId === "" || status === "saving"}
         onClick={submit}
       >

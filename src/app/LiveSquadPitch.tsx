@@ -119,14 +119,14 @@ export default function LiveSquadPitch({
     <div className="panel rise overflow-hidden p-3 sm:p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">
+          <h2 className="card-title">
             LIVE · GW{data.gameweek}
           </h2>
           <p className="eyebrow mt-0.5">{heading ?? "their actual team, not a forecast"}</p>
         </div>
         <div className="flex shrink-0 items-end gap-3 text-right">
           <div>
-            <div className="stat stat-glow text-2xl leading-none sm:text-3xl">{data.totalPoints}</div>
+            <div className="stat text-[var(--accent)] text-2xl leading-none sm:text-3xl">{data.totalPoints}</div>
             <div className="eyebrow mt-1">pts so far</div>
           </div>
           <div>

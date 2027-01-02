@@ -41,12 +41,6 @@ export function visibleBreakdown(breakdown: BreakdownItem[]): BreakdownItem[] {
 /** Kickoff day + time in Singapore Time, e.g. "Sat 21:00" (the caller says SGT). */
 export const sgKickoff = sgDayTime;
 
-/** "MCI (H)" -> { team: "MCI", home: true }; null when there is no fixture. */
-export function parseOpponent(opponent: string | null): { team: string; home: boolean } | null {
-  const m = opponent?.match(/^(.+?) \(([HA])\)$/);
-  return m ? { team: m[1], home: m[2] === "H" } : null;
-}
-
 export type EventCounts = {
   goals: number;
   assists: number;

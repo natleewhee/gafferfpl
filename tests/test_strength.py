@@ -6,7 +6,6 @@ import pytest
 
 from engine.config import LEAGUE_AVG_GOALS_PER_TEAM, TEAM_LAMBDA_CLAMP, TEAM_STRENGTH_CLAMP
 from engine.strength import (
-    blend_with_fdr,
     expected_goals,
     opponent_multiplier,
     team_strength_table,
@@ -134,12 +133,6 @@ def test_multiplier_is_clamped():
     mult = opponent_multiplier(table, "Absurd", player_element_type=4)
 
     assert mult == pytest.approx(TEAM_STRENGTH_CLAMP[1])
-
-
-def test_blend_with_fdr_scales_by_weight():
-    assert blend_with_fdr(1.0, 1.3, weight=0.5) == pytest.approx(1.15)
-    assert blend_with_fdr(1.0, 1.3, weight=0.0) == pytest.approx(1.0)
-    assert blend_with_fdr(0.9, 0.8, weight=1.0) == pytest.approx(0.9 * 0.8)
 
 
 def test_expected_goals_uses_attack_over_opponent_defence_and_home_boost():

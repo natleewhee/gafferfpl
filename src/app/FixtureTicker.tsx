@@ -1,5 +1,6 @@
 "use client";
 
+import { Fold } from "./Fold";
 import { useRef, useState } from "react";
 import type { Forecast } from "@/lib/snapshots";
 import { buildTicker, type TickerCell, type TickerRow } from "@/lib/fixtureTicker";
@@ -88,14 +89,7 @@ export default function FixtureTicker({
   const weak = sellFirstFrom(forecast, rows, gameweeks, pool);
 
   return (
-    <details className="panel group p-3" data-testid="fixture-ticker">
-      <summary className="-my-3 flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block text-[10px] text-ink-faint transition-transform group-open:rotate-90 motion-reduce:transition-none">&#9656;</span>
-          <span className="eyebrow">Fixtures &middot; next {gameweeks.length} GW</span>
-        </span>
-        <span className="text-xs text-ink-faint">{note || "no blanks or doubles"}</span>
-      </summary>
+    <Fold testId="fixture-ticker" title={<>Fixtures &middot; next {gameweeks.length} GW</>} summary={note || "no blanks or doubles"}>
       {weak.length > 0 && (
         <p className="mt-2 text-xs leading-snug text-ink-soft" data-testid="weakest-runs">
           Furthest below the top {BENCH_TOP} at their position (model xP over GW{gameweeks[0]}–
@@ -174,6 +168,6 @@ export default function FixtureTicker({
           }}
         />
       )}
-    </details>
+    </Fold>
   );
 }

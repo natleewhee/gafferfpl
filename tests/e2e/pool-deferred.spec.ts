@@ -85,7 +85,7 @@ test("saved transfers show applied before the full pool arrives, and the Replace
   });
   await page.goto("/?tab=squad");
   // the Squad pitch's player buttons are named "<web name>: <xP> xP…"
-  const squad = page.locator(".panel", { has: page.getByText(/MODEL · GW/) }).first();
+  const squad = page.locator(".panel", { has: page.getByText(/Model · GW/) }).first();
   await expect(squad.getByRole("button", { name: new RegExp(`^${inName}:`) })).toBeVisible();
   await expect(squad.getByRole("button", { name: new RegExp(`^${outName}:`) })).toHaveCount(0);
   // the Replace sheet does not list a partial pool meanwhile

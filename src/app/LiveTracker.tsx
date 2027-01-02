@@ -1,5 +1,6 @@
 "use client";
 
+import { FoldArrow } from "./Fold";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   buildTracker,
@@ -321,18 +322,18 @@ function TrackerPanel({
   return (
     <div className="panel rise space-y-4 p-4" data-testid="live-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="eyebrow">
+        <h2 className="card-title">
           Live · GW{payload.gameweek}
           {active ? (
-            <span className="ml-2 inline-flex items-center gap-1 text-[var(--accent)]">
+            <span className="ml-2 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] pulse" /> updating
             </span>
           ) : (
-            <span className="ml-2 text-ink-faint">
+            <span className="ml-2 text-xs font-medium text-ink-faint">
               {payload.fixtures.every((f) => f.finished) ? "final" : "no match on"}
             </span>
           )}
-        </span>
+        </h2>
         <span className="text-xs text-ink-faint">
           {fresh.level === "ok" ? fresh.text : `updated ${clockTime(lastOk)}`}
         </span>
@@ -354,13 +355,13 @@ function TrackerPanel({
       <div className={`grid gap-x-3 gap-y-3 ${view.estimatedRank ? "grid-cols-3" : "grid-cols-2"}`} data-testid="live-scoreboard">
         <div>
           <div className="stat text-3xl leading-none">{(currentScore - view.hit).toFixed(0)}</div>
-          <div className="eyebrow mt-1">score</div>
+          <div className="eyebrow mt-1">Score</div>
         </div>
         <div>
-          <div className="stat stat-glow text-3xl leading-none">
+          <div className="stat text-[var(--accent)] text-3xl leading-none">
             {(view.projectedTotal - view.hit).toFixed(1)}
           </div>
-          <div className="eyebrow mt-1">projected</div>
+          <div className="eyebrow mt-1">Projected</div>
         </div>
         {view.estimatedRank && (
           <div title={`Estimated overall rank ~${view.estimatedRank.rank.toLocaleString("en-GB")}`}>
@@ -369,7 +370,7 @@ function TrackerPanel({
             </div>
             <span className="sr-only">about {view.estimatedRank.rank.toLocaleString("en-GB")}</span>
             <div className="eyebrow mt-1">
-              est. rank
+              Est. rank
               {payload.provisional && <span className="chip ml-1">provisional</span>}
             </div>
           </div>
@@ -424,9 +425,9 @@ function TrackerPanel({
 
       {!vsCardShown && <StillToPlayCard view={view} lines={threatLines} />}
 
-      <details className="text-xs text-ink-faint">
-        <summary className="min-h-11 cursor-pointer py-3 font-medium text-ink-soft hover:text-ink">
-          How {view.estimatedRank ? "are the safety score and rank" : "is the safety score"} worked out?
+      <details className="group text-xs text-ink-faint">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-medium text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
+          <FoldArrow /> How {view.estimatedRank ? "are the safety score and rank" : "is the safety score"} worked out?
         </summary>
         <div className="mt-1.5 space-y-1.5">
           <p>

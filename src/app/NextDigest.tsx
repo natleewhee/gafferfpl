@@ -162,8 +162,8 @@ export default function NextDigest({
   return (
     <section className="panel rise p-3" aria-labelledby="next-digest-title" data-testid="next-digest">
       {/* no countdown here: the deadline banner above every tab carries it */}
-      <h2 id="next-digest-title" className="mb-1 font-mono text-[15px] font-bold tracking-[0.12em] text-ink">
-        GW{forecast.targetGameweek} AT A GLANCE
+      <h2 id="next-digest-title" className="mb-1 card-title">
+        GW{forecast.targetGameweek} at a glance
       </h2>
       <ul className="divide-y divide-[var(--line)]">
         <Row

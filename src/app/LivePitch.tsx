@@ -216,7 +216,12 @@ function Token({
       >
         {heat ? `${Math.round(share * 100)}%` : shortStatus(row, nowMs)}
       </span>
-      {t !== "pending" && t !== "dnp" && <XpBar pts={pts} xp={row.expectedXp} final={t === "done" || t === "off"} />}
+      {t !== "pending" && t !== "dnp" ? (
+        <XpBar pts={pts} xp={row.expectedXp} final={t === "done" || t === "off"} />
+      ) : (
+        // the bar's height, so every fixture block in a row lines up
+        <span aria-hidden className="mt-0.5 block h-[3px]" />
+      )}
       {/* always shown, before, during and after the match (Nat, 16 Dec) */}
       <OppStrip legs={legs} />
     </button>

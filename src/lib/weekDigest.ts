@@ -95,15 +95,3 @@ export function bestTransfer(forecast: Forecast): BestTransfer {
 
 /** "over 3 GWs", or "this week" for a one-gameweek window. */
 export const windowText = (gws: number) => (gws > 1 ? `over ${gws} GWs` : "this week");
-
-/** "+2.2 pts on rolling it over 3 GWs", or just the projection when the roll isn't listed. */
-export function transferSentence(t: BestTransfer): string {
-  if (t.kind === "none") return "No transfer scenario available yet.";
-  if (t.kind === "roll") return "Rolling your transfer is the best move — no swap clears the gap.";
-  const points =
-    t.gain == null
-      ? `${t.projected.toFixed(1)} projected`
-      : `${t.gain >= 0 ? "+" : "−"}${Math.abs(t.gain).toFixed(1)} pts on rolling it`;
-  const hit = t.hit > 0 ? `, after a −${t.hit} hit` : "";
-  return `Best move: ${t.out.join(", ")} → ${t.in.join(", ")} (${points} ${windowText(t.gws)}${hit})`;
-}

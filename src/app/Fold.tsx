@@ -1,5 +1,18 @@
 import type { ReactNode } from "react";
 
+/** The one "opens below" arrow: points right when closed, down when open, always before the title.
+ * Inside a <details className="group"> it turns by itself; a button-driven card passes `open`. */
+export function FoldArrow({ open }: { open?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-block shrink-0 text-[12px] text-ink-faint transition-transform group-open:rotate-90 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
+    >
+      &#9656;
+    </span>
+  );
+}
+
 /** A closed card: one 44px row with its answer on the right, the detail a tap away. A jump to it
  * (scrollToSection) opens it. Uncontrolled, so a poll or re-render never closes what was opened. */
 export function Fold({
@@ -17,7 +30,7 @@ export function Fold({
     <details className="panel group p-3" data-testid={testId}>
       <summary className="-my-3 flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
         <span className="flex shrink-0 items-center gap-1.5">
-          <span aria-hidden className="inline-block text-[12px] text-ink-faint transition-transform group-open:rotate-90 motion-reduce:transition-none">&#9656;</span>
+          <FoldArrow />
           <span className="eyebrow">{title}</span>
         </span>
         {summary != null && <span className="min-w-0 truncate text-xs text-ink-soft">{summary}</span>}

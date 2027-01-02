@@ -186,7 +186,7 @@ export default function ReplaceSheet({
             type="button"
             disabled={status === "saving"}
             onClick={save}
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-gradient-to-b from-[var(--accent)] to-[#23c78c] text-sm font-bold text-black disabled:opacity-50"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[var(--accent)] text-sm font-bold text-[var(--bg-0)] disabled:opacity-50"
           >
             {status === "saving" ? "Saving…" : "Save transfer"}
           </button>

@@ -91,12 +91,6 @@ BASELINE_WEIGHTS = {
     "form_recent": 1 / 3,
 }
 
-# FDR -> multiplier as ``intercept + slope * (difficulty - 1)``: 1.2 at
-# difficulty 1 (easiest), symmetric around 3 -> 1.0x. Lifted from the interim
-# ``fdr_multiplier`` in engine/features.py; the real expected-goals λ model is
-# Deferred to Follow-Up Work (KTD10).
-FDR_MULTIPLIER = {"intercept": 1.2, "slope": -0.1}
-
 # 5-GW window-points gain at or above which a suggested swap is worth
 # surfacing prominently in the weekly view; smaller gains are shown muted.
 MEANINGFUL_UPGRADE_GAP = 5.0
@@ -153,13 +147,8 @@ LEAGUE_DISCOUNT = {
 # Minimum minutes in a prior league before its rates are trusted over the
 # price prior.
 UNDERSTAT_MIN_MINUTES = 600
-# Weight of FPL's own ep_next when blended into a newcomer's provisional xP.
-EP_NEXT_BLEND = 0.35
 
 # --- Team strength (scoped extension of KTD10) ---
-# How much the opponent's attack/defence strength moves a projection once
-# blended with the FDR multiplier: combined = fdr * (1 + WEIGHT * (strength - 1)).
-TEAM_STRENGTH_WEIGHT = 0.5
 # Bounds on the per-opponent strength multiplier, so one extreme rating can't
 # blow up a projection.
 TEAM_STRENGTH_CLAMP = (0.75, 1.35)

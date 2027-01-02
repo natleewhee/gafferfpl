@@ -104,7 +104,7 @@ export default function DuelCard({
           <>
             <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 text-center">
               <div>
-                <div className="stat stat-glow text-3xl leading-none">{calc.myNow}</div>
+                <div className="stat text-[var(--accent)] text-3xl leading-none">{calc.myNow}</div>
                 <div className="eyebrow mt-1">you · proj {calc.odds.meanA.toFixed(0)}</div>
               </div>
               <div className="pb-1 text-xs text-ink-faint">

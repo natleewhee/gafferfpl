@@ -49,7 +49,7 @@ export default function Carousel({ children }: { children: ReactNode }) {
             className="grid h-11 w-11 place-items-center"
           >
             <span
-              className={`h-1.5 rounded-full transition-all ${
+              className={`h-1.5 rounded-full transition-colors ${
                 i === clamped ? "w-4 bg-[var(--accent)]" : "w-1.5 bg-[var(--border-strong)]"
               }`}
             />

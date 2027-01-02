@@ -1,5 +1,6 @@
 "use client";
 
+import { FoldArrow } from "./Fold";
 import { useCallback, useEffect, useState } from "react";
 import { sgDayTime } from "@/lib/time";
 import { REBUILD_CHECK_EVENT, rebuildNow, rebuildStatus } from "@/lib/transfersClient";
@@ -104,15 +105,13 @@ export default function TransferStatus({
         className="flex min-h-[44px] w-full items-center gap-2 rounded-lg border px-3 text-left text-xs"
         style={{ borderColor: `color-mix(in srgb, ${color} 40%, transparent)`, background: `color-mix(in srgb, ${color} 8%, transparent)` }}
       >
+        <FoldArrow open={open} />
         <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${overall === "rebuilding" ? "animate-pulse" : ""}`} style={{ background: color }} />
         <span className="shrink-0 font-semibold text-ink">
           {n} saved transfer{n > 1 ? "s" : ""}
         </span>
         <span className="min-w-0 truncate font-semibold" style={{ color }}>
           {copy.short}
-        </span>
-        <span aria-hidden className="ml-auto shrink-0 text-ink-faint">
-          {open ? "▴" : "▾"}
         </span>
       </button>
       {open && (

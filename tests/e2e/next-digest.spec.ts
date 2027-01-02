@@ -35,9 +35,9 @@ test("the digest sits above the pitch with the captain and the best transfer", a
   const next = page.locator("[data-team-half='next']");
   const digest = next.getByTestId("next-digest");
   await expect(digest).toBeVisible();
-  await expect(digest.getByRole("heading")).toHaveText(`GW${fc.targetGameweek} AT A GLANCE`);
+  await expect(digest.getByRole("heading")).toHaveText(`GW${fc.targetGameweek} at a glance`);
   // above the pitch
-  const [d, pitch] = await Promise.all([digest.boundingBox(), next.getByText(/^MODEL · GW/).first().boundingBox()]);
+  const [d, pitch] = await Promise.all([digest.boundingBox(), next.getByText(/^Model · GW/).first().boundingBox()]);
   expect(d!.y).toBeLessThan(pitch!.y);
 
   if (fc.captain) await expect(digest.getByTestId("digest-captain")).toContainText(fc.captain.webName);
@@ -76,7 +76,7 @@ test("tapping a row lands on its section, clear of the sticky header, with focus
 test("after the deadline the digest goes", async ({ page }) => {
   const fc = latest();
   await openNext(page, Date.parse(fc.deadlineTime) + 60_000);
-  await expect(page.locator("[data-team-half='next']").getByText(/^MODEL · GW/).first()).toBeVisible();
+  await expect(page.locator("[data-team-half='next']").getByText(/^Model · GW/).first()).toBeVisible();
   await expect(page.getByTestId("next-digest")).toHaveCount(0);
 });
 
