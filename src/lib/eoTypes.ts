@@ -32,7 +32,12 @@ export type EoGroup = {
   /** True when `eo` is plain ownership % (FPL's selected_by_percent), not real EO: it counts benched
    * players and ignores the captain. The screen says "ownership, not EO" when this is set. */
   proxy?: boolean;
+  /** League groups only: the managers behind the numbers, so an event can say which of them it helps. */
+  managers?: EoManager[];
 };
+
+/** One rival: how many times each player's points count for them this gameweek (the bench is left out). */
+export type EoManager = { id: number; name: string; mult: Record<string, number> };
 
 /** Optional extra on the /api/live payload. Each group is absent when its data is missing. `names`
  * (element id -> web name) covers every player with EO of at least 1% in any group sent, so the card

@@ -620,6 +620,30 @@ test.describe("Rebuild now", () => {
     await expect(box).toContainText("next automatic rebuild");
     await expect(box).toContainText("token can't start rebuilds");
   });
+
+  for (const [name, hours, asks] of [["an out-of-date", 7, 1], ["a recent", 1, 0]] as const) {
+    test(`opening the app on ${name} forecast the day before a deadline asks for ${asks} rebuilds`, async ({ page }) => {
+      const fc = latestForecast();
+      const now = Date.parse(fc.deadlineTime) - 10 * 3_600_000;
+      await page.clock.install({ time: now });
+      const html = (await (await page.request.get("/")).text()).replaceAll(fc.generatedAt, new Date(now - hours * 3_600_000).toISOString());
+      await page.route(/\/\?tab=live$/, (route) => route.fulfill({ contentType: "text/html", body: html }));
+      let sent = 0;
+      await page.route("**/api/rebuild/due", (route) => {
+        sent++;
+        return route.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, started: true }) });
+      });
+      await mockLive(page, { current: "a" });
+      await open(page);
+      await page.waitForTimeout(500);
+      expect(sent).toBe(asks);
+    });
+  }
+
+  test("a visit never starts a rebuild outside the real site", async ({ request }) => {
+    const res = await request.post("/api/rebuild/due");
+    expect(await res.json()).toEqual({ ok: true, started: false });
+  });
 });
 
 function latestForecast() {

@@ -492,9 +492,14 @@ def build_history(
         for e in (events or [])
         if e.get("finished") and isinstance(e.get("average_entry_score"), (int, float))
     }
+    # FPL lists the week in play from its deadline, with the points so far. A rebuild during it would put
+    # those in the season average, the worst week and the trophies, so it waits until the week is finished.
+    in_play = {e.get("id") for e in (events or []) if not e.get("finished")}
     gameweeks = []
     for e in current:
         gw = e.get("event")
+        if gw in in_play:
+            continue
         row = (
             {
                 "gameweek": gw,

@@ -10,6 +10,8 @@ const PREFIX = "gafferfpl:leagueEo:";
 /** The Leagues tab's own choice of league, shared so both tabs open on the same one. */
 export const LEAGUE_ID_KEY = "fplforecast:selectedLeagueId";
 export const LEAGUE_LIST_KEY = "gafferfpl:vsFieldLeagues";
+/** The leagues the live league feed watches (leagueWatch.ts). */
+export const WATCHED_LEAGUES_KEY = "gafferfpl:watchedLeagues";
 
 export const leagueEoKey = (gameweek: number, leagueId: number): string => `${PREFIX}${gameweek}:${leagueId}`;
 
@@ -17,6 +19,7 @@ export const leagueEoKey = (gameweek: number, leagueId: number): string => `${PR
 export function readLeagueEo(gameweek: number, leagueId: number): EoGroup | null {
   const g = readJson<Partial<EoGroup> | null>(leagueEoKey(gameweek, leagueId), null);
   if (!g || g.id !== "league" || g.gameweek !== gameweek || !g.eo || typeof g.eo !== "object" || typeof g.label !== "string") return null;
+  if (!Array.isArray(g.managers)) return null; // stored by a build that didn't keep the managers: ask again
   return g as EoGroup;
 }
 

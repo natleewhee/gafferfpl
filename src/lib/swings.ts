@@ -102,6 +102,8 @@ export function advanceStore(
   poll: { gameweek: number; generatedAt: string; live: Record<number, Pick<LiveElement, "breakdown"> | undefined> },
   mult: Multipliers,
   baseline?: Totals | null,
+  /** Which scoring categories to keep, and how many events; every category and MAX_STORED_EVENTS by default. */
+  { keep, max = MAX_STORED_EVENTS }: { keep?: ReadonlySet<string>; max?: number } = {},
 ): SwingStore {
   const squadKey = squadKeyOf(mult);
   const totals = totalsOf(poll.live);
@@ -110,6 +112,7 @@ export function advanceStore(
   const kept = same ? store.events : [];
   if (!before) return { gw: poll.gameweek, squadKey, totals, events: kept };
   const fresh: SwingEvent[] = diffTotals(before, totals)
+    .filter((d) => !keep || keep.has(d.identifier))
     .map((d) => ({
       key: `${poll.generatedAt}:${d.playerId}:${d.identifier}`,
       playerId: d.playerId,
@@ -121,7 +124,7 @@ export function advanceStore(
     }))
     .sort((a, b) => a.playerId - b.playerId || (a.identifier < b.identifier ? -1 : 1));
   const seen = new Set(kept.map((e) => e.key));
-  const events = [...kept, ...fresh.filter((e) => !seen.has(e.key))].slice(-MAX_STORED_EVENTS);
+  const events = [...kept, ...fresh.filter((e) => !seen.has(e.key))].slice(-max);
   return { gw: poll.gameweek, squadKey, totals, events };
 }
 

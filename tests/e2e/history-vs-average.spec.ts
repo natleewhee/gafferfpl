@@ -15,9 +15,12 @@ function latest() {
 
 test("History rows say how each week went against the average, and the season card sums it up", async ({ page, context }) => {
   const fc = latest();
-  const rows = fc.history.gameweeks as { gameweek: number; points: number; average?: number }[];
-  rows.forEach((g) => (g.average = g.points - 3)); // three above the average every week
-  const last = rows[rows.length - 1] as { points: number; top1k?: number };
+  const rows = fc.history.gameweeks as { gameweek: number; points: number; average?: number; top1k?: number }[];
+  rows.forEach((g) => {
+    g.average = g.points - 3; // three above the average every week
+    delete g.top1k; // the committed file has real ones
+  });
+  const last = rows[rows.length - 1];
   last.top1k = last.points + 5; // and five behind the top 1k in the latest week, the only one with it
   await context.clearCookies();
   await page.clock.install({ time: beforeDeadline() });

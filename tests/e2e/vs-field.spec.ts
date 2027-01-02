@@ -206,7 +206,7 @@ test.describe("Swings", () => {
 });
 
 test.describe("League option", () => {
-  const leagueGroup = { id: "league", label: "Mates", gameweek: 6, n: 8, asOf: "2026-10-10T17:30:00Z", avgHit: 0, eo: { "6": 100, "11": 50, "101": 25 } };
+  const leagueGroup = { id: "league", label: "Mates", gameweek: 6, n: 8, asOf: "2026-10-10T17:30:00Z", avgHit: 0, eo: { "6": 100, "11": 50, "101": 25 }, managers: [] };
   const leaguesBody = JSON.stringify({ gameweek: 6, generatedAt: "x", leagues: [{ leagueId: 1, leagueName: "Mates" }, { leagueId: 2, leagueName: "Work" }], league: null });
 
   async function mockLeague(page: Page, eo: { calls: string[]; fail?: boolean; label?: string; lists?: string[] }) {
