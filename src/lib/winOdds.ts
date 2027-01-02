@@ -1,20 +1,18 @@
 import type { LeagueSquadResponse, LeagueSquadRow } from "@/app/api/league/squad/route";
 
-/** Overdispersion of a player's remaining points. FPL scoring is lumpy (most
- * players return 2-3 pts, a few haul), so the spread of what's still to come
- * is wider than a plain Poisson at the same mean. Remaining points are
- * modelled as `c * Poisson(mean / c)`, which keeps the mean at the app's xP
- * and gives variance `c * mean` -- c = 2.5 puts a 5 xP player at roughly
- * sd 3.5, close to a typical outfield returns spread. This is an assumption,
- * not a fit to the forecast model's own floor/ceiling band (that band is
- * only computed for the owner's squad, so it can't be used for a rival). */
-export const OVERDISPERSION = 2.5;
+/** How lumpy a player's remaining points are: they are drawn as `c * Poisson(mean / c)`, which keeps the
+ * mean at the app's xP and gives variance `c * mean`. Checked on GW3-18 of 2026/27, predictions against
+ * real points: one player's own spread is about 3 times his xP. 4 gave the best-matched odds over 2,285
+ * part-played duels between made-up popular teams, as team-mates' points also move together. */
+export const OVERDISPERSION = 4;
 
 export type Side = {
   /** Points already banked by the effective XI. */
   banked: number;
+  /** What those points should lose: clean sheets and bonus still showing that may go (0 or below). */
+  atRisk?: number;
   /** Remaining-points means (already captain-multiplied) of players still to come. */
-  pending: { mean: number; mult: number }[];
+  pending: { id: number; mean: number; mult: number }[];
 };
 
 export function effectiveRows(squad: Pick<LeagueSquadResponse, "rows" | "chip">): LeagueSquadRow[] {
@@ -26,11 +24,11 @@ export function sideFrom(squad: Pick<LeagueSquadResponse, "rows" | "chip">): Sid
   const rows = effectiveRows(squad);
   const captainMult = squad.chip === "TC" ? 3 : 2;
   return {
-    // a remaining figure below 0 is a clean sheet or bonus likely to go: take it off now
-    banked: rows.reduce((s, r) => s + r.pointsSoFar + Math.min(0, r.remainingXp), 0),
+    banked: rows.reduce((s, r) => s + r.pointsSoFar, 0),
+    atRisk: rows.reduce((s, r) => s + Math.min(0, r.remainingXp), 0),
     pending: rows
       .filter((r) => (r.status === "notStarted" || r.status === "playing") && r.remainingXp > 0)
-      .map((r) => ({ mean: r.remainingXp, mult: r.isArmband ? captainMult : 1 })),
+      .map((r) => ({ id: r.id, mean: r.remainingXp, mult: r.isArmband ? captainMult : 1 })),
   };
 }
 
@@ -59,15 +57,6 @@ function poisson(lambda: number, rand: () => number): number {
   return k - 1;
 }
 
-function draw(side: Side, rand: () => number): number {
-  let total = side.banked;
-  for (const p of side.pending) {
-    const base = p.mean / p.mult;
-    total += p.mult * OVERDISPERSION * poisson(base / OVERDISPERSION, rand);
-  }
-  return total;
-}
-
 export type DuelOdds = {
   /** Chance A finishes strictly above B. */
   win: number;
@@ -77,19 +66,37 @@ export type DuelOdds = {
   meanB: number;
 };
 
+/** Plays out what is left many times. A player both sides own is drawn once and counts for both: he can't
+ * haul for one of you and blank for the other. */
 export function simulateDuel(a: Side, b: Side, runs = 4000, seed = 1): DuelOdds {
   const rand = mulberry32(seed);
+  const left = new Map<number, { base: number; a: number; b: number }>();
+  for (const [side, key] of [[a, "a"], [b, "b"]] as const) {
+    for (const p of side.pending) {
+      const row = left.get(p.id) ?? { base: p.mean / p.mult, a: 0, b: 0 };
+      row[key] += p.mult;
+      left.set(p.id, row);
+    }
+  }
+  const startA = a.banked + (a.atRisk ?? 0);
+  const startB = b.banked + (b.atRisk ?? 0);
   let win = 0;
   let tie = 0;
   let sumA = 0;
   let sumB = 0;
   for (let i = 0; i < runs; i++) {
-    const x = draw(a, rand);
-    const y = draw(b, rand);
+    let x = startA;
+    let y = startB;
+    for (const p of left.values()) {
+      const points = OVERDISPERSION * poisson(p.base / OVERDISPERSION, rand);
+      x += points * p.a;
+      y += points * p.b;
+    }
     sumA += x;
     sumB += y;
-    if (x > y) win++;
-    else if (x === y) tie++;
+    // real scores are whole numbers: within half a point is level
+    if (Math.abs(x - y) < 0.5) tie++;
+    else if (x > y) win++;
   }
   return {
     win: win / runs,

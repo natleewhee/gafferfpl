@@ -125,8 +125,8 @@ export default function DuelCard({
                 {oddsLine(calc.odds, rivalName)}
               </p>
               <p className="text-xs leading-snug text-ink-faint">
-                Simulated 4,000 times from points banked plus each player&rsquo;s remaining xP, with an
-                assumed boom-or-bust spread. A guide, not a promise.
+                Simulated 4,000 times from points banked plus each player&rsquo;s remaining xP. A player you both own
+                scores the same for both of you. A guide, not a promise.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3 border-t border-line pt-2 text-xs">
