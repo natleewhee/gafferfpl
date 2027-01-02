@@ -18,6 +18,8 @@ import pandas as pd
 
 from engine.config import (
     BRINK_BOOKING_RATE,
+    COMEBACK_FIRST_WEEK,
+    COMEBACK_LATER_WEEKS,
     FEATURE_SHRINKAGE_GAMES,
     RATE_ARCHIVE_GAMES,
     RATE_BLEND,
@@ -135,6 +137,19 @@ def availability_multiplier(
     if status == "i" and back is None:
         return 0.0 if weeks_ahead < UNKNOWN_RETURN_WEEKS else 1.0
     return 1.0
+
+
+def comeback_multiplier(
+    el: dict, weeks_ahead: int, deadline: datetime | str | None = None, previous_deadline: datetime | str | None = None
+) -> float:
+    """Discount for a player injured now, in the weeks ``availability_multiplier``
+    assumes he is back: ``COMEBACK_FIRST_WEEK`` in the first of them, when the
+    week before (``previous_deadline``) still ruled him out, and
+    ``COMEBACK_LATER_WEEKS`` after that. 1.0 for everyone else."""
+    if el.get("status") != "i" or weeks_ahead <= 0 or availability_multiplier(el, weeks_ahead, deadline) == 0.0:
+        return 1.0
+    just_back = availability_multiplier(el, weeks_ahead - 1, previous_deadline) == 0.0
+    return COMEBACK_FIRST_WEEK if just_back else COMEBACK_LATER_WEEKS
 
 
 def _risk_entries(el: dict, kind: str) -> list[dict]:

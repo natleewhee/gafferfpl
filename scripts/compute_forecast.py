@@ -17,6 +17,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pandas as pd
+
 from engine import baseline, model, newcomer
 from engine.config import (
     EARLY_SEASON_GAP_RAMP,
@@ -1230,17 +1232,11 @@ def load_cached_pool_context(target_gw: int) -> dict | None:
     return pool_ctx
 
 
-def build_pool_context(bootstrap: dict, target_gw: int) -> dict:
-    """Everything a personal forecast needs that has nothing to do with
-    *which* team is asking: the shared feature frame, the fitted model
-    context, every available player's multi-gameweek pool projection.
-    Computed once (daily, for the pre-cached default view) or on demand (for
-    an arbitrary team ID) -- either way, this is the one place that decides
-    what the model thinks of every player, so every forecast this app ever
-    shows -- yours or a lookup for someone else's team -- comes from the
-    exact same run of it."""
-    gap_bar = effective_gap(target_gw)
-
+def build_model_inputs(bootstrap: dict, target_gw: int) -> tuple[pd.DataFrame, ModelContext]:
+    """The feature row per player and the model context behind every projection
+    for ``target_gw``. The forecast and the track record's frozen predictions
+    (scripts/log_predictions.py) both use this, so the record scores what the
+    app showed."""
     elements_by_id = {el["id"]: el for el in bootstrap["elements"]}
     teams_by_id = {t["id"]: t["short_name"] for t in bootstrap["teams"]}
 
@@ -1276,6 +1272,22 @@ def build_pool_context(bootstrap: dict, target_gw: int) -> dict:
         availability_gw=target_gw,
         deadlines_by_gw={e["id"]: e.get("deadline_time") for e in bootstrap.get("events", [])},
     )
+    return feature_frame, ctx
+
+
+def build_pool_context(bootstrap: dict, target_gw: int) -> dict:
+    """Everything a personal forecast needs that has nothing to do with
+    *which* team is asking: the shared feature frame, the fitted model
+    context, every available player's multi-gameweek pool projection.
+    Computed once (daily, for the pre-cached default view) or on demand (for
+    an arbitrary team ID) -- either way, this is the one place that decides
+    what the model thinks of every player, so every forecast this app ever
+    shows -- yours or a lookup for someone else's team -- comes from the
+    exact same run of it."""
+    gap_bar = effective_gap(target_gw)
+
+    feature_frame, ctx = build_model_inputs(bootstrap, target_gw)
+    elements_by_id, teams_by_id = ctx.elements_by_id, ctx.teams_by_id
 
     def model_fn(row, gw):
         return model.project(row, gw, ctx)

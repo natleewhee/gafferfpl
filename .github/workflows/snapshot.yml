@@ -61,7 +61,7 @@ jobs:
         run: python scripts/minutes_model.py
 
       - name: Log pre-deadline predictions
-        # No-op outside the 48h window before a deadline, or once the file exists.
+        # No-op outside the 48h window before a deadline; each run inside it replaces the last.
         run: python scripts/log_predictions.py
 
       - name: Score finished gameweeks

@@ -33,6 +33,13 @@ TRANSFER_ADVICE_GWS = 3
 # assumes a return. A dated return ("Expected back 29 Nov", "Suspended until
 # 5 Dec") uses the date instead.
 UNKNOWN_RETURN_WEEKS = 3
+# An injured player's return often slips, and he is eased back in. In the
+# forecasts frozen before GW11-17 of 2026-27, injured players got 47% of their
+# forecast minutes in the first gameweek they were assumed back (257
+# player-weeks, 87 players) and 85% in later ones (507). Suspended players got
+# all of theirs, so this is for injuries only.
+COMEBACK_FIRST_WEEK = 0.5
+COMEBACK_LATER_WEEKS = 0.85
 
 # FPL's scout_risks "suspension_risk": one more yellow card and the player is
 # banned (a 1-match ban for 5 yellows by GW19, 2 for 10 by GW32). The chance a

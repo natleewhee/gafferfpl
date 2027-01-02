@@ -1,10 +1,13 @@
 """U9: freeze this gameweek's model and baseline projections (and FPL's own
 ``ep_next``, as a third comparison) before the deadline, so they can be scored against reality afterwards (R14, KD3, KTD7).
 
-Writes ``data/predictions/gwNN.json`` exactly once, only inside the
-``PREDICTION_WINDOW_HOURS`` window before the upcoming deadline. A later run in
-the same window -- or after the file exists -- is a no-op, so the frozen entry
-always reflects near-final team news. A gameweek whose deadline has already
+Writes ``data/predictions/gwNN.json`` inside the ``PREDICTION_WINDOW_HOURS``
+window before the upcoming deadline, from the same inputs as the forecast the
+app shows. Each run in the window replaces the entry, so what is scored is the
+last forecast before the deadline, with its team news. Until GW19 of 2026-27 the
+first run in the window was kept, and it left out prior-season and newcomer
+rates, so the record scored an older, rougher forecast than the one on screen.
+A gameweek whose deadline has already
 passed is never logged (it can no longer be predicted before the fact, AE4).
 """
 
@@ -16,10 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from engine import baseline, model
-from engine.config import PREDICTION_WINDOW_HOURS, ROLLING_WINDOW
-from engine.features import build_feature_frame
-from engine.history import ColdStart, classify, load_history
-from engine.model import ModelContext
+from engine.config import PREDICTION_WINDOW_HOURS
+from engine.history import ColdStart
 from scripts import compute_forecast as cf
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -88,27 +89,7 @@ def main(now: datetime | None = None) -> int:
         return 0
 
     out_path = DATA_DIR / "predictions" / f"gw{gw}.json"
-    if out_path.exists():
-        print(f"GW{gw} prediction already frozen — no-op")
-        return 0
-
-    resolved_map = cf.load_entity_resolution()
-    archive = load_history(DATA_DIR)
-
-    def is_cold_start(pid: int) -> bool:
-        return isinstance(classify(pid, resolved_map, archive.frame), ColdStart)
-
-    feature_frame = build_feature_frame(
-        bootstrap["elements"], cf.load_event_live_history(), is_cold_start, ROLLING_WINDOW
-    )
-    ctx = ModelContext(
-        fixtures=cf.load_fixtures(),
-        minutes_model=cf.load_minutes_model(),
-        elements_by_id={el["id"]: el for el in bootstrap["elements"]},
-        teams_by_id={t["id"]: t["short_name"] for t in bootstrap["teams"]},
-        team_strength=cf.live_team_strength(bootstrap),
-        availability_gw=gw,
-    )
+    feature_frame, ctx = cf.build_model_inputs(bootstrap, gw)
 
     model_map: dict[str, float | None] = {}
     baseline_map: dict[str, float | None] = {}
