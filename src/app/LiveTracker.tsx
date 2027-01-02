@@ -18,6 +18,7 @@ import LivePitch from "./LivePitch";
 import { NextUpLines } from "./LiveUpdates";
 import RollingNumber from "./RollingNumber";
 import { compactRank } from "@/lib/rankChart";
+import LeagueWatch, { type WatchPlayer } from "./LeagueWatch";
 import VsFieldCard from "./VsFieldCard";
 import { useVsFieldGroup } from "./useVsFieldGroup";
 
@@ -58,10 +59,13 @@ export type LiveScore = { gameweek: number; points: number; rank: number | null 
 
 export default function LiveTracker({
   teamId,
+  players,
   onActive,
   onWeek,
   onScore,
 }: {
+  /** Everyone in the game, to name whoever scores in any match. */
+  players?: WatchPlayer[];
   // Told the live score after each poll, so the header can carry it while you scroll (Nat, 19 Dec).
   onScore?: (score: LiveScore | null) => void;
   // Told whenever matches go live or stop, so other cards can make way.
@@ -229,6 +233,7 @@ export default function LiveTracker({
       now={now}
       online={online}
       teamId={teamId}
+      players={players}
     />
   );
 }
@@ -278,6 +283,7 @@ function TrackerPanel({
   now,
   online,
   teamId,
+  players,
 }: {
   view: TrackerView;
   payload: LivePayload;
@@ -288,6 +294,7 @@ function TrackerPanel({
   now: number;
   online: boolean;
   teamId?: string | null;
+  players?: WatchPlayer[];
 }) {
   const fresh = staleness({
     lastOkMs: lastOk ? Date.parse(lastOk) : null,
@@ -408,6 +415,9 @@ function TrackerPanel({
         cover={view.benchCover}
         polledAt={lastOk ? Date.parse(lastOk) : 0}
       />
+
+      {/* every goal in every match, against the leagues you watch (Nat, 2 Jan) */}
+      <LeagueWatch payload={payload} view={view} players={players} teamId={teamId} />
 
       {/* the live answer people look for next: am I gaining or losing on the field */}
       <VsFieldCard payload={payload} prev={prev} view={view} now={now} vs={vs} />

@@ -14,7 +14,7 @@ let maxInFlight = 0;
 
 /** 120 managers: entry e has start-of-GW rank e (rank is reversed, so the right field is used), me included at 3. */
 const entries = Array.from({ length: 120 }, (_, i) => (i === 2 ? ME : i + 1));
-const row = (entry: number, i: number) => ({ entry, rank: 1000 - i, last_rank: i + 1 });
+const row = (entry: number, i: number) => ({ entry, rank: 1000 - i, last_rank: i + 1, player_name: `Manager ${entry}`, entry_name: `XI ${entry}` });
 
 beforeEach(async () => {
   urls = [];
@@ -113,6 +113,14 @@ test("a league the manager is not in, or not a private classic league, is a 403 
 
 test("a missing or malformed leagueId is a 400", async () => {
   for (const qs of ["teamId=500", "leagueId=abc&teamId=500", "leagueId=0&teamId=500"]) assert.equal((await call(qs)).status, 400);
+});
+
+test("each manager read comes with their name and multipliers, the bench and the manager asking left out", async () => {
+  failPicks = new Set([4]);
+  const { managers } = (await call()).body.group;
+  assert.equal(managers.length, 49);
+  assert.deepEqual(managers[0], { id: 1, name: "Manager 1", mult: { "1": 2, "2": 1 } });
+  assert.ok(!managers.some((m: { id: number }) => m.id === ME || m.id === 4));
 });
 
 test("failed picks lower n and never fail the route", async () => {

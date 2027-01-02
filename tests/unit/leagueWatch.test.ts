@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { EoGroup } from "@/lib/eoTypes";
+import { FEED_EVENTS, effectText, leagueEffect, leagueStanding, parseWatchStore, parseWatched, shortNames, toggleWatched } from "@/lib/leagueWatch";
+import { advanceStore } from "@/lib/swings";
+
+const league = (...mults: [string, Record<string, number>][]): EoGroup => {
+  const eo: Record<string, number> = {};
+  for (const [, m] of mults) for (const [k, v] of Object.entries(m)) eo[k] = (eo[k] ?? 0) + (100 * v) / mults.length;
+  return { id: "league", label: "Pub", gameweek: 6, n: mults.length, asOf: null, eo, managers: mults.map(([name, mult], id) => ({ id, name, mult })) };
+};
+const goal = (mult: number, points = 5) => ({ playerId: 7, points, mult });
+
+test("a goal by a player only rivals have costs you, and names them", () => {
+  const x = leagueEffect(goal(0), league(["Dan Smith", { "7": 2 }], ["Sam Lee", { "7": 1 }], ["Priya Rao", {}]));
+  assert.equal(x.impact, -5);
+  assert.equal(effectText(x), "lose to Dan, Sam"); // the captain's owner, the bigger swing, first
+});
+
+test("a goal by a player only you have gains on everyone", () => {
+  const x = leagueEffect(goal(1), league(["Dan", {}], ["Sam", {}]));
+  assert.equal(x.impact, 5);
+  assert.equal(effectText(x), "gain on all 2");
+});
+
+test("when it cuts both ways the smaller side is named and the other counted", () => {
+  const x = leagueEffect(goal(1), league(["Dan", { "7": 2 }], ["Sam", {}], ["Priya", {}], ["Jo", { "7": 1 }]));
+  assert.equal(effectText(x), "lose to Dan, gain on 2 of 4");
+});
+
+test("the league impact is the average of the moves against each rival", () => {
+  const rivals: [string, Record<string, number>][] = [["A", { "7": 3 }], ["B", { "7": 1 }], ["C", {}]];
+  const x = leagueEffect(goal(2), league(...rivals));
+  const mean = rivals.reduce((s, [, m]) => s + 5 * (2 - (m["7"] ?? 0)), 0) / 3;
+  assert.ok(Math.abs(x.impact - mean) < 1e-9);
+});
+
+test("a red card for a rival's player is a gain, and the same share for all is no change", () => {
+  assert.equal(effectText(leagueEffect(goal(0, -3), league(["Dan", { "7": 1 }], ["Sam", {}]))), "gain on Dan");
+  assert.equal(effectText(leagueEffect(goal(1), league(["Dan", { "7": 1 }], ["Sam", { "7": 1 }]))), "no change");
+});
+
+test("long lists are cut, and shared first names get an initial", () => {
+  const five = ["A", "B", "C", "D", "E"].map((n): [string, Record<string, number>] => [n, { "7": 1 }]);
+  assert.equal(effectText(leagueEffect(goal(0), league(...five, ["F", {}]))), "lose to A, B +3");
+  assert.deepEqual(shortNames(["Dan Smith", "dan Jones", "Sam"]), ["Dan S", "dan J", "Sam"]);
+});
+
+test("standing: points against the average after hits, and players still to kick off", () => {
+  const live = {
+    7: { points: 10, fixtureStarted: true },
+    8: { points: 0, fixtureStarted: false },
+    9: { points: 0, fixtureStarted: false },
+  } as unknown as Parameters<typeof leagueStanding>[3];
+  const s = leagueStanding({ 7: 1, 8: 2 }, 4, league(["Dan", { "7": 2, "8": 1, "9": 1 }], ["Sam", {}]), live);
+  assert.equal(s.points, 10 - 4 - 10);
+  assert.equal(s.toPlay, 1 - 1);
+});
+
+test("the choice is at most three leagues, each once, and bad saved values are dropped", () => {
+  assert.deepEqual(parseWatched([1, 1, "2", -3, 4, 5, 6]), [1, 4, 5]);
+  assert.deepEqual(parseWatched({}), []);
+  assert.deepEqual(toggleWatched([1, 2, 3], 4), [1, 2, 3]);
+  assert.deepEqual(toggleWatched([1, 2, 3], 2), [1, 3]);
+  assert.equal(parseWatchStore({ gw: 1, squadKey: "", totals: {}, events: [] }), null); // no time of the last poll
+});
+
+test("the feed keeps goals and cards, not saves or goals conceded", () => {
+  const live = (rows: [string, number, number][]) => ({ 7: { breakdown: rows.map(([identifier, points, value]) => ({ identifier, points, value })) } });
+  const poll = (t: string, rows: [string, number, number][]) => ({ gameweek: 6, generatedAt: t, live: live(rows) });
+  const first = advanceStore(null, poll("a", []), { 7: 1 }, null, { keep: FEED_EVENTS });
+  const next = advanceStore(first, poll("b", [["goals_scored", 5, 1], ["saves", 1, 3], ["goals_conceded", -1, 2]]), { 7: 1 }, null, { keep: FEED_EVENTS });
+  assert.deepEqual(next.events.map((e) => e.identifier), ["goals_scored"]);
+});

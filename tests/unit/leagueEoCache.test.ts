@@ -16,7 +16,7 @@ beforeEach(() => {
   };
 });
 
-const group = (gameweek: number, label = "Mates"): EoGroup => ({ id: "league", label, gameweek, n: 12, asOf: null, eo: { "1": 50 } });
+const group = (gameweek: number, label = "Mates"): EoGroup => ({ id: "league", label, gameweek, n: 12, asOf: null, eo: { "1": 50 }, managers: [] });
 
 test("a league's EO round-trips by gameweek and league", () => {
   writeLeagueEo(7, 100, group(7));
@@ -42,6 +42,8 @@ test("malformed or mismatched stored values read as missing", () => {
   assert.equal(readLeagueEo(7, 2), null);
   data.set(leagueEoKey(7, 3), JSON.stringify({ id: "top1k", label: "x", gameweek: 7, eo: {} }));
   assert.equal(readLeagueEo(7, 3), null);
+  data.set(leagueEoKey(7, 4), JSON.stringify({ ...group(7), managers: undefined })); // from a build that kept no managers
+  assert.equal(readLeagueEo(7, 4), null);
 });
 
 test("no storage at all is fine", () => {
