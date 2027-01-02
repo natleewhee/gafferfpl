@@ -617,7 +617,7 @@ test.describe("Rebuild now", () => {
     await openTeamMenu(page, "Model track record"); // rarely needed, so it sits in the header menu
     const box = page.getByTestId("rebuild").first();
     await box.getByRole("button", { name: "Rebuild now" }).click();
-    await expect(box).toContainText("next daily rebuild");
+    await expect(box).toContainText("next automatic rebuild");
     await expect(box).toContainText("token can't start rebuilds");
   });
 });
