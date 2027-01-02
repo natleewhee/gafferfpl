@@ -88,7 +88,7 @@ const base = (): Pose => ({
 /** Standing at rest: every joint at its resting value. */
 export const restingPose = (): Pose => base();
 
-export type MomentKind = "goal" | "cleanSheet";
+export type MomentKind = "goal" | "cleanSheet" | "juggle";
 
 /** How long each celebration lasts. */
 export const GOAL_SECONDS = 3.6;
@@ -196,7 +196,7 @@ export function cleanSheetPose(t: number): Pose {
   return p;
 }
 
-export function momentSeconds(kind: MomentKind): number {
+export function momentSeconds(kind: Exclude<MomentKind, "juggle">): number {
   return kind === "goal" ? GOAL_SECONDS : CLEAN_SHEET_SECONDS;
 }
 

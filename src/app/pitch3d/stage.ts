@@ -25,6 +25,8 @@ import {
 } from "./moves";
 import { buildStadium, lowPowerDevice } from "./stadium";
 import { FrameBudget } from "@/lib/frameBudget";
+import { ball, bake, capsule, lathe, P, type Part, type PartOpts } from "./shapes";
+import { blastFrom, FALL_SECONDS, fallPose, fallYaw, JUGGLE_SECONDS, juggleBall, jugglePose, knocks, looseDone, stepLoose, type Loose } from "./poke";
 import { ballShadow, sharedPitchCanvas, sharedShadowCanvas, sharedSkyCanvas } from "./look";
 
 /* The 3D Squad pitch: stylised low-poly figures in kit colours on a floodlit
@@ -58,71 +60,6 @@ export type FigureDef = {
   z: number;
 };
 
-
-type Part = { geo: THREE.BufferGeometry; color: string; m: THREE.Matrix4 };
-type PartOpts = { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number; sx?: number; sy?: number; sz?: number };
-
-function P(geo: THREE.BufferGeometry, color: string, o: PartOpts = {}): Part {
-  const m = new THREE.Matrix4().compose(
-    new THREE.Vector3(o.x ?? 0, o.y ?? 0, o.z ?? 0),
-    new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0)),
-    new THREE.Vector3(o.sx ?? 1, o.sy ?? 1, o.sz ?? 1),
-  );
-  return { geo, color, m };
-}
-
-/** Merge shapes into one geometry, baking each shape's colour into its vertices. */
-function bake(parts: Part[]): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const nor: number[] = [];
-  const col: number[] = [];
-  const idx: number[] = [];
-  let off = 0;
-  for (const p of parts) {
-    const g = p.geo.clone();
-    g.applyMatrix4(p.m);
-    const c = new THREE.Color(p.color);
-    const pa = g.attributes.position;
-    const na = g.attributes.normal;
-    for (let i = 0; i < pa.count; i++) {
-      pos.push(pa.getX(i), pa.getY(i), pa.getZ(i));
-      nor.push(na.getX(i), na.getY(i), na.getZ(i));
-      col.push(c.r, c.g, c.b);
-    }
-    if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + off);
-    else for (let i = 0; i < pa.count; i++) idx.push(i + off);
-    off += pa.count;
-    g.dispose();
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-  out.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  out.setIndex(idx);
-  return out;
-}
-
-const lathe = (points: [number, number][], seg = 24) =>
-  new THREE.LatheGeometry(points.map((p) => new THREE.Vector2(p[0], p[1])), seg);
-
-/** A capsule (cylinder with round ends), standing along y and centred on the origin. */
-function capsule(r: number, len: number, seg = 10) {
-  const pts: [number, number][] = [];
-  const h = len / 2;
-  const n = 4;
-  for (let i = 0; i <= n; i++) {
-    const a = -Math.PI / 2 + (i / n) * (Math.PI / 2);
-    pts.push([Math.max(r * Math.cos(a), 0.0001), -h + r * Math.sin(a)]);
-  }
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * (Math.PI / 2);
-    pts.push([Math.max(r * Math.cos(a), 0.0001), h + r * Math.sin(a)]);
-  }
-  return lathe(pts, seg);
-}
-
-// fewer faces for small details (eyes, ears, hands, curls) than for the head
-const ball = (r: number) => (r < 0.2 ? new THREE.SphereGeometry(r, 8, 6) : new THREE.SphereGeometry(r, 14, 10));
 
 function hairParts(style: HairStyle, color: string): Part[] {
   const hy = 2.5;
@@ -177,6 +114,7 @@ type Anim = {
   slide: { fromX: number; fromZ: number; t: number; dur: number; run?: boolean; walk?: boolean } | null; // run: on from the touchline; walk: sent off
   pop: number | null; // seconds since he appeared, for a new arrival
   yaw: number; // how far he is turned (towards the ball while it is passed around)
+  fall: { t: number; yaw: number } | null; // knocked over: t is negative until it is his turn to go
 };
 type Figure = {
   g: THREE.Group;
@@ -327,7 +265,7 @@ function buildFigure(def: FigureDef, shadowTex: THREE.Texture): Figure {
     mat,
     joints: { body: b, armL: arms[0], armR: arms[1], hipL: hips[0], hipR: hips[1], kneeL: knees[0], kneeR: knees[1] },
     wall,
-    anim: { queue: [], current: null, slide: null, pop: null, yaw: 0 },
+    anim: { queue: [], current: null, slide: null, pop: null, yaw: 0, fall: null },
     homeX: def.x,
     homeZ: def.z,
   };
@@ -343,11 +281,16 @@ export type StageHandle = {
   celebrate(id: number, kind: MomentKind): "played" | "busy" | "refused";
   /** The ball going round the XI while nobody is selected; the players stay on their spots. */
   setAmbient(on: boolean): void;
+  /** Everyone standing falls over and gets up again. False if there was nobody to fall (or reduced motion). */
+  knockOver(): boolean;
   dispose(): void;
 };
 
 /** What the stage reports for the page (and the tests) to show. */
 export type StageState = { focusId: number | null; celebrating: MomentKind | null; moving?: boolean };
+
+/** The ways to play with the pitch: tap the ball, double-tap a player, shake the phone. */
+export type PokeKind = "blast" | "juggle" | "shake";
 
 export type StageOptions = {
   host: HTMLElement; // sized by CSS; the stage fills it
@@ -355,6 +298,7 @@ export type StageOptions = {
   onPick(id: number): void;
   onState?(state: StageState): void;
   onPass?(count: number): void; // how many passes so far; kept apart from onState so a pass does not re-render the page
+  onPoke?(kind: PokeKind): void; // the person played with the pitch
   ambient?: boolean; // start with the passing on (default true)
   onSlow?(): void; // the device draws this stage too slowly (see src/lib/frameBudget.ts); called at most once
 };
@@ -363,7 +307,7 @@ export type StageOptions = {
  * Throws if WebGL is unavailable or setup fails, so the caller can fall back to 2D. */
 export function createStage(opts: StageOptions): StageHandle {
   const canvas = document.createElement("canvas");
-  canvas.className = "absolute inset-0 block h-full w-full";
+  canvas.className = "absolute inset-0 block h-full w-full touch-manipulation"; // a double tap is ours, not a zoom
   canvas.setAttribute("aria-hidden", "true");
   opts.host.insertBefore(canvas, opts.host.firstChild);
   let renderer: THREE.WebGLRenderer | null = null;
@@ -491,6 +435,7 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
     wait: number; rest: { x: number; z: number } | null;
   };
   let pass: Pass | null = null;
+  let loose: Loose | null = null; // the ball after someone blasted it, until the nearest man collects it
   // a kicker's leg keeps swinging through and settles for a moment after the ball has gone
   let settling: { f: Figure; t: number }[] = [];
   let ball: THREE.Mesh | null = null;
@@ -538,14 +483,15 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
     for (const s of settling) legReset(s.f);
     settling = [];
     pass = null;
+    loose = null;
     if (ball) ball.visible = false;
     syncBallShade();
     for (const f of figures) {
       f.anim.yaw = 0;
-      if (!f.anim.current && !f.anim.slide) f.g.rotation.y = 0;
+      if (!f.anim.current && !f.anim.slide && !f.anim.fall) f.g.rotation.y = 0;
     }
   }
-  const xi = () => figures.filter((f) => !f.def.sentOff && !f.anim.slide && f.anim.pop == null);
+  const xi = () => figures.filter((f) => !f.def.sentOff && !f.anim.slide && f.anim.pop == null && !f.anim.fall);
   /** `wait` is extra time he keeps the ball before the wind-up (a receiver may hold it a moment first);
    * `rest` is where the ball is when he starts. */
   function startPass(from: Figure, last: number | null, wait = 0, rest: { x: number; z: number } | null = null): boolean {
@@ -568,9 +514,47 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
     };
     return true;
   }
+  /** The ball follows whoever is doing keepy-uppies. */
+  function stepKeepyUppies(): boolean {
+    const f = figures.find((x) => x.anim.current?.kind === "juggle");
+    if (!f) return false;
+    const at = juggleBall(Math.max(0, f.anim.current!.t));
+    const b = ensureBall();
+    b.visible = true;
+    b.position.set(f.homeX + at.x * f.scale, Math.max(BALL_REST_Y, at.y * f.scale), f.homeZ + at.z * f.scale);
+    b.rotation.x += 0.12;
+    syncBallShade();
+    return true;
+  }
+  const canFall = (f: Figure) => !f.def.sentOff && !f.anim.current && !f.anim.slide && f.anim.pop == null && !f.anim.fall;
+  /** The blasted ball: it bounces about, flattens whoever is in its way, then the nearest man takes it. */
+  function stepBlast(dt: number): boolean {
+    const b = ensureBall();
+    loose = stepLoose(loose!, dt);
+    const hit = figures.find((f) => canFall(f) && knocks(loose!, f.homeX, f.homeZ));
+    if (hit) {
+      hit.anim.fall = { t: 0, yaw: fallYaw(loose.vx, loose.vz) };
+      loose = { ...loose, vx: loose.vx * -0.3, vz: loose.vz * 0.55, vy: 5 }; // and it spins off him
+    }
+    b.visible = true;
+    b.position.set(loose.x, loose.y, loose.z);
+    b.rotation.x += loose.vz * dt * 1.6;
+    b.rotation.z -= loose.vx * dt * 1.6;
+    syncBallShade();
+    if (looseDone(loose) && !figures.some((f) => f.anim.fall)) {
+      const rest = { x: loose.x, z: loose.z };
+      loose = null;
+      const near = xi().sort((p, q) => Math.hypot(p.homeX - rest.x, p.homeZ - rest.z) - Math.hypot(q.homeX - rest.x, q.homeZ - rest.z))[0];
+      // it rolls to him before he plays it on
+      if (near) startPass(near, null, Math.max(0.3, Math.hypot(near.homeX - rest.x, near.homeZ - rest.z) / 7), rest);
+    }
+    return true;
+  }
   /** Advance the passing by dt. Returns true while it is running. */
   function stepPassing(dt: number): boolean {
-    if (!ambient || selected != null || celebrating !== null || figures.length === 0 || figures.some((f) => f.anim.current)) {
+    if (stepKeepyUppies()) return true;
+    if (loose) return stepBlast(dt);
+    if (!ambient || selected != null || celebrating !== null || figures.length === 0 || figures.some((f) => f.anim.current || f.anim.fall)) {
       if (pass || settling.length || ball?.visible) stopPassing();
       return false;
     }
@@ -814,10 +798,18 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
           f.g.position.set(f.homeX, 0.05, f.homeZ);
         } else active = true;
       }
+      if (a.fall) {
+        a.fall.t += dt;
+        if (a.fall.t >= FALL_SECONDS) {
+          a.fall = null;
+          restPose(f);
+        } else if (a.fall.t >= 0) applyPose(f, fallPose(a.fall.t, a.fall.yaw));
+        active = true;
+      }
       if (a.current) {
         const cur = a.current;
         cur.t += dt;
-        const len = momentSeconds(cur.kind);
+        const len = cur.kind === "juggle" ? JUGGLE_SECONDS : momentSeconds(cur.kind);
         if (cur.t < 0) {
           active = true; // waiting for the camera to arrive
         } else if (cur.t >= len) {
@@ -831,7 +823,7 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
             }
           }
         } else {
-          const raw = cur.kind === "goal" ? goalPose(cur.t, f.def.goals ?? 1) : cleanSheetPose(cur.t);
+          const raw = cur.kind === "goal" ? goalPose(cur.t, f.def.goals ?? 1) : cur.kind === "juggle" ? jugglePose(cur.t) : cleanSheetPose(cur.t);
           // ease out of the resting pose over the first moments
           applyPose(f, blend(restingPose(), raw, clamp01(cur.t / 0.15)));
           if (raw.burst && !cur.burst) {
@@ -902,7 +894,7 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
     }
     if (stepConfetti(dt)) active = true;
     const passing = stepPassing(dt);
-    return active ? 2 : passing ? 1 : 0;
+    return active || loose ? 2 : passing ? 1 : 0;
   }
 
   // The browser tests set window.__gafferSkipFrameCheck: CI's Chrome draws WebGL in software, slower
@@ -927,6 +919,11 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
     const state = update(dt);
     ambientOnly = state === 1;
     renderer.render(scene, camera);
+    if (!budget) {
+      // the browser tests tap the ball, so they need to know where it is
+      const at = ball?.visible ? px(ball.position.x, ball.position.y, ball.position.z) : null;
+      canvas.dataset.ball = at ? `${Math.round(at[0])},${Math.round(at[1])}` : "";
+    }
     placeTags();
     if (state > 0 && !document.hidden) raf = requestAnimationFrame(frame);
     else {
@@ -1064,12 +1061,58 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
     goTo(BROADCAST);
   }
 
+  /** Two taps in the same place: keepy-uppies. The first tap still selects him at once, so nothing waits
+   * to see whether a second one is coming. */
+  function juggle(id: number) {
+    const f = figures.find((x) => x.def.id === id);
+    if (!f || f.def.sentOff || f.anim.slide || f.anim.pop != null) return;
+    for (const o of figures) {
+      if (o.anim.current) restPose(o);
+      o.anim.current = null;
+      o.anim.queue = [];
+    }
+    f.anim.fall = null;
+    if (pushedIn) {
+      pushedIn = false;
+      showMoment(null);
+    }
+    stopPassing();
+    f.anim.queue = ["juggle"];
+    startNext(f, glide ? 0.35 : 0);
+    opts.onPoke?.("juggle");
+    draw();
+  }
+  let lastTap: { id: number; at: number; x: number; y: number } | null = null;
+  const DOUBLE_TAP_MS = 380;
   const onClick = (e: MouseEvent) => {
+    const again = lastTap;
+    lastTap = null;
+    if (!reduceMotion && again && e.timeStamp - again.at < DOUBLE_TAP_MS && Math.hypot(e.clientX - again.x, e.clientY - again.y) < 30) {
+      juggle(again.id);
+      return;
+    }
     const r = canvas.getBoundingClientRect();
     const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     const hit = raycaster.intersectObjects(figures.map((f) => f.hit), false)[0];
-    if (hit) onPick(hit.object.userData.id as number);
+    if (!reduceMotion && ball?.visible && !loose && celebrating === null && selected == null) {
+      const [bx, by] = px(ball.position.x, ball.position.y, ball.position.z);
+      const dx = bx - (e.clientX - r.left);
+      const dy = by - (e.clientY - r.top);
+      // generous in open grass; at a player's feet it has to be the ball itself, or it means him
+      if (Math.hypot(dx, dy) < (hit ? 11 : 26)) {
+        const at = { x: ball.position.x, y: ball.position.y, z: ball.position.z };
+        stopPassing();
+        loose = blastFrom(at, dx, dy);
+        opts.onPoke?.("blast");
+        draw();
+        return;
+      }
+    }
+    if (!hit) return;
+    const id = hit.object.userData.id as number;
+    lastTap = { id, at: e.timeStamp, x: e.clientX, y: e.clientY };
+    onPick(id);
   };
   canvas.addEventListener("click", onClick);
   // a phone can drop the GL context in the background; draw again when it returns
@@ -1132,6 +1175,7 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
           f.anim.queue = prev.anim.queue;
           f.anim.current = prev.anim.current;
           f.anim.yaw = prev.anim.yaw;
+          f.anim.fall = prev.anim.fall;
           f.g.rotation.y = prev.anim.yaw;
           // a different lineup (another gameweek): glide from where he stood
           const moved = Math.abs(prev.homeX - f.homeX) > 0.05 || Math.abs(prev.homeZ - f.homeZ) > 0.05;
@@ -1199,12 +1243,23 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
       if (!ambient) stopPassing();
       draw();
     },
+    knockOver() {
+      if (reduceMotion || disposed) return false;
+      const down = figures.filter(canFall);
+      if (!down.length) return false;
+      if (celebrating === null) stopPassing();
+      for (const f of down) f.anim.fall = { t: -Math.random() * 0.35, yaw: (Math.random() - 0.5) * 2.4 };
+      opts.onPoke?.("shake");
+      draw();
+      return true;
+    },
     celebrate(id, kind) {
       if (reduceMotion || selected != null || disposed) return "refused";
       if (celebrating !== null) return "busy";
       const f = figures.find((x) => x.def.id === id);
       if (!f || f.anim.current || f.anim.slide || f.anim.pop != null) return "refused";
       stopPassing(); // the ball is put down; he takes the moment where he stands
+      f.anim.fall = null; // a goal gets him straight back up
       f.anim.queue = [kind];
       startNext(f, 0);
       if (kind === "goal") {
@@ -1219,8 +1274,11 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
     },
     setSelected(id) {
       if (id === selected) return;
+      // a quick double tap can start his keepy-uppies before the page has passed on the first tap: they carry on
+      const keepsGoing = figures.find((f) => f.def.id === id && f.anim.current?.kind === "juggle");
       // a live celebration in progress ends at once: the tap takes over the stage
       for (const f of figures) {
+        if (f === keepsGoing) continue;
         if (f.anim.current || f.anim.queue.length) {
           f.anim.queue = [];
           f.anim.current = null;
@@ -1238,15 +1296,19 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
         pushedIn = false;
         showMoment(null);
       }
-      stopPassing(); // everyone squares up now, before his celebration is queued
+      if (!keepsGoing) stopPassing(); // everyone squares up now, before his celebration is queued
       for (const f of figures) f.ring.visible = f.def.id === id;
-      celebrating = null;
+      celebrating = keepsGoing ? "juggle" : null;
       const f = figures.find((x) => x.def.id === id);
       if (!f) {
         goTo(BROADCAST);
       } else {
+        if (f.anim.fall) {
+          f.anim.fall = null;
+          restPose(f);
+        }
         goTo(focusShot(f.homeX, f.homeZ, f.scale));
-        if (!reduceMotion) {
+        if (!reduceMotion && !keepsGoing) {
           f.anim.queue = momentsFor(f.def.goals, f.def.cleanSheet);
           startNext(f, GLIDE_SECONDS * 0.7);
         }
