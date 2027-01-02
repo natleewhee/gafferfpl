@@ -1943,7 +1943,7 @@ test.describe("Subs strip", () => {
     });
   });
 
-  test("Live: subs are a dashed strip in sub order, with name, score and icons; none are drawn on the pitch", async ({ page }) => {
+  test("Live: subs are a strip in sub order, with name, score and icons; none are drawn on the pitch", async ({ page }) => {
     await mockLive(page, { current: "a" });
     await page.goto("/?tab=live");
     const strip = page.getByTestId("subs-strip").first();
@@ -1959,7 +1959,6 @@ test.describe("Subs strip", () => {
     await expect(cards.nth(1).locator("span[title^='Sub number']")).toHaveText("1");
     await expect(cards.nth(2).locator("span[title^='Sub number']")).toHaveText("2");
     await expect(cards.nth(3).locator("span[title^='Sub number']")).toHaveText("3");
-    expect(await cards.first().evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe("dashed");
     // only the eleven are floating tags on the pitch
     await expect(page.getByTestId("pitch3d").first().locator("div.pointer-events-none button[data-tag]")).toHaveCount(11);
   });

@@ -1,10 +1,12 @@
 /* Where figures stand. Free of three.js so the lineup can be laid out without loading it. */
 
-/** x/z for each row of the starting XI: keeper at the back, forwards up front. */
+/** x/z for each row of the starting XI: keeper at the back, forwards up front. The rows are evenly spaced
+ * as the broadcast camera sees them (so closer together near it), which leaves each row's tags their own
+ * strip of grass instead of the row behind. */
 export function formationSpots(rows: number[]): { x: number; z: number }[][] {
-  const zs = rows.length === 4 ? [-14, -8, -2, 4] : rows.map((_, i) => -14 + (i * 18) / Math.max(rows.length - 1, 1));
+  const zs = rows.length === 4 ? [-14, -5.2, 2, 7.6] : rows.map((_, i) => -14 + (i * 21.6) / Math.max(rows.length - 1, 1));
   return rows.map((n, r) => {
-    const spacing = n <= 1 ? 0 : Math.min(5, 18 / (n - 1));
+    const spacing = n <= 1 ? 0 : Math.min(5.6, 19.2 / (n - 1));
     return Array.from({ length: n }, (_, i) => ({ x: (i - (n - 1) / 2) * spacing, z: zs[r] }));
   });
 }
