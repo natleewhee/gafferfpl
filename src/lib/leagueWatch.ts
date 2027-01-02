@@ -31,11 +31,51 @@ export function toggleWatched(ids: number[], id: number): number[] {
   return ids.length >= MAX_WATCHED ? ids : [...ids, id];
 }
 
-export type WatchStore = SwingStore & { at: string };
+export type WatchStore = SwingStore & { at: string; settled?: true };
+
+/** Bonus changes every minute of a match and clean sheets come and go, so both join the feed once, at full time. */
+const AT_FULL_TIME: ReadonlySet<string> = new Set(["bonus", "clean_sheets"]);
+
+export function settledLive(live: Record<number, LiveElement | undefined>): Record<number, Pick<LiveElement, "breakdown">> {
+  const out: Record<number, Pick<LiveElement, "breakdown">> = {};
+  for (const [id, el] of Object.entries(live)) {
+    if (el) out[Number(id)] = { breakdown: el.fixtureFinished ? el.breakdown : el.breakdown?.filter((b) => !AT_FULL_TIME.has(b.identifier)) };
+  }
+  return out;
+}
+
+export type FeedEvent = SwingEvent & { big: boolean };
+
+/** One row per player and check of the scores: "Gabriel goal, clean sheet +10". */
+export function feedEvents(events: SwingEvent[]): FeedEvent[] {
+  const rows = new Map<string, FeedEvent>();
+  for (const e of events) {
+    const id = `${e.at}:${e.playerId}`;
+    const big = BANNER_EVENTS.has(e.identifier);
+    const row = rows.get(id);
+    if (!row) rows.set(id, { ...e, key: id, big });
+    else {
+      // what a goal alert would be for reads first
+      row.label = big && !row.big ? `${e.label}, ${row.label}` : `${row.label}, ${e.label}`;
+      row.points += e.points;
+      row.big ||= big;
+    }
+  }
+  return [...rows.values()];
+}
 
 export function parseWatchStore(raw: unknown): WatchStore | null {
   const s = parseStore(raw) as Partial<WatchStore> | null;
-  return s && typeof s.at === "string" ? (s as WatchStore) : null;
+  if (!s || typeof s.at !== "string") return null;
+  if (s.settled) return s as WatchStore;
+  // saved by the build that listed every change in live bonus: forget those, full time brings them back once
+  const drop = <T,>(rows: T[], id: (r: T) => string) => rows.filter((r) => !AT_FULL_TIME.has(id(r)));
+  return {
+    ...(s as WatchStore),
+    settled: true,
+    events: drop(s.events!, (e) => e.identifier),
+    totals: Object.fromEntries(Object.entries(s.totals!).map(([k, rows]) => [k, drop(rows, (r) => r[0])])),
+  };
 }
 
 export type LeagueEffect = {
@@ -79,10 +119,10 @@ export const matters = (x: LeagueEffect): boolean => x.gain.length > 0 || x.lose
 function who(names: string[], rivals: number): string {
   if (names.length === rivals && rivals > 1) return `all ${rivals}`;
   if (names.length <= 3) return names.join(", ");
-  return `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
+  return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
 }
 
-/** "gain on all 11", "lose to Dan, Sam", "gain on 7 of 11, lose to Dan", "no change". */
+/** "gain on all 11", "lose to Dan, Sam and 6 more", "gain on 7 of 11, lose to Dan", "no change". */
 export function effectText(x: LeagueEffect): string {
   const { gain, lose, rivals } = x;
   if (!matters(x)) return "no change";

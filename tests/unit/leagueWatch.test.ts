@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { EoGroup } from "@/lib/eoTypes";
-import { FEED_EVENTS, alertText, alertTone, alertsFor, effectText, leagueEffect, leagueStanding, parseWatchStore, parseWatched, shortNames, toggleWatched } from "@/lib/leagueWatch";
+import { FEED_EVENTS, feedEvents, settledLive, alertText, alertTone, alertsFor, effectText, leagueEffect, leagueStanding, parseWatchStore, parseWatched, shortNames, toggleWatched } from "@/lib/leagueWatch";
 import { advanceStore } from "@/lib/swings";
 
 const league = (...mults: [string, Record<string, number>][]): EoGroup => {
@@ -42,7 +42,7 @@ test("a red card for a rival's player is a gain, and the same share for all is n
 
 test("long lists are cut, and shared first names get an initial", () => {
   const five = ["A", "B", "C", "D", "E"].map((n): [string, Record<string, number>] => [n, { "7": 1 }]);
-  assert.equal(effectText(leagueEffect(goal(0), league(...five, ["F", {}]))), "lose to A, B +3");
+  assert.equal(effectText(leagueEffect(goal(0), league(...five, ["F", {}]))), "lose to A, B and 3 more");
   assert.deepEqual(shortNames(["Dan Smith", "dan Jones", "Sam"]), ["Dan S", "dan J", "Sam"]);
 });
 
@@ -88,4 +88,37 @@ test("pop-ups: what moves you comes first, biggest first, and goals nobody has s
   const level = { ...line(3, "Saka", "goal", 5, 1), effects: [leagueEffect({ playerId: 3, points: 5, mult: 1 }, league(["Dan", { "3": 1 }]))] };
   assert.equal(alertText(alertsFor([level])[0]).body, "No change in your leagues.");
   assert.deepEqual(alertsFor([]), []);
+});
+
+test("bonus and clean sheets wait for full time, then come once; a goal doesn't wait", () => {
+  const poll = (t: string, bonus: number, finished: boolean) => ({
+    gameweek: 6,
+    generatedAt: t,
+    live: settledLive({
+      7: {
+        fixtureFinished: finished,
+        breakdown: [{ identifier: "goals_scored", points: 5, value: 1 }, { identifier: "clean_sheets", points: 1, value: 1 }, ...(bonus ? [{ identifier: "bonus", points: bonus, value: bonus }] : [])],
+      },
+    } as unknown as Parameters<typeof settledLive>[0]),
+  });
+  let store = advanceStore(null, { gameweek: 6, generatedAt: "0", live: {} }, { 7: 1 }, null, { keep: FEED_EVENTS });
+  for (const [t, b, done] of [["1", 0, false], ["2", 3, false], ["3", 1, false], ["4", 2, true], ["5", 2, true]] as const) {
+    store = advanceStore(store, poll(t, b, done), { 7: 1 }, null, { keep: FEED_EVENTS });
+  }
+  const rows = feedEvents(store.events);
+  assert.deepEqual(rows.map((e) => [e.at, e.label, e.points, e.big]), [["1", "goal", 5, true], ["4", "bonus, clean sheet", 3, false]]);
+});
+
+test("one row per player and poll, the goal named first", () => {
+  const e = (identifier: string, label: string, points: number, playerId = 7) => ({ key: `t:${playerId}:${identifier}`, playerId, identifier, label, points, mult: 1, at: "t" });
+  const rows = feedEvents([e("bonus", "bonus", 3), e("goals_scored", "goal", 4), e("assists", "assist", 3, 8)]);
+  assert.deepEqual(rows.map((r) => [r.label, r.points]), [["goal, bonus", 7], ["assist", 3]]);
+});
+
+test("a feed saved with live bonus in it loses those rows and keeps the goals", () => {
+  const ev = (identifier: string) => ({ key: identifier, playerId: 7, identifier, label: identifier, points: 1, mult: 1, at: "t" });
+  const s = parseWatchStore({ gw: 6, squadKey: "7", at: "t", totals: { 7: [["bonus", 3, 3], ["goals_scored", 5, 1]] }, events: [ev("bonus"), ev("goals_scored")] })!;
+  assert.deepEqual(s.events.map((e) => e.identifier), ["goals_scored"]);
+  assert.deepEqual(s.totals, { 7: [["goals_scored", 5, 1]] });
+  assert.deepEqual(parseWatchStore(s), s);
 });
