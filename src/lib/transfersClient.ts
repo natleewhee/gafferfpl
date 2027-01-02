@@ -8,7 +8,7 @@ export type Rebuild = "started" | "running" | "scheduled" | "none";
 export const REBUILD_TEXT: Record<Rebuild, string> = {
   started: "Rebuilding the forecast now — refresh in about 5 minutes to see your updated squad.",
   running: "A rebuild is already running. Refresh in a few minutes to see your updated squad.",
-  scheduled: "Your squad updates at the next daily rebuild (03:00 UTC, 11:00 SGT).",
+  scheduled: "Your squad updates at the next automatic rebuild, usually within a day.",
   none: "",
 };
 

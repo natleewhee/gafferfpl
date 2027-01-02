@@ -15,8 +15,8 @@ export function countdown(deadline: string, nowMs: number): string {
   return `${minutes}m`;
 }
 
-/** A forecast is rebuilt daily at 03:00 UTC, so anything older than this means
- * the daily job has missed at least one run (the allowance covers a slow run). */
+/** A forecast is rebuilt at least about once a day, so anything older than this means
+ * the automatic rebuild has missed at least one run (the allowance covers a slow run). */
 export const STALE_AFTER_HOURS = 36;
 
 export function forecastAgeHours(generatedAt: string, nowMs: number): number | null {
