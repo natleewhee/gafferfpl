@@ -17,7 +17,7 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export type Shot = { pos: [number, number, number]; look: [number, number, number]; fov: number };
 
 /** The centred, high view of the whole pitch. */
-export const BROADCAST: Shot = { pos: [0, 21, 22], look: [0, 0, -5.8], fov: 46 };
+export const BROADCAST: Shot = { pos: [0, 28, 20], look: [0, 0, -3.5], fov: 44 };
 
 /** A close view of one player from further back and higher than before: a narrow lens at a
  * distance keeps the perspective gentle, so a player in the foreground is not a giant head.

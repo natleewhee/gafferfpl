@@ -30,6 +30,8 @@ export type Pitch3DPlayer = {
   opp?: OppLeg[];
   subTone?: "accent" | "warn" | "faint";
   role?: "C" | "V" | null;
+  /** In a match right now: a dot before the number. */
+  playing?: boolean;
   /** 0..1: fades a player who has not played yet, or is off. */
   dim?: number;
   /** For a sub: his place among the outfield subs (1 = first to come on). A goalkeeper sub shows "GK". */
@@ -70,8 +72,8 @@ function buildDefs(xi: Pitch3DPlayer[], data: PitchData): FigureDef[] {
       // sent off: just off the grass on his own side, level with where he played
       x: p.sentOff ? (at.x < 0 ? -1 : 1) * SENT_OFF_X : at.x,
       // up the touchline, where the broadcast frame is wide enough to keep him (and his tag) in view;
-      // a second man sent off on the same side stands a little further up
-      z: p.sentOff ? Math.min(at.z, SENT_OFF_Z) - 2.2 * sentOffBefore(p) : at.z,
+      // a second man sent off on the same side stands further up, clear of the first man's tag
+      z: p.sentOff ? Math.min(at.z, SENT_OFF_Z) - 5 * sentOffBefore(p) : at.z,
     };
   };
   const rows = ROW_ORDER.map((pos) => xi.filter((p) => p.position === pos)).filter((r) => r.length);
@@ -99,7 +101,7 @@ export default function Pitch3D({
   floats,
   compact: compactCard = false,
   swaps,
-  oppBelow = false,
+  shortOpp = false,
 }: {
   xi: Pitch3DPlayer[];
   bench: Pitch3DPlayer[];
@@ -117,10 +119,9 @@ export default function Pitch3D({
   /** Transfers to act out once the pitch is up: each outgoing player starts on the incoming one's spot,
    * then jogs off as the new man runs on. Played once per pitch, never with reduced motion. */
   swaps?: { inId: number; out: Pitch3DPlayer }[];
-  /** Where the opponent goes on a tag. Beside the number (the default) keeps tags short, so names
-   * survive on a phone. The live pitch's second line is already full (points, minutes, icons), so
-   * there it goes on its own line below, kept even when a tag shrinks to number-only. */
-  oppBelow?: boolean;
+  /** Club code only ("BOU", no H or A): the live pitch's tags also carry icons, so five across need the room.
+   * A narrow scenario card always does this. */
+  shortOpp?: boolean;
 }) {
   const data = useContext(PitchDataContext);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -314,9 +315,8 @@ export default function Pitch3D({
     "data-tag": p.id,
     "aria-label": p.ariaLabel,
     title: p.title,
-    // above the stage's paint order (an inline z-index, hence the !): a rising +6, the focus outline
-    // and the selected ring must not go under the row above
-    className: `${className} focus-visible:!z-[200] has-[.fx-float]:!z-[200] ${p.id === selectedId ? "!z-[200] ring-1 ring-white/70" : ""}`,
+    // a rising +6, the focus outline and the selected ring must not go under the row above
+    className: `${className} focus-visible:z-[2] has-[.fx-float]:z-[2] ${p.id === selectedId ? "z-[2] ring-1 ring-white/70" : ""}`,
   });
   const tagEl = (p: Pitch3DPlayer, className: string, children: ReactNode) =>
     onSelect ? (
@@ -330,7 +330,7 @@ export default function Pitch3D({
     );
 
   // Floating tags carry the whole surname on one line, and the number with the player's icons
-  // (goals, assists, clean sheet, cards, bonus) on the next, so a good game shows at a glance.
+  // (live: goals, assists, a red card) on the next, so a good game shows at a glance.
   const floatsFor = (id: number) =>
     (floats ?? [])
       .filter((f) => f.id === id)
@@ -341,7 +341,7 @@ export default function Pitch3D({
         </span>
       ));
   // "BOU H", without the brackets the 2D tags use, to keep 3D tags narrow (Nat's option A, 16 Dec);
-  // a number-only tag keeps "BOU" and drops the H, which would not fit; the live pitch hangs the club code alone (codeOnly)
+  // a number-only tag keeps "BOU" and drops the H, which would not fit; the live pitch shows the club code alone (codeOnly)
   const oppStrip = (legs: OppLeg[], codeOnly = false) => (
     <OppStrip
       legs={legs.map((l) => {
@@ -351,34 +351,34 @@ export default function Pitch3D({
       size="sm"
     />
   );
+  // Two lines and no box round them: the name straight on the grass, then one small pill with the number,
+  // any icons and the opponent. Boxed three-line tags covered the players behind them (Nat, 2 Jan 2027).
+  const codeOnlyTag = shortOpp || compact;
   const floating = (p: Pitch3DPlayer) =>
     tagEl(
       p,
-      `group pointer-events-auto absolute left-0 top-0 flex flex-col items-center rounded-md border ${oppBelow && p.opp ? "pb-1.5" : ""} border-white/15 bg-[rgba(8,16,24,0.82)] leading-tight text-ink will-change-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] data-[tag-size=sm]:max-w-[3.6rem] data-[tag-size=xs]:max-w-[2.6rem] ${compact ? "max-w-[4.4rem] px-1 py-0" : "max-w-[9rem] px-1.5 py-px"}`,
+      `group pointer-events-auto absolute left-0 top-0 flex flex-col items-center rounded-md leading-tight text-ink will-change-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] data-[tag-size=xs]:max-w-[2.6rem] ${compact ? "max-w-[5.2rem] data-[tag-size=sm]:max-w-[3.6rem]" : "max-w-[9rem]"}`,
       <>
         {floatsFor(p.id)}
         <span className={`flex max-w-full items-center ${compact ? "gap-0.5" : "gap-1"} group-data-[tag-size=xs]:hidden`}>
           {roleBadge(p)}
-          <span className={`min-w-0 truncate font-bold text-white group-data-[tag-size=sm]:text-[9px] ${compact ? "text-[10px]" : "text-[11px]"}`}>{p.webName}</span>
+          <span
+            className={`min-w-0 truncate font-bold text-white [text-shadow:0_0_2px_#04120b,0_0_3px_#04120b,0_1px_4px_#04120b] group-data-[tag-size=sm]:text-[9px] ${compact ? "text-[10px]" : "px-0.5 text-[11px]"}`}
+          >
+            {p.webName}
+          </span>
         </span>
-        <span className="flex max-w-full items-center justify-center gap-1">
-          <span className={`font-mono font-semibold ${compact ? "text-[9.5px]" : "text-[10.5px]"} ${subColor(p)}`}>{p.sub}</span>
+        <span className="flex max-w-full items-center justify-center gap-[3px] overflow-hidden whitespace-nowrap rounded-[4px] bg-[rgba(8,16,24,0.82)] pl-[3px]" data-tag-pill>
+          {p.playing && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden data-playing />}
+          <span className={`font-mono font-semibold group-data-[tag-size=sm]:text-[9.5px] ${compact ? "text-[9.5px]" : "text-[10.5px]"} ${subColor(p)}`}>{p.sub}</span>
           {compact && (p.badges?.length ?? 0) > 0 && (
             <span className="text-[10px] font-black leading-none text-[var(--warn)]" aria-hidden>
               !
             </span>
           )}
-          {!compact && badges(p, "text-[10px] leading-none")}
-          {p.opp && !oppBelow && <span className="shrink-0 [&>span]:mt-0">{oppStrip(p.opp)}</span>}
+          {!compact && badges(p, "text-[9px] leading-none")}
+          {p.opp ? <span className={`shrink-0 [&>span]:mt-0 ${codeOnlyTag ? "[&>span]:flex-row" : ""}`}>{oppStrip(p.opp, codeOnlyTag)}</span> : <span className="w-0" />}
         </span>
-        {/* live: the opponent hangs off the tag's bottom edge, over the player's head, so it adds
-            nothing to the tag's size. As a third line it made every phone tag shrink to
-            number-only and lose its name (19 Dec). */}
-        {p.opp && oppBelow && (
-          <span className="pointer-events-none absolute left-1/2 top-full z-[1] -translate-x-1/2 -translate-y-[45%] [&>span]:mt-0 [&>span]:flex-row [&>span]:gap-0.5" data-opp-hang>
-            {oppStrip(p.opp, true)}
-          </span>
-        )}
       </>,
     );
 
@@ -411,7 +411,7 @@ export default function Pitch3D({
             {bench.map((p, i) =>
               tagEl(
                 p,
-                "relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border border-dashed border-white/30 bg-[rgba(8,16,24,0.45)] px-0.5 pb-1 pt-1.5 text-center leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]",
+                "relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg bg-white/[0.06] px-0.5 pb-1 pt-1.5 text-center leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]",
                 <>
                   <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: kitColor(p) }} aria-hidden />
                   <SubName name={p.webName} />

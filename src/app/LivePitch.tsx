@@ -24,6 +24,8 @@ import { markPitch3dUnavailable, useShownPitchView } from "@/lib/pitchView";
 
 const ROWS = ["GKP", "DEF", "MID", "FWD"];
 const HAUL = 10;
+/** The events worth an icon over a 3D player: goal, assist, penalty saved or missed, red card, own goal. */
+const TAG_EVENTS = new Set(["g", "a", "ps", "r", "pm", "og"]);
 
 type Tone = "live" | "done" | "off" | "pending" | "dnp";
 
@@ -294,9 +296,11 @@ export default function LivePitch({
       position: r.position,
       team: r.team ?? "",
       code: r.code,
-      // a kickoff says the day unless it is today: "22:05", "Sun 00:30", "Mon 01:30" (SGT)
-      sub: t === "pending" ? kickoffShort(r.kickoffTime, nowMs) : t === "done" ? `${pts.toFixed(0)}` : `${pts.toFixed(0)} \u00B7 ${shortStatus(r, nowMs)}`, // full time: just the points, to leave room for the icons
-      subTone: t === "live" ? "accent" : t === "done" && pts >= HAUL ? "warn" : t === "done" ? "accent" : "faint",
+      // one short thing per tag; minutes and exact kickoffs are in the card a tap opens.
+      // Yet to play: the time if it is today ("22:05"), else just the day ("Mon"), in SGT
+      sub: t === "pending" ? kickoffShort(r.kickoffTime, nowMs).replace(/ \d\d:\d\d$/, "") : t === "dnp" ? "DNP" : pts.toFixed(0),
+      playing: t === "live",
+      subTone: t === "pending" || t === "dnp" || t === "off" ? "faint" : pts >= HAUL ? "warn" : "accent",
       role: r.isArmband ? "C" : r.isViceCaptain ? "V" : null,
       dim: t === "dnp" ? 0.5 : t === "off" ? 0.62 : t === "pending" ? 0.72 : 1,
       opp: liveLegs(r),
@@ -304,7 +308,7 @@ export default function LivePitch({
         r.isArmband ? ", captain" : r.isViceCaptain ? ", vice captain" : ""
       }`,
       title: `${r.webName} \u2014 ${statusText(r)}`,
-      badges: eventBadgeItems(r).slice(0, 3), // the three that say most; the full set is in the breakdown card
+      badges: eventBadgeItems(r).filter((b) => TAG_EVENTS.has(b.key)).slice(0, 2), // the full set is in the breakdown card
     };
   };
 
@@ -325,10 +329,10 @@ export default function LivePitch({
             onUnavailable={markPitch3dUnavailable}
             goals={fx.goals}
             floats={fx.floats}
-            oppBelow
+            shortOpp
           />
           <Note label="What the colours and marks mean">
-            Number = points so far (minutes while playing, else kickoff time) · icons = goals, assists, clean sheet, cards, bonus · faded = yet to play, off or did not play · C captain, V vice · coloured block = this week&rsquo;s opponent, H home, A away, green easy to red hard (FPL&rsquo;s difficulty) · tap a player for the breakdown · times in SGT
+            Number = points so far, or the day or time he starts · dot = playing now · icons = goals, assists, red card, penalties, own goal · faded = yet to play, off or did not play (DNP) · C captain, V vice · coloured block = this week&rsquo;s opponent, green easy to red hard (FPL&rsquo;s difficulty) · tap a player for the breakdown · times in SGT
           </Note>
         </>
       ) : (

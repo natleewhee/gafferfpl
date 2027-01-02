@@ -28,7 +28,7 @@ async function openLive(page: Page, view: "2d" | "3d", width: number, edit?: (d:
 }
 
 for (const width of [360, 390]) {
-  test(`the live 3D pitch keeps every name at ${width}px, with the opponent under each tag`, async ({ page }) => {
+  test(`the live 3D pitch keeps every name at ${width}px, with the opponent on each tag`, async ({ page }) => {
     await openLive(page, "3d", width);
     const now = page.locator("[data-team-half='now']");
     const tags = now.getByTestId("pitch3d").first().locator("[data-tag-layer] [data-tag]");
@@ -36,7 +36,7 @@ for (const width of [360, 390]) {
     await page.waitForTimeout(1500); // let the tag layout settle
     const info = await tags.evaluateAll((els) =>
       els.map((e) => {
-        const chip = e.querySelector("[data-opp-hang]");
+        const chip = e.querySelector("[data-testid='opp-strip']");
         return {
           size: (e as HTMLElement).dataset.tagSize ?? "full",
           chip: chip ? chip.getBoundingClientRect().toJSON() : null,
@@ -49,7 +49,7 @@ for (const width of [360, 390]) {
       expect(t.chip, "each tag carries its opponent").not.toBeNull();
       expect(t.fdr).toBe(true);
     }
-    // the hanging chips never sit on each other
+    // the opponent blocks never sit on each other
     const boxes = info.map((t) => t.chip as DOMRect);
     for (let i = 0; i < boxes.length; i++)
       for (let j = i + 1; j < boxes.length; j++) {
@@ -96,7 +96,7 @@ test("a double gameweek keeps its fixtures in kickoff order, the played one fade
   await expect(sheet).toContainText("Double gameweek");
 });
 
-test("on the live 3D pitch a double's two clubs hang side by side, clear of the tag's own text", async ({ page }) => {
+test("on the live 3D pitch a double's two clubs sit side by side, clear of the points", async ({ page }) => {
   await openLive(page, "3d", 390, (d) => {
     const konsa = d.squad.find((s: { id: number }) => s.id === 2);
     konsa.legs = [
@@ -107,39 +107,34 @@ test("on the live 3D pitch a double's two clubs hang side by side, clear of the 
   const tag = page.locator("[data-team-half='now'] [data-tag-layer] [data-tag]").filter({ hasText: "Konsa" }).first();
   await tag.waitFor({ timeout: 15000 });
   await page.waitForTimeout(1500);
-  const legs = tag.locator("[data-opp-hang] [data-fdr]");
+  const legs = tag.locator("[data-testid='opp-strip'] [data-fdr]");
   await expect(legs).toHaveText(["ARS", "BOU"]);
   const [a, b] = await legs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
   expect(Math.abs(a.top - b.top), "one row, not stacked").toBeLessThan(2);
-  // the chip may sit on the tag's bottom edge, never on its points line
-  const pts = await tag.locator("span.font-mono").first().evaluate((e) => e.getBoundingClientRect().bottom);
-  expect(a.top).toBeGreaterThanOrEqual(pts - 1);
+  const pts = await tag.locator("span.font-mono").first().evaluate((e) => e.getBoundingClientRect().right);
+  expect(a.left).toBeGreaterThanOrEqual(pts - 1);
   await expect(legs.first()).toHaveCSS("text-decoration-line", "line-through");
 });
 
-test("each hanging chip paints over the row in front, so no club code is hidden at 360px", async ({ page }) => {
+test("the live 3D pitch is not crowded at 360px: no tag covers another player or another tag", async ({ page }) => {
   await openLive(page, "3d", 360);
-  const tags = page.locator("[data-team-half='now'] [data-tag-layer] [data-tag]");
-  await expect(tags).toHaveCount(11, { timeout: 15000 });
+  const layer = page.locator("[data-team-half='now'] [data-tag-layer]");
+  await expect(layer.locator("[data-placed]")).toHaveCount(11, { timeout: 15000 });
   await page.waitForTimeout(1500);
-  const bad = await tags.evaluateAll((els) => {
-    const z = (e: Element) => Number((e as HTMLElement).style.zIndex || 0);
-    const out: string[] = [];
-    for (const tag of els) {
-      const chip = tag.querySelector("[data-opp-hang]");
-      if (!chip) continue;
-      const c = chip.getBoundingClientRect();
-      for (const other of els) {
-        if (other === tag) continue;
-        const o = other.getBoundingClientRect();
-        const meets = c.left < o.right && o.left < c.right && c.top < o.bottom && o.top < c.bottom;
-        if (meets && z(other) >= z(tag)) out.push(`${tag.textContent} under ${other.textContent}`);
-      }
+  const boxes = await layer.locator("[data-tag]").evaluateAll((els) => els.map((e) => ({ name: e.textContent, ...(e.getBoundingClientRect().toJSON() as DOMRect) })));
+  const host = (await layer.boundingBox())!;
+  const clash: string[] = [];
+  for (const a of boxes)
+    for (const b of boxes) {
+      if (a === b) continue;
+      // a figure stands just under his own tag, about a tenth of the pitch tall
+      const fig = { left: b.left + b.width / 2 - 8, right: b.left + b.width / 2 + 8, top: b.bottom, bottom: b.bottom + host.height * 0.08 };
+      if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) clash.push(`${a.name} on ${b.name}'s tag`);
+      if (a.left < fig.right && fig.left < a.right && a.top < fig.bottom && fig.top < a.bottom) clash.push(`${a.name} on ${b.name}`);
     }
-    return out;
-  });
-  expect(bad, "a chip under another tag").toEqual([]);  // a tag with a rising points float goes above every row, so the +6 is never under the tag above
-  const lifted = await tags.last().evaluate((el) => {
+  expect(clash).toEqual([]);
+  // a tag with a rising points float goes above the others, so the +6 is never under one
+  const lifted = await layer.locator("[data-tag]").last().evaluate((el) => {
     const f = document.createElement("span");
     f.className = "fx-float";
     el.appendChild(f);
@@ -147,7 +142,7 @@ test("each hanging chip paints over the row in front, so no club code is hidden 
     f.remove();
     return z;
   });
-  expect(lifted).toBe(200);
+  expect(lifted).toBe(2);
 });
 
 test("the feed shows the newest event, and the earlier ones open on a tap without moving the pitch before that", async ({ page }) => {

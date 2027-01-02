@@ -967,29 +967,32 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
     const clampX = (it: { x: number; w: number }) => {
       it.x = Math.min(size.w - lo(it), Math.max(lo(it), it.x));
     };
-    const byX = [...items].sort((a, b) => a.x - b.x);
-    const gap = (l: (typeof byX)[number], r: (typeof byX)[number]) => (l.w + r.w) / 2 + 2 - (r.x - l.x);
-    for (let pass = 0; pass < 3; pass++) {
-      for (let i = 1; i < byX.length; i++) {
-        const l = byX[i - 1];
-        const r = byX[i];
-        if (Math.abs(l.y - r.y) > 20) continue;
-        const overlap = gap(l, r);
-        if (overlap > 0) {
-          l.x -= overlap / 2;
-          r.x += overlap / 2;
+    const lines: (typeof items)[] = [];
+    for (const it of [...items].sort((a, b) => a.x - b.x)) {
+      const line = lines.find((l) => Math.abs(l[0].y - it.y) <= 20);
+      if (line) line.push(it);
+      else lines.push([it]);
+    }
+    for (const line of lines) {
+      /** How far the i-th tag sits over the one on its left (over 0: too close). A hair over clearOverlaps'
+       * margin, or rounding would have it lift a tag that already fits. */
+      const overlap = (i: number) => (line[i - 1].w + line[i].w) / 2 + 2.5 - (line[i].x - line[i - 1].x);
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 1; i < line.length; i++) {
+          const o = overlap(i);
+          if (o > 0) {
+            line[i - 1].x -= o / 2;
+            line[i].x += o / 2;
+          }
         }
+        line.forEach(clampX);
       }
-      byX.forEach(clampX);
+      // whatever is still touching (squeezed against an edge): push along, then back from the other edge
+      for (let i = 1; i < line.length; i++) line[i].x += Math.max(0, overlap(i));
+      line.forEach(clampX);
+      for (let i = line.length - 1; i > 0; i--) line[i - 1].x -= Math.max(0, overlap(i));
+      line.forEach(clampX);
     }
-    // whatever is still touching (squeezed against an edge): push along, then back from the other edge
-    for (let i = 1; i < byX.length; i++) {
-      if (Math.abs(byX[i - 1].y - byX[i].y) <= 20 && gap(byX[i - 1], byX[i]) > 0) byX[i].x += gap(byX[i - 1], byX[i]);
-    }
-    for (let i = byX.length - 2; i >= 0; i--) {
-      if (Math.abs(byX[i + 1].y - byX[i].y) <= 20 && gap(byX[i], byX[i + 1]) > 0) byX[i].x -= gap(byX[i], byX[i + 1]);
-    }
-    byX.forEach(clampX);
     // lowest on screen first; anything still sitting on top of a tag below it is lifted clear
     items.sort((a, b) => b.y - a.y);
     const preLift = items.map((it) => ({ x: it.x, y: it.y }));
@@ -1028,14 +1031,6 @@ function setup(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, opts: S
       it.el.style.transform = `translate(${Math.round(it.x)}px,${Math.round(it.y)}px) translate(-50%,-100%)`;
       it.el.dataset.placed = "";
     }
-    // Paint order: a tag higher on screen paints over the ones below it. Tags never overlap once
-    // placed; only the live pitch's opponent chip hangs below its tag, and in page order the next
-    // row painted over it, hiding part of the club code at 360px (#222).
-    // A tag with a points float rising out of it, the selected one and the focused one go above all
-    // of them (Pitch3D's !z-[200] classes): the +6 must clear the row above, the ring and outline the edge.
-    [...items]
-      .sort((a, b) => b.y - a.y)
-      .forEach((it, i) => (it.el.style.zIndex = String(i + 1)));
   }
 
   function resize() {
