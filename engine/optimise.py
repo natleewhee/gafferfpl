@@ -9,8 +9,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 
-import pulp
-
+from engine.cbc import Model
 from engine.config import (
     CLUB_LIMIT,
     FT_MAX_BANKED,
@@ -99,11 +98,6 @@ def with_held_rows(players: list[dict], held, cards: dict) -> list[dict]:
 
 # In any legal squad, at most this many clubs besides a given player's own are full (14 other players, 3 a club).
 _MAX_FULL_CLUBS = (SQUAD_SIZE - 1) // CLUB_LIMIT
-
-
-# CBC's cuts, heuristics and preprocessing cost more than they save on problems this small: with
-# them off the answers are the same (each is still solved to the optimum) in about half the time.
-_CBC_OPTIONS = {"cuts": False, "options": ["heuristics off", "preprocess off"]}
 
 
 def without_dominated(
@@ -216,109 +210,87 @@ def solve_squad(
         max_buys=max_transfers if full_squad and not unlimited and not force_in else None,
         held=held_ids,
     )
-    prob = pulp.LpProblem("squad", pulp.LpMaximize)
+    model = Model()
+    ids = [p["id"] for p in players]
+    weeks = range(horizon_gws)
+    x = {pid: model.var(f"x_{pid}") for pid in ids}
+    start = {pid: [model.var(f"start_{pid}_{gw}") for gw in weeks] for pid in ids}
+    cap = {pid: [model.var(f"cap_{pid}_{gw}") for gw in weeks] for pid in ids}
 
-    x = {p["id"]: pulp.LpVariable(f"x_{p['id']}", cat="Binary") for p in players}
     for pid in force_in or []:
-        prob += x[pid] == 1
+        model.add({x[pid]: 1}, "E", 1)
     for pid in force_out or []:
         if pid in x:
-            prob += x[pid] == 0
-    start = {
-        p["id"]: [
-            pulp.LpVariable(f"start_{p['id']}_{gw}", cat="Binary") for gw in range(horizon_gws)
-        ]
-        for p in players
-    }
-    cap = {
-        p["id"]: [
-            pulp.LpVariable(f"cap_{p['id']}_{gw}", cat="Binary") for gw in range(horizon_gws)
-        ]
-        for p in players
-    }
+            model.add({x[pid]: 1}, "E", 0)
 
     # Squad size, composition, club limits.
-    prob += pulp.lpSum(x.values()) == SQUAD_SIZE
+    by_type = {t: [p["id"] for p in players if p["elementType"] == t] for t in SQUAD_COMPOSITION}
+    model.add({x[pid]: 1 for pid in ids}, "E", SQUAD_SIZE)
     for elem_type, count in SQUAD_COMPOSITION.items():
-        prob += pulp.lpSum(x[p["id"]] for p in players if p["elementType"] == elem_type) == count
-    clubs = {p["team"] for p in players}
-    for club in clubs:
-        prob += pulp.lpSum(x[p["id"]] for p in players if p["team"] == club) <= CLUB_LIMIT
+        model.add({x[pid]: 1 for pid in by_type[elem_type]}, "E", count)
+    for club in {p["team"] for p in players}:
+        model.add({x[p["id"]]: 1 for p in players if p["team"] == club}, "L", CLUB_LIMIT)
 
     # Per-gameweek XI / formation / captain.
-    for gw in range(horizon_gws):
-        for p in players:
-            prob += start[p["id"]][gw] <= x[p["id"]]
-            prob += cap[p["id"]][gw] <= start[p["id"]][gw]
-        prob += pulp.lpSum(start[p["id"]][gw] for p in players) == XI_SIZE
-        prob += pulp.lpSum(cap[p["id"]][gw] for p in players) == 1
+    for gw in weeks:
+        for pid in ids:
+            model.add({start[pid][gw]: 1, x[pid]: -1}, "L", 0)
+            model.add({cap[pid][gw]: 1, start[pid][gw]: -1}, "L", 0)
+        model.add({start[pid][gw]: 1 for pid in ids}, "E", XI_SIZE)
+        model.add({cap[pid][gw]: 1 for pid in ids}, "E", 1)
         for elem_type, (lo, hi) in XI_FORMATION_BOUNDS.items():
-            count = pulp.lpSum(
-                start[p["id"]][gw] for p in players if p["elementType"] == elem_type
-            )
-            prob += count >= lo
-            prob += count <= hi
+            starters = {start[pid][gw]: 1 for pid in by_type[elem_type]}
+            model.add(starters, "G", lo)
+            model.add(starters, "L", hi)
 
-    # Budget: buys of non-held players <= bank + sales of held players not kept.
+    # Budget: buys of non-held players <= bank + sales of held players not kept. A held player's
+    # coefficient is what keeping him gives up; the right-hand side is the cash from selling all of them.
     bank_tenths = _to_tenths(bank)
+    price = {p["id"]: _to_tenths(p["price"]) for p in players}
+    held_here = [pid for pid in held_ids if pid in by_id]
     if unlimited:
-        prob += (
-            pulp.lpSum(_to_tenths(p["price"]) * x[p["id"]] for p in players) <= bank_tenths
-        )
+        model.add({x[pid]: price[pid] for pid in ids}, "L", bank_tenths)
     else:
-        buys = pulp.lpSum(
-            _to_tenths(p["price"]) * x[p["id"]] for p in players if p["id"] not in held_ids
-        )
-        sales = pulp.lpSum(
-            _to_tenths(by_id[pid]["sellPrice"]) * (1 - x[pid])
-            for pid in held_ids
-            if pid in by_id
-        )
-        prob += buys <= bank_tenths + sales
+        sell = {pid: _to_tenths(by_id[pid]["sellPrice"]) for pid in held_here}
+        spend = {x[pid]: sell.get(pid, price[pid]) for pid in ids}
+        model.add(spend, "L", bank_tenths + sum(sell.values()))
 
     # Hits: only for held players actually transferred out; skipped entirely
     # for unlimited (Free Hit / Wildcard) scenarios.
-    if unlimited:
-        hits = None
-    else:
-        transferred_out = pulp.lpSum(1 - x[pid] for pid in held_ids if pid in by_id)
+    hits = None
+    if not unlimited:
+        kept = {x[pid]: 1 for pid in held_here}
         if max_transfers is not None:
-            prob += transferred_out == max_transfers
-        hits = pulp.LpVariable("hits", lowBound=0, cat="Integer")
-        prob += hits >= transferred_out - free_transfers
+            model.add({v: -1 for v in kept}, "E", max_transfers - len(held_here))
+        hits = model.var("hits", binary=False)
+        model.add({hits: 1, **kept}, "G", len(held_here) - free_transfers)
 
     # Objective: sum of per-GW (starter xP + captain xP again), minus hits.
-    points_terms = []
     for p in players:
-        per_gw = p["perGameweek"]
-        for gw in range(horizon_gws):
-            xp = per_gw[gw]
-            points_terms.append(xp * start[p["id"]][gw])
-            points_terms.append(xp * cap[p["id"]][gw])
-    objective = pulp.lpSum(points_terms)
+        for gw in weeks:
+            xp = p["perGameweek"][gw]
+            model.objective[start[p["id"]][gw]] = xp
+            model.objective[cap[p["id"]][gw]] = xp
     if hits is not None:
-        objective = objective - HIT_COST * hits - HIT_TIEBREAK_EPSILON * hits
+        model.objective[hits] = -HIT_COST - HIT_TIEBREAK_EPSILON
     if retain_bias:
-        objective = objective + retain_bias * pulp.lpSum(
-            x[pid] for pid in held_ids if pid in x
-        )
-    prob += objective
+        for pid in held_here:
+            model.objective[x[pid]] = retain_bias
 
-    status = prob.solve(pulp.PULP_CBC_CMD(msg=False, **_CBC_OPTIONS))
-    if pulp.LpStatus[status] != "Optimal":
+    chosen = model.solve(big=unlimited and horizon_gws > 1)
+    if chosen is None:
         return _infeasible(horizon_gws)
 
-    squad_ids = [pid for pid, var in x.items() if var.value() > 0.5]
-    xi_by_gw = [
-        [pid for pid, var in start.items() if var[gw].value() > 0.5] for gw in range(horizon_gws)
-    ]
-    captain_by_gw = [
-        next(pid for pid, var in cap.items() if var[gw].value() > 0.5) for gw in range(horizon_gws)
-    ]
+    def picked(name: str) -> bool:
+        return chosen.get(name, 0) > 0.5
+
+    squad_ids = [pid for pid in ids if picked(x[pid])]
+    xi_by_gw = [[pid for pid in ids if picked(start[pid][gw])] for gw in weeks]
+    captain_by_gw = [next(pid for pid in ids if picked(cap[pid][gw])) for gw in weeks]
     gross_points = sum(
         by_id[pid]["perGameweek"][gw] for gw in range(horizon_gws) for pid in xi_by_gw[gw]
     ) + sum(by_id[captain_by_gw[gw]]["perGameweek"][gw] for gw in range(horizon_gws))
-    hit_cost_value = int(round(hits.value())) * HIT_COST if hits is not None else 0
+    hit_cost_value = round(chosen.get(hits, 0)) * HIT_COST if hits is not None else 0
     transfers_out = sorted(pid for pid in held_ids if pid not in set(squad_ids))
     transfers_in = sorted(pid for pid in squad_ids if pid not in held_ids)
 
