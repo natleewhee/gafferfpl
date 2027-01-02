@@ -690,7 +690,7 @@
  "rankCalibration": {
   "intercept": 12.2,
   "slope": -0.08,
-  "lastKnownRank": 150000,
+  "lastKnownRank": 150000, "lastKnownEvent": 5,
   "sampleSize": 6
  },
  "threats": [

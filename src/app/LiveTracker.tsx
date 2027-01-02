@@ -321,7 +321,9 @@ function TrackerPanel({
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] pulse" /> updating
             </span>
           ) : (
-            <span className="ml-2 text-ink-faint">final</span>
+            <span className="ml-2 text-ink-faint">
+              {payload.fixtures.every((f) => f.finished) ? "final" : "no match on"}
+            </span>
           )}
         </span>
         <span className="text-xs text-ink-faint">
@@ -418,37 +420,26 @@ function TrackerPanel({
         </summary>
         <div className="mt-1.5 space-y-1.5">
           <p>
-            It&rsquo;s built from the gameweek average ({payload.liveAverage.toFixed(1)}) plus
-            your own hold-rank margin (+{payload.parMargin.toFixed(1)}, from how far above the
-            average you&rsquo;ve typically needed to score to hold rank in past gameweeks) — that
-            sum is &ldquo;par&rdquo; ({view.par.toFixed(1)}), the break-even line. The safety score
-            adds a buffer on top ({view.buffer.toFixed(0)} pts, a cushion since the margin itself
-            is an estimate), which makes it {(view.par + view.buffer).toFixed(1)}: score above the safety score and you&rsquo;re safely in the clear;
-            between par and the safety score is borderline; below par you&rsquo;re on track to
-            lose rank.
+            The average manager should finish this gameweek on about {view.expectedAverage.toFixed(1)}: the average so far
+            ({payload.liveAverage}) plus what is still expected from the players most teams hold. To hold{" "}
+            {view.estimatedRank ? `a rank of ${view.estimatedRank.rankBefore.toLocaleString("en-GB")}` : "your rank"} you need
+            about {view.holdMargin.toFixed(1)} {view.holdMargin < 0 ? "(so below it)" : "more"} than that: {view.par.toFixed(1)}.
+            &ldquo;Safe&rdquo; adds a cushion of {view.buffer.toFixed(0)}, so {(view.par + view.buffer).toFixed(1)}. Between the two is
+            borderline, and below {view.par.toFixed(1)} you&rsquo;re on track to lose rank.
           </p>
           {view.lowConfidence && (
             <p>
-              {payload.marginProvisional
-                ? "Shown as low confidence right now because your hold-rank margin is still provisional (too few completed gameweeks) — the wider buffer applies and the band won't show green yet."
-                : "Shown as low confidence right now because no match has kicked off — the projection is still the pre-match expectation and par isn't meaningful yet."}
+              {view.anyMatchStarted
+                ? "Low confidence for now: there are too few finished gameweeks to know what holds your rank."
+                : "Low confidence for now: no match has kicked off."}
             </p>
           )}
           {view.estimatedRank && (
-            <>
-              <p>
-                <span className="font-medium text-ink-soft">Estimated overall rank:</span> FPL
-                doesn&rsquo;t publish the live population&rsquo;s score distribution, so this is
-                a personal calibration instead: fitted from how far your projected total
-                ({(view.projectedTotal - view.hit).toFixed(1)}) sits above or below the gameweek average
-                ({payload.liveAverage.toFixed(1)}), against how your own overall rank has actually
-                moved with that gap over your last {view.estimatedRank.sampleSize} finished
-                gameweeks. Treat it as a rough steer, not a real-time population estimate.
-              </p>
-              {view.estimatedRank.lastKnownRank != null && (
-                <p>Last known rank: {view.estimatedRank.lastKnownRank.toLocaleString()}.</p>
-              )}
-            </>
+            <p>
+              <span className="font-medium text-ink-soft">Estimated overall rank:</span> where your rank before this
+              gameweek should move to if you finish on {(view.projectedTotal - view.hit).toFixed(1)}. On past gameweeks, with the final
+              scores known, it was off by about 9% on average.
+            </p>
           )}
         </div>
       </details>

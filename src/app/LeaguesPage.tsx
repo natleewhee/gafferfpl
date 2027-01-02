@@ -30,6 +30,8 @@ function LiveCell({ entry }: { entry: LeagueEntryRow }) {
 }
 
 function RankHeader({ league }: { league: NonNullable<LeaguesResponse["league"]> }) {
+  // in a big league the count is only as far as we read, which can be short of your own rank
+  const countKnown = !league.totalEntriesIsFloor || (league.myRank ?? 0) <= league.totalEntries;
   const total = `${league.totalEntries}${league.totalEntriesIsFloor ? "+" : ""}`;
   const scrollToMe = () => {
     document.getElementById(`league-entry-${league.myEntryId}`)?.scrollIntoView({
@@ -40,8 +42,8 @@ function RankHeader({ league }: { league: NonNullable<LeaguesResponse["league"]>
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded bg-white/[0.03] px-2.5 py-2">
       <span className="text-xs text-ink-soft">
-        Your rank: <span className="font-mono font-bold text-[var(--accent)]">#{league.myRank ?? "?"}</span>{" "}
-        of {total}
+        Your rank: <span className="font-mono font-bold text-[var(--accent)]">#{league.myRank ?? "?"}</span>
+        {countKnown && ` of ${total}`}
       </span>
       {league.appendedEntryId != null && (
         <button

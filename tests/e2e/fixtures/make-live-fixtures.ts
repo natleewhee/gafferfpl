@@ -46,7 +46,7 @@ const live: any = { elements: [
 const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 12, 13, 15];
 const picks: any = { picks: order.map((e, i) => ({ element: e, position: i + 1, multiplier: i < 11 ? 1 : 0, is_captain: e === 6, is_vice_captain: e === 7 })) };
 const comp: any = {}; for (let i = 1; i <= 15; i++) comp[String(i)] = { appearance: 1.9, goals: 0.5, assists: 0.3, cleanSheet: 0.8 };
-const inputs: any = { componentXpByElement: comp, parMargin: 4, marginProvisional: false, parBuffer: 6, parBufferProvisional: 10, rankCalibration: { intercept: 12.2, slope: -0.08, lastKnownRank: 150000, sampleSize: 6 } };
+const inputs: any = { componentXpByElement: comp, parMargin: 4, marginProvisional: false, parBuffer: 6, parBufferProvisional: 10, rankCalibration: { intercept: 12.2, slope: -0.08, lastKnownRank: 150000, lastKnownEvent: 5, sampleSize: 6 } };
 const payload = buildLivePayload({ bootstrap, live, fixtures, picks, inputs, gameweek: 6, now: variant === "b" ? "2026-10-11T14:31:00Z" : "2026-10-11T14:30:00Z" } as any);
 return payload;
 }

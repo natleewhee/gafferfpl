@@ -340,6 +340,7 @@ def test_rank_calibration_fits_the_manager_s_own_score_vs_rank_line():
     assert fit["sampleSize"] == 5
     assert fit["lastKnownEvent"] == 5
     assert fit["lastKnownRank"] == current[-1]["overall_rank"]
+    assert fit["recentRanks"] == {str(c["event"]): c["overall_rank"] for c in current[-3:]}
 
 
 def test_rank_calibration_is_none_when_every_gameweek_matched_the_average():
@@ -356,7 +357,7 @@ def test_forecast_carries_the_rank_calibration_field(forecast):
     assert "rankCalibration" in forecast
     fit = forecast["rankCalibration"]
     if fit is not None:
-        assert set(fit) == {"slope", "intercept", "sampleSize", "lastKnownRank", "lastKnownEvent"}
+        assert set(fit) == {"slope", "intercept", "sampleSize", "lastKnownRank", "lastKnownEvent", "recentRanks"}
 
 
 def test_squad_component_breakdown_sums_to_the_target_gameweek_projection(forecast):

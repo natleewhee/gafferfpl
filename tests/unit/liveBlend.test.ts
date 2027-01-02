@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildLivePayload, buildTracker, hasStarted, isFixtureOver, type LivePayload } from "../../src/lib/liveBlend.ts";
+import { expectedAverage, rankBeforeGameweek, buildLivePayload, buildTracker, hasStarted, isFixtureOver, type LivePayload } from "../../src/lib/liveBlend.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const load = (name: string): LivePayload =>
@@ -277,7 +277,10 @@ test("benchCover: a sub shared by two starters is a clash only when the pair can
 });
 
 test("a points hit counts against the safety band and the rank estimate", () => {
-  const p = load("live-b.json"); // a green week, 4.6 above the safe line, before any hit
+  const base = load("live-b.json");
+  // the average set so the week is green, 4.6 above the safe line, before any hit
+  const atAverage = buildTracker(base, null);
+  const p = { ...base, liveAverage: base.liveAverage + atAverage.gapToPar - atAverage.buffer - 4.6 };
   const clean = buildTracker(p, null);
   const hit = buildTracker({ ...p, picks: { ...p.picks, hit: 8 } }, null);
   assert.equal(clean.band, "green");
@@ -285,4 +288,44 @@ test("a points hit counts against the safety band and the rank estimate", () => 
   assert.ok(Math.abs(clean.gapToPar - hit.gapToPar - 8) < 1e-9);
   assert.equal(hit.projectedTotal, clean.projectedTotal); // the screen takes the hit off itself
   assert.ok(hit.estimatedRank!.rank > clean.estimatedRank!.rank);
+});
+
+const fieldPayload = (over: Partial<LivePayload> = {}): LivePayload => {
+  const p = load("live-b.json");
+  return {
+    ...p,
+    liveAverage: 5,
+    eoGroups: { overall: { id: "overall", label: "Overall", gameweek: p.gameweek, n: 500, asOf: null, eo: { "9001": 200, "9002": 100 } } },
+    componentXpByElement: { ...p.componentXpByElement, "9001": { goals: 6 }, "9002": { goals: 3 } },
+    liveByElement: {
+      ...p.liveByElement,
+      9001: { points: 0, minutes: 0, goalsConceded: 0, fixtureStarted: false, fixtureFinished: false, bonusPending: false, breakdown: [] },
+      9002: { points: 2, minutes: 90, goalsConceded: 0, fixtureStarted: true, fixtureFinished: true, bonusPending: false, breakdown: [] },
+    } as LivePayload["liveByElement"],
+    ...over,
+  };
+};
+
+test("the verdict compares a whole-week projection with a whole-week average, not the average so far", () => {
+  const p = fieldPayload();
+  assert.equal(expectedAverage(p, null), 5 + 2 * 6); // the finished player is already in the 5
+  const view = buildTracker(p, null);
+  assert.equal(view.expectedAverage, 17);
+  assert.ok(Math.abs(view.par - (17 + view.holdMargin)) < 1e-9);
+});
+
+test("the expected average: a slow FPL average is topped up, plain ownership is scaled to a team, no group means so far", () => {
+  assert.equal(expectedAverage(fieldPayload({ liveAverage: 0 }), null), 2 + 12);
+  const p = fieldPayload();
+  const proxy = { ...p.eoGroups!.overall!, proxy: true, eo: { "9001": 2400 } };
+  assert.equal(expectedAverage({ ...p, eoGroups: { overall: proxy } }, null), 5 + 12 * 6);
+  assert.equal(expectedAverage({ ...p, eoGroups: undefined }, null), 5);
+});
+
+test("the rank estimate starts from the rank before this gameweek, not the one still moving", () => {
+  const cal = { slope: 0, intercept: 0, sampleSize: 6, lastKnownRank: 999, lastKnownEvent: 19, recentRanks: { "17": 300_000, "18": 200_000, "19": 999 } };
+  assert.equal(rankBeforeGameweek(cal, 19), 200_000);
+  assert.equal(rankBeforeGameweek({ ...cal, recentRanks: undefined }, 20), 999);
+  assert.equal(rankBeforeGameweek({ ...cal, recentRanks: undefined }, 19), null);
+  assert.equal(rankBeforeGameweek(cal, 2), null);
 });

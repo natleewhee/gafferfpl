@@ -811,6 +811,13 @@ def rank_calibration(
         "sampleSize": n,
         "lastKnownRank": last.get("overall_rank"),
         "lastKnownEvent": last.get("event"),
+        # The Live tab starts its rank estimate from the rank before the week being played. During a
+        # week the last row is that week itself, still moving, so it needs the one before.
+        "recentRanks": {
+            str(e["event"]): e["overall_rank"]
+            for e in sorted(current, key=lambda e: e.get("event") or 0)[-3:]
+            if e.get("event") and e.get("overall_rank")
+        },
     }
 
 

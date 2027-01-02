@@ -1774,18 +1774,18 @@ test.describe("Tab transitions", () => {
 
 test.describe("Rolling rank", () => {
   test("the estimated rank rolls to its new value when a poll changes it", async ({ page }) => {
-    const calibration = (intercept: number) => ({ slope: -0.08, intercept, sampleSize: 6, lastKnownRank: 90000, lastKnownEvent: 9 });
-    let intercept = 11.5;
+    const calibration = (rank: number) => ({ slope: -0.08, intercept: 11, sampleSize: 6, lastKnownRank: rank, lastKnownEvent: 5 });
+    let rankBefore = 90000;
     await page.route("**/api/live*", (route) => {
       const body = JSON.parse(fixture("live-a.json"));
-      body.rankCalibration = calibration(intercept);
+      body.rankCalibration = calibration(rankBefore);
       return route.fulfill({ contentType: "application/json", body: JSON.stringify(body) });
     });
     await page.goto("/?tab=live");
     const rank = page.getByTestId("rolling-number");
     await expect(rank).toBeVisible();
     const before = Number(await rank.getAttribute("data-value"));
-    intercept = 10.8; // a better projected rank
+    rankBefore = 60000; // a better projected rank
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect.poll(async () => Number(await rank.getAttribute("data-value"))).toBeLessThan(before);
     const after = Number(await rank.getAttribute("data-value"));
@@ -2248,9 +2248,9 @@ test.describe("What could still move your rank", () => {
     const details = page.getByTestId("live-panel").locator("details", { hasText: /worked out/ });
     await expect(details).toHaveCount(1);
     await details.locator("summary").click();
-    await expect(details).toContainText("par");
+    await expect(details).toContainText("The average manager should finish this gameweek on about");
+    await expect(details).toContainText("To hold a rank of 150,000 you need");
     await expect(details).toContainText("Estimated overall rank:");
-    await expect(details).toContainText("Last known rank: 150,000");
   });
 
   test("with no ownership data the not-owned lines disappear and your own still show", async ({ page }) => {
