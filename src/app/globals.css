@@ -431,6 +431,15 @@ h3 {
   animation: hud-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* a goal banner drops in from under the tab bar */
+@keyframes banner-drop {
+  from { opacity: 0; transform: translateY(-24px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.banner-in {
+  animation: banner-drop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* live pulse dot */
 @keyframes hud-pulse {
   0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--accent-glow); }
@@ -558,6 +567,7 @@ h3 {
 
 @media (prefers-reduced-motion: reduce) {
   .rise,
+  .banner-in,
   .pulse,
   .live-glow,
   .live-glow-shirt,

@@ -49,7 +49,7 @@ export default function AboutSheet({
             <li>Your team ID, in a cookie in this browser for 180 days, so the app opens on your team.</li>
             <li>
               In this browser only: your display choices (2D or 3D pitch, ball passing, photos or shirts, the league
-              you last opened, the leagues you watch live), the squads in those leagues this gameweek, the mate you last compared yourself with, this gameweek&apos;s live match events and
+              you last opened, the leagues you watch live, whether goal alerts are on), the squads in those leagues this gameweek, the mate you last compared yourself with, this gameweek&apos;s live match events and
               recently used recap captions, the transfers you plan for another team&apos;s squad (cleared at each
               deadline), a short record of your last visit&apos;s forecast so the app can say
               what changed, and a saved copy of your latest forecast (the last two teams you looked up) so the app

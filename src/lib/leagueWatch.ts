@@ -46,6 +46,8 @@ export type LeagueEffect = {
   gain: string[];
   lose: string[];
   rivals: number;
+  /** you or someone in the league has the player */
+  held: boolean;
 };
 
 /** First names, with the last initial where two share one. */
@@ -67,6 +69,7 @@ export function leagueEffect(e: Pick<SwingEvent, "playerId" | "points" | "mult">
     gain: names(1),
     lose: names(-1),
     rivals: managers.length,
+    held: e.mult !== 0 || managers.some((m) => (m.mult[String(e.playerId)] ?? 0) > 0),
   };
 }
 
@@ -106,5 +109,42 @@ export function leagueStanding(
   return {
     points: myLivePoints(mult, live) - hit - groupLiveAverage(league.eo, live, league.avgHit ?? 0),
     toPlay: waiting(mult) - theirs,
+  };
+}
+
+export type AlertLine = { key: string; name: string; label: string; points: number; effects: LeagueEffect[] };
+export type Alert<L extends AlertLine = AlertLine> = { key: string; lines: L[]; moves: boolean };
+
+const biggest = (l: AlertLine) => l.effects.reduce((m, x) => (Math.abs(x.impact) > Math.abs(m) ? x.impact : m), 0);
+
+/** What to pop up for the events of a poll: one each for those that move you, the biggest first, then the
+ * ones that don't, together. */
+export function alertsFor<L extends AlertLine>(lines: L[]): Alert<L>[] {
+  const movers = lines.filter((l) => l.effects.some(matters)).sort((a, b) => Math.abs(biggest(b)) - Math.abs(biggest(a)));
+  const rest = lines.filter((l) => !l.effects.some(matters)).sort((a, b) => b.points - a.points); // a goal before its assist
+  return [
+    ...movers.map((l) => ({ key: l.key, lines: [l], moves: true })),
+    ...(rest.length ? [{ key: rest.map((l) => l.key).join("+"), lines: rest, moves: false }] : []),
+  ];
+}
+
+/** Whether the alert is good (1), bad (-1) or nothing much (0) for you, by its biggest swing. */
+export function alertTone(a: Alert): 1 | 0 | -1 {
+  const n = a.moves ? biggest(a.lines[0]) : 0;
+  return Math.abs(n) < 0.05 ? 0 : n > 0 ? 1 : -1;
+}
+
+/** Under events that move nobody: nobody has the player, or you all have him equally. */
+export const noMoveText = (lines: AlertLine[]): string =>
+  lines.some((l) => l.effects.some((x) => x.held)) ? "No change in your leagues." : `None of you have ${lines.length > 1 ? "them" : "him"}.`;
+
+/** The same alert as plain text, for a desktop notification. */
+export function alertText(a: Alert): { title: string; body: string } {
+  const signed = (n: number, dp: number) => `${n < 0 ? "\u2212" : "+"}${Math.abs(n).toFixed(dp)}`;
+  return {
+    title: a.lines.map((l) => `${l.name} ${l.label}${a.moves ? ` ${signed(l.points, 0)}` : ""}`).join(", "),
+    body: a.moves
+      ? a.lines[0].effects.filter(matters).map((x) => `${x.label} ${signed(x.impact, 1)}: ${effectText(x)}`).join("\n")
+      : noMoveText(a.lines),
   };
 }
