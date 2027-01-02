@@ -207,7 +207,7 @@ function TransferPairs({
         <div key={`${out.id}-${in_.id}`} className="space-y-0.5">
           {/* out → in in three columns: the arrows line up down the card, and at 360px a long
               name shortens instead of the pair breaking across two lines (21 Dec audit) */}
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1.5 text-xs" data-testid="transfer-pair">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1 text-xs" data-testid="transfer-pair">
             <SwapPlayer player={out} direction="out" priceMarks={priceMarks} />
             <span className="leading-tight text-ink-faint">
               <span aria-hidden>→</span>

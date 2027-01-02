@@ -512,12 +512,12 @@ def test_build_history_carries_the_gameweek_average_and_highest_when_given_event
     events = [
         {"id": 1, "finished": True, "average_entry_score": 55, "highest_score": 120},
         {"id": 2, "finished": True, "average_entry_score": 48, "highest_score": None},
-        {"id": 3, "finished": False, "average_entry_score": 0},  # still being played: no average yet
+        {"id": 3, "finished": False, "average_entry_score": 0},  # still being played: its points so far are not a result
     ]
     rows = cf.build_history(hist, include_model_record=False, events=events)["gameweeks"]
     assert (rows[0]["average"], rows[0]["highest"]) == (55, 120)
     assert rows[1]["average"] == 48 and "highest" not in rows[1]
-    assert "average" not in rows[2]
+    assert [r["gameweek"] for r in rows] == [1, 2]
     assert "average" not in cf.build_history(hist, include_model_record=False)["gameweeks"][0]
     with_top = cf.build_history(hist, include_model_record=False, events=events, top1k={2: 52.5})["gameweeks"]
     assert with_top[1]["top1k"] == 52.5 and "top1k" not in with_top[0]

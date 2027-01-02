@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     "/api/live": ["data/forecast/**/*", "data/eo/**/*"],
     "/api/league": ["data/forecast/**/*"],
     "/api/league/squad": ["data/forecast/**/*"],
+    "/api/rebuild/due": ["data/forecast/**/*"],
   },
 };
 

@@ -59,6 +59,7 @@ import {
 import { inviteShareData } from "@/lib/invite";
 import { recordError } from "@/lib/errorLog";
 import { clearCachedForecast, readCachedForecast, saveCachedForecast, savedForecastNote } from "@/lib/guestForecastCache";
+import { rebuildDue } from "@/lib/rebuildDue";
 import { STALE_AFTER_HOURS, describeAge, forecastAgeHours, sgDateTime } from "@/lib/time";
 import CaptainShortlist from "./CaptainShortlist";
 import FixtureTicker from "./FixtureTicker";
@@ -843,6 +844,14 @@ export default function AppShell({
   const [forecast, setForecast] = useState<Forecast | null>(null);
   // The owner's forecast as it should be installed: the page's copy, plus the pool once /api/pool answers.
   const ownerForecast = useRef<Forecast>(initialForecast);
+
+  // An out-of-date forecast asks the server to rebuild it. Nothing waits for the answer: the new one
+  // shows up on a later visit, like any rebuild.
+  useEffect(() => {
+    if (!rebuildDue(Date.now(), initialForecast.generatedAt, initialForecast.deadlineTime)) return;
+    fetch("/api/rebuild/due", { method: "POST", keepalive: true }).catch(() => {});
+  }, [initialForecast]);
+
   const [ownerPoolLoaded, setOwnerPoolLoaded] = useState(!poolDeferred);
   useEffect(() => {
     teamIdRef.current = teamId;
