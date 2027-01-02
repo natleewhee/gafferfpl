@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { myMultipliers } from "@/lib/importance";
 import {
@@ -14,11 +14,13 @@ import {
   alertTone,
   alertsFor,
   effectText,
+  feedEvents,
   leagueEffect,
   leagueStanding,
   matters,
   noMoveText,
   parseWatchStore,
+  settledLive,
   type Alert,
   type LeagueEffect,
   type WatchStore,
@@ -34,11 +36,12 @@ import { useWatchedLeagues } from "./useWatchedLeagues";
 /* League feed: what every goal, assist and card in any live match does to you in the leagues you watch.
  * A new one comes up as a banner over whichever tab is open; the card keeps them all. */
 
-const SHOWN = 4;
+const SHOWN = 6;
 const BANNER_MS = 8_000;
 /** A busy minute can bring several: the biggest go first, and any still waiting after this are left to the feed. */
 const QUEUE_MS = 40_000;
 const MAX_NOTIFICATIONS = 4;
+const WIDE_GRID = "lg:grid lg:grid-cols-[var(--feed-columns)] lg:items-baseline lg:gap-x-4 lg:space-y-0";
 
 export type WatchPlayer = { id: number; webName: string; team: string | null };
 type Queued = SwingEvent & { seenAt: number };
@@ -73,12 +76,12 @@ export default function LeagueWatch({
     setSeen(payload.generatedAt);
     const next = advanceStore(
       store,
-      { gameweek: payload.gameweek, generatedAt: payload.generatedAt, live: payload.liveByElement },
+      { gameweek: payload.gameweek, generatedAt: payload.generatedAt, live: settledLive(payload.liveByElement) },
       mult,
       null,
       { keep: FEED_EVENTS, max: WATCH_MAX_EVENTS },
     );
-    setStore({ ...next, at: payload.generatedAt });
+    setStore({ ...next, at: payload.generatedAt, settled: true });
     const pollAt = Date.parse(payload.generatedAt);
     if (leagues.ids.length && store && pollAt - Date.parse(store.at) <= BANNER_MAX_GAP_MS) {
       const known = new Set(store.events.map((e) => e.key)); // a reload can be handed the same poll again
@@ -137,12 +140,16 @@ export default function LeagueWatch({
   }, [fresh, ready, alerts]);
 
   const lines = store && store.gw === payload.gameweek
-    ? [...store.events]
+    ? feedEvents(store.events)
         .reverse()
+        .filter((e) => e.big || groups.some((g) => matters(leagueEffect(e, g))))
         .map(lineOf)
-        .filter((l): l is Line => l != null && (BANNER_EVENTS.has(l.e.identifier) || l.effects.some(matters)))
+        .filter((l): l is Line => l != null)
     : [];
   const shown = all ? lines : lines.slice(0, SHOWN);
+
+  // on a wide screen each league is a column, under its name and your score against it
+  const columns = { "--feed-columns": `minmax(0,1.3fr) repeat(${groups.length}, minmax(0,1fr))` } as CSSProperties;
 
   const openPicker = () => {
     setPicking((p) => !p);
@@ -212,14 +219,14 @@ export default function LeagueWatch({
             </p>
           )}
           {groups.length > 0 && (
-            <div data-testid="league-feed-standing" className="space-y-0.5">
+            <div data-testid="league-feed-standing" className={`space-y-0.5 ${WIDE_GRID}`} style={columns}>
             <p className="text-xs text-ink-faint">You vs each league&rsquo;s average</p>
-            <ul className="space-y-0.5">
+            <ul className="space-y-0.5 lg:contents">
               {groups.map((g, i) => {
                 const s = leagueStanding(mult, view.hit, g, payload.liveByElement);
                 return (
-                  <li key={i} className="flex items-baseline justify-between gap-2 text-xs text-ink-soft">
-                    <span className="truncate font-medium text-ink">{g.label}</span>
+                  <li key={i} className="flex items-baseline justify-between gap-2 text-xs text-ink-soft lg:block">
+                    <span className="truncate font-medium text-ink lg:block">{g.label}</span>
                     <span className="shrink-0">
                       <span className={`font-mono font-semibold ${tone(s.points)}`}>{signedPts(s.points)}</span> pts, {signedPts(s.toPlay)} to play
                     </span>
@@ -235,12 +242,12 @@ export default function LeagueWatch({
           {groups.length > 0 && lines.length > 0 && (
             <ul className="divide-y divide-line border-t border-line">
               {shown.map((l) => (
-                <li key={l.e.key} className="py-1.5" data-testid="league-feed-row">
+                <li key={l.key} className={`py-1.5 ${WIDE_GRID}`} style={columns} data-testid="league-feed-row">
                   <p className="flex items-baseline gap-2 text-xs">
                     <span className="shrink-0 font-mono text-ink-faint">{clockTime(l.e.at)}</span>
                     <EventTitle line={l} />
                   </p>
-                  {l.effects.some(matters) ? <Effects line={l} /> : <p className="text-xs text-ink-faint">{noMoveText([l])}</p>}
+                  {l.effects.some(matters) ? <Effects line={l} columns /> : <p className="text-xs text-ink-faint lg:col-[2/-1]">{noMoveText([l])}</p>}
                 </li>
               ))}
             </ul>
@@ -290,18 +297,25 @@ function EventTitle({ line: { e, name, club } }: { line: Line }) {
   );
 }
 
-function Effects({ line }: { line: Line }) {
+/** One line per league it moves you in. `columns`: on a wide screen every league keeps its column instead. */
+function Effects({ line, columns = false }: { line: Line; columns?: boolean }) {
   return (
-    <ul>
-      {line.effects.map((x, i) => (
-        <li key={i} className="flex items-baseline gap-2 text-xs leading-snug text-ink-soft">
-          <span className={`w-10 shrink-0 text-right font-mono font-semibold ${tone(x.impact)}`}>{signedPts(x.impact)}</span>
-          <span className="min-w-0">
-            {line.effects.length > 1 && <span className="text-ink">{x.label}: </span>}
-            {effectText(x)}
-          </span>
-        </li>
-      ))}
+    <ul className={columns ? "lg:contents" : undefined}>
+      {line.effects.map((x, i) =>
+        matters(x) ? (
+          <li key={i} className="flex items-baseline gap-2 text-xs leading-snug text-ink-soft">
+            <span className={`w-10 shrink-0 text-right font-mono font-semibold ${columns ? "lg:w-auto" : ""} ${tone(x.impact)}`}>{signedPts(x.impact)}</span>
+            <span className="min-w-0">
+              {line.effects.length > 1 && <span className={`text-ink ${columns ? "lg:sr-only" : ""}`}>{x.label}: </span>}
+              {effectText(x)}
+            </span>
+          </li>
+        ) : columns ? (
+          <li key={i} aria-hidden className="hidden text-xs text-ink-faint lg:block">
+            &ndash;
+          </li>
+        ) : null,
+      )}
     </ul>
   );
 }
