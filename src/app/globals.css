@@ -16,6 +16,11 @@
 :root {
   color-scheme: dark;
 
+  /* the faces from layout.tsx; the -ext family is first but only holds letters past basic Latin */
+  --font-ui: var(--font-ui-ext), var(--font-ui-latin);
+  --font-display-face: var(--font-ui);
+  --font-data: var(--font-data-ext), var(--font-data-latin);
+
   /* raw palette */
   --bg-0: #0a1120;
   --bg-1: #0e1628;
