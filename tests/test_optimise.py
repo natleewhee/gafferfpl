@@ -441,3 +441,31 @@ def test_dropping_beaten_players_never_changes_the_best_total(monkeypatch, seed)
     monkeypatch.setattr(optimise, "without_dominated", lambda players, *_, **__: players)
     full = [solve_squad(pool, **c) for c in calls]
     assert [(r.feasible, r.net_points, r.hit_cost) for r in short] == [(r.feasible, r.net_points, r.hit_cost) for r in full]
+
+
+def test_model_file_is_the_one_pulp_writes(tmp_path):
+    # the column order decides which of two equal squads CBC returns, so it has to match exactly
+    import pulp
+
+    from engine.cbc import Model
+
+    prob = pulp.LpProblem("m", pulp.LpMaximize)
+    a, b, unused = (pulp.LpVariable(n, cat="Binary") for n in ("x_2", "x_10", "cap_1"))
+    hits = pulp.LpVariable("hits", lowBound=0, cat="Integer")
+    prob += a + b + unused == 2
+    prob += a <= b
+    prob += hits >= a - 1
+    prob += 1.5 * a + 2.25 * b - 4.01 * hits
+    prob.writeMPS(str(tmp_path / "m.mps"), rename=True)
+
+    model = Model()
+    for name in ("x_2", "x_10", "cap_1"):
+        model.var(name)
+    model.var("hits", binary=False)
+    model.add({"x_2": 1, "x_10": 1, "cap_1": 1}, "E", 2)
+    model.add({"x_2": 1, "x_10": -1}, "L", 0)
+    model.add({"hits": 1, "x_2": -1}, "G", -1)
+    model.objective = {"x_2": 1.5, "x_10": 2.25, "hits": -4.01, "cap_1": 0}
+    assert model.text()[0] == (tmp_path / "m.mps").read_text()
+    chosen = model.solve()
+    assert {name for name, value in chosen.items() if value > 0.5} == {"x_2", "x_10"}

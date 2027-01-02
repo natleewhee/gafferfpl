@@ -1104,13 +1104,16 @@ def build_scenarios(
         scenarios_for_horizon.sort(key=lambda s: s["netPoints"], reverse=True)
         by_horizon[str(horizon)] = top_scenarios(scenarios_for_horizon)
 
-    free_hit = None
-    if chips_available["freeHit"]:
+    def rebuild(horizon: int) -> dict | None:
+        """The best whole new squad over ``horizon`` gameweeks."""
         result = solve_squad(
-            pool, held=[], bank=total_budget, free_transfers=0, horizon_gws=1, unlimited=True
+            pool, held=[], bank=total_budget, free_transfers=0, horizon_gws=horizon, unlimited=True
         )
-        if result.feasible:
-            free_hit = _scenario_to_dict(result, pool_by_id, target_gw)
+        return _scenario_to_dict(result, pool_by_id, target_gw) if result.feasible else None
+
+    # a Free Hit and a one-week Wildcard are the same squad: solved once
+    one_week = rebuild(1) if any(chips_available.values()) else None
+    free_hit = one_week if chips_available["freeHit"] else None
 
     fh_last = next(
         (r.get("expiresGw") for r in chip_status or [] if r["name"] == "freehit" and r["availableNow"]), None
@@ -1136,11 +1139,9 @@ def build_scenarios(
     wildcard_by_horizon: dict[str, dict] = {}
     if chips_available["wildcard"]:
         for horizon in (1, 3, 5, 7):
-            result = solve_squad(
-                pool, held=[], bank=total_budget, free_transfers=0, horizon_gws=horizon, unlimited=True
-            )
-            if result.feasible:
-                wildcard_by_horizon[str(horizon)] = _scenario_to_dict(result, pool_by_id, target_gw)
+            squad = one_week if horizon == 1 else rebuild(horizon)
+            if squad:
+                wildcard_by_horizon[str(horizon)] = squad
 
     # A week-by-week transfer plan (KTD-plan): unlike byHorizon's single
     # up-front decision, this lets FT get spent unevenly across the window
