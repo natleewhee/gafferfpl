@@ -352,7 +352,7 @@ export default function Pitch({
                 onClick={() => setGwIdx(i)}
                 className={`shrink-0 rounded-xl border px-3 py-1.5 text-left transition ${
                   on
-                    ? "border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]"
+                    ? "border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-[var(--chosen)]"
                     : "border-line hover:border-border-strong"
                 }`}
               >
@@ -543,7 +543,7 @@ export default function Pitch({
         </div>
 
         {isTargetGw && (
-          <details className="group border-t border-line">
+          <details className="border-t border-line">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
               <FoldArrow /> Why this XI?
             </summary>

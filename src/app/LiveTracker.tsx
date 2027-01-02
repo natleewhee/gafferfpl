@@ -425,7 +425,7 @@ function TrackerPanel({
 
       {!vsCardShown && <StillToPlayCard view={view} lines={threatLines} />}
 
-      <details className="group text-xs text-ink-faint">
+      <details className="text-xs text-ink-faint">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-medium text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
           <FoldArrow /> How {view.estimatedRank ? "are the safety score and rank" : "is the safety score"} worked out?
         </summary>

@@ -218,7 +218,7 @@ export default function ReplaceSheet({
             onClick={() => setHorizon(h.value)}
             className={`h-8 rounded-full border px-3 text-xs font-semibold transition-colors ${
               horizon === h.value
-                ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent)]"
+                ? "border-[var(--accent)] bg-[var(--chosen)] text-[var(--accent)]"
                 : "border-line text-ink-soft hover:border-border-strong"
             }`}
           >
@@ -230,7 +230,7 @@ export default function ReplaceSheet({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search a name…"
-        className="mt-2 w-full rounded-lg border border-line bg-[var(--bg-2)] px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none"
+        className="mt-2 w-full rounded-lg border border-line bg-[var(--bg-2)] px-3 py-2 text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none"
       />
       <ul className="mt-2 max-h-[44vh] divide-y divide-[var(--line)] overflow-y-auto">
         {options.map((o) => {

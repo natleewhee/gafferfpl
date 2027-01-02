@@ -23,7 +23,7 @@ type Props = {
 };
 
 const fieldClass =
-  "mt-1 w-full rounded-lg border border-line bg-[var(--bg-2)] px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent)_30%,transparent)]";
+  "mt-1 w-full rounded-lg border border-line bg-[var(--bg-2)] px-3 py-2 text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent)_30%,transparent)]";
 
 export default function TransferForm({ squad, allPlayers, bank, bankNote, pending, onPendingChange, store }: Props) {
   const [outId, setOutId] = useState<number | "">("");

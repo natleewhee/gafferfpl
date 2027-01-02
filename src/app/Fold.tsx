@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
 /** The one "opens below" arrow: points right when closed, down when open, always before the title.
- * Inside a <details className="group"> it turns by itself; a button-driven card passes `open`. */
+ * In a <summary> it turns with its own <details>, never an outer one; a button-driven card passes `open`. */
 export function FoldArrow({ open }: { open?: boolean }) {
   return (
     <span
       aria-hidden
-      className={`inline-block shrink-0 text-[12px] text-ink-faint transition-transform group-open:rotate-90 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
+      className={`inline-block shrink-0 text-[12px] text-ink-faint transition-transform [details[open]>summary_&]:rotate-90 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
     >
       &#9656;
     </span>
@@ -27,7 +27,7 @@ export function Fold({
   children: ReactNode;
 }) {
   return (
-    <details className="panel group p-3" data-testid={testId}>
+    <details className="panel p-3" data-testid={testId}>
       <summary className="-my-3 flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
         <span className="flex shrink-0 items-center gap-1.5">
           <FoldArrow />

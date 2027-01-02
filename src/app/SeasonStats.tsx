@@ -159,7 +159,7 @@ export default function SeasonStats({
       )}
 
       {c && weeks.length > 0 && (
-        <details className="group mt-3 border-t border-line" data-testid="season-captains">
+        <details className="mt-3 border-t border-line" data-testid="season-captains">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-1.5"><FoldArrow /><span className="eyebrow">Captain each GW</span></span>
             <span className="text-xs text-ink-soft">

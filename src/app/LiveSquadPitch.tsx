@@ -74,14 +74,11 @@ function PlayerToken({ row, bench = false, diff = false }: { row: LeagueSquadRow
         </span>
         {row.subbedIn && <span className="chip chip-accent !py-0 text-[9px]">▲</span>}
       </span>
-      {row.status === "playing" && (
-        <span className="font-mono text-[10px] font-bold text-[var(--accent)]">{row.minutes}&prime;</span>
-      )}
-      {showRemaining && !row.noBakedXp && (
-        <span className="font-mono text-[10px] tabular-nums text-[var(--accent)]">
-          +{row.remainingXp.toFixed(1)}
-        </span>
-      )}
+      {/* always one line, empty or not, so the fixtures in a row stay level */}
+      <span className="min-h-[15px] whitespace-nowrap font-mono text-[10px] leading-[15px] tabular-nums text-[var(--accent)]">
+        {row.status === "playing" && <b>{row.minutes}&prime;</b>}
+        {showRemaining && !row.noBakedXp && ` +${row.remainingXp.toFixed(1)}`}
+      </span>
       <span className="text-[9px] text-ink-faint [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
         {row.opponent ?? "\u2014 blank \u2014"}
       </span>
@@ -120,7 +117,7 @@ export default function LiveSquadPitch({
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="card-title">
-            LIVE · GW{data.gameweek}
+            Live · GW{data.gameweek}
           </h2>
           <p className="eyebrow mt-0.5">{heading ?? "their actual team, not a forecast"}</p>
         </div>

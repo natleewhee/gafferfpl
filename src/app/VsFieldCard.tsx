@@ -213,7 +213,7 @@ export default function VsFieldCard({
           </div>
 
           {/* one row for the detail: every group's average, the rest of the players, and what moved you */}
-          <details className="group -mb-1 border-t border-line text-xs text-ink-faint" data-testid="vs-all">
+          <details className="-mb-1 border-t border-line text-xs text-ink-faint" data-testid="vs-all">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-medium text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden"><FoldArrow /> All players and swings</summary>
             <div className="space-y-3 pb-1">
               <p className="font-mono text-xs font-semibold text-ink-soft" data-testid="vs-line">

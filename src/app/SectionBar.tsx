@@ -178,7 +178,7 @@ export default function SectionBar({ sections, label }: { sections: Section[]; l
               className="min-h-11 rounded-full px-2.5 text-xs font-semibold"
               style={
                 current === s.id
-                  ? { color: "var(--accent)", background: "color-mix(in srgb, var(--accent) 22%, transparent)" }
+                  ? { color: "var(--accent)", background: "var(--chosen)" }
                   : { color: "var(--ink-soft)" }
               }
               aria-current={current === s.id ? "location" : undefined}

@@ -12,7 +12,7 @@ const files = (readdirSync(ROOT, { recursive: true }) as string[])
   .map((f) => ({ f, lines: readFileSync(join(ROOT, f), "utf8").split("\n") }));
 
 const RULES: { name: string; bad: RegExp; instead: string; allow?: string[] }[] = [
-  { name: "no gradient fills on controls", bad: /from-\[var\(--accent\)\]|linear-gradient\([^)]*var\(--accent\)/, instead: "flat var(--accent), or the 22% accent tint for a secondary choice" },
+  { name: "no gradient fills on controls", bad: /from-\[var\(--accent\)\]|linear-gradient\([^)]*var\(--accent\)/, instead: "flat var(--accent), or var(--chosen) for a secondary choice" },
   { name: "no glowing text or buttons", bad: /text-shadow:[^;]*glow|shadow-\[[^\]]*accent-glow/, instead: "colour and weight; a glow means a player is in play" },
   { name: "sentence case", bad: /text-transform:\s*uppercase|["'` ]uppercase["'` ]|tracking-\[0\.1\d*em\]/, instead: ".card-title or .eyebrow", allow: ["DeadlineBanner.tsx"] },
   { name: "name what animates", bad: /transition-all|transition:\s*all/, instead: "transition-colors, transition-transform or transition-opacity" },

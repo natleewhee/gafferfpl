@@ -20,15 +20,16 @@ can't be seen from the code. Types, lint and tests already cover the rest.
 ## Design
 
 - **One solid control per screen:** the main tab bar. Every other choice (Now/Next, sections, gameweeks,
-  Photos/Shirts) uses the 22% accent tint. A main action button is flat `--accent` with `--bg-0` text.
+  Photos/Shirts) uses `--chosen`, a soft accent tint. A main action button is flat `--accent` with `--bg-0` text.
 - **Colour means something:** green is up or good, amber is down, red is danger, cyan is the model and what
   is selected. A glow means a player is in play. Never colour alone: keep the sign, word or icon.
 - **Headings are sentence case** in the reading face: `.card-title` for a card, `.eyebrow` for a label on a
   row, a fold or a number. Mono is for numbers. Heading levels don't skip.
-- **Anything that opens** has `FoldArrow` before its title, and its answer visible while closed.
+- **Cards and rows that open** have `FoldArrow` before the title, with the answer visible while closed. `Note`
+  (an explanation) has its ⓘ instead; menus and "N earlier" keep a trailing arrow.
 - **Touch:** 44px tap area (`.hit-44` when it must look smaller), 16px text in fields.
 - **Motion** shows a change; it uses transform or opacity and stops under `prefers-reduced-motion`.
-- **Text** is 14px or more, except on the pitch, whose tags have their own sizes.
+- **Text** is 14px. Chips and short table figures go down to 12px; pitch tags have their own sizes.
 - Emoji stay where they are the content (trophies, match events), not as icons for controls.
 
 `tests/unit/designRules.test.ts` checks the ones a text search can.

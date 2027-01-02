@@ -428,7 +428,7 @@ function TransferScenarioCard({
         </div>
       )}
       {scenario.weeks.length > 1 && (
-        <details className="group border-t border-line">
+        <details className="border-t border-line">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-ink-soft [&::-webkit-details-marker]:hidden">
             <FoldArrow /> Show my squad over these {scenario.weeks.length} GWs
           </summary>
@@ -838,7 +838,7 @@ function ChipToggle({
           {wildcard && (
             <ChipCard
               key={wildcardHorizon}
-              title={`WILDCARD — ${wildcardHorizon} GW`}
+              title={`Wildcard · ${wildcardHorizon} GW`}
               scenario={wildcard}
               baselineNetPoints={rollForWildcardHorizon}
               poolById={poolById}
@@ -1084,7 +1084,8 @@ function FreeTransferNote({ freeTransfers }: { freeTransfers: ScenariosData["fre
   }
   return (
     <details className="px-1 text-xs text-ink-faint" data-testid="ft-derivation">
-      <summary className="flex min-h-[44px] cursor-pointer items-center gap-1">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
+        <FoldArrow />
         <span className="font-semibold text-ink-soft">{freeTransfers.value} FT</span>
         <span>· how is this counted?</span>
       </summary>

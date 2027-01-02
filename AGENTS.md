@@ -19,7 +19,7 @@ or a model change: it lists what was decided against and what was tried and fail
 | Types, lint | `npm run typecheck`, `npm run lint` | |
 | App logic | `npm run test:unit` | seconds |
 | Forecast | `python -m pytest -q` | needs `pip install -r requirements.txt && pip install -e .` |
-| Screens | `npm run test:e2e -- <file>` | builds first; run only the files you touched, then all once at the end |
+| Screens | `npm run test:e2e -- <file>` | builds first, unless a server is already on port 3123: it tests that one, so stop it. Run the files you touched, then all once at the end |
 
 When something fails:
 
@@ -30,5 +30,5 @@ When something fails:
 - **A browser test times out on the 3D pitch:** set `fpl-pitch-view` to `2d` and `__gafferSkipFrameCheck`, as
   `tests/e2e/app.spec.ts` does.
 
-Files under `data/` are written by the nightly job, so don't edit them by hand. The exceptions are `data/overrides/`,
-`data/kits.json` and `data/appearance/overrides.json`.
+Files under `data/` are written by scripts, most of them nightly, so don't edit them by hand. The exceptions are
+`data/overrides/`, `data/kits.json` and `data/appearance/overrides.json`.

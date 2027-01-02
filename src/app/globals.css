@@ -2,7 +2,7 @@
 
 /*
   Dark "data desk" theme (Dec 2026, Nat's pick): navy surfaces, a cyan accent,
-  Space Grotesk for reading and headings, JetBrains Mono for numbers and labels.
+  Space Grotesk for reading and headings, JetBrains Mono for numbers.
   Was the green "match-centre HUD" with a condensed broadcast face.
 
   Dark "match-centre HUD" theme. One committed theme, not light+dark: every
@@ -44,6 +44,7 @@
   --accent: #38d3ff; /* cyan — model / positive */
   --accent-2: #35e0a1; /* spring green — secondary highlight (hauls, swaps, the rank line); was cyan, now the accent */
   --accent-glow: rgba(56, 211, 255, 0.28);
+  --chosen: color-mix(in srgb, var(--accent) 22%, transparent); /* the selected one of a few choices */
   --danger: #fb7185;
   --warn: #ffb547;
   /* deltas (Data desk step 2): one rule everywhere, good = green up, bad = amber down */
@@ -163,7 +164,7 @@ textarea {
   background-color: var(--bg-2);
   color: var(--text);
   border-color: var(--border);
-  font-size: 16px; /* iPhone Safari zooms the whole page into any field smaller than this */
+  font-size: 16px; /* iPhone Safari zooms the whole page into any field smaller than this; beats text-* classes */
 }
 select:disabled,
 input:disabled {
@@ -286,7 +287,7 @@ h3 {
 }
 .segment button[data-active="true"] {
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: var(--chosen);
 }
 /* The main tab bar is the one solid control on a screen; every choice under it is the tint above,
    so it is clear which row moves you around the app and which only changes the card. */
@@ -319,7 +320,7 @@ h3 {
   left: 3px;
   width: calc(50% - 4px);
   border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: var(--chosen);
 }
 /* it only slides once the viewer has switched: on load it is simply where the page opened */
 .team-mode-thumb[data-moved] {
