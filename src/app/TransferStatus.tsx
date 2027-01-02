@@ -83,7 +83,7 @@ export default function TransferStatus({
       const r = await rebuildNow();
       if (r.rebuild === "scheduled") {
         // nothing started (no token, or GitHub refused): say so rather than show "rebuilding"
-        setNote(r.hint ?? "Couldn't start a rebuild; the daily run (11:00 SGT) will pick it up.");
+        setNote(r.hint ?? "Couldn't start a rebuild; the next automatic one will pick it up.");
       } else {
         setNote(null);
         setRun({ status: "queued", startedAt: new Date().toISOString(), finishedAt: null });

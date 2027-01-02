@@ -1,0 +1,47 @@
+name: Check whether a rebuild is due
+
+# Starts snapshot.yml soon after a deadline, more often in the day before one, and when the forecast
+# is nearly a day old. Kept apart from snapshot.yml on purpose: the app reads that workflow's latest
+# run to say "rebuilding" or "failed", and a check waiting in its queue could push out a saved
+# transfer's rebuild.
+on:
+  schedule:
+    # GitHub skips many scheduled runs, so ask often: a check takes seconds.
+    - cron: "11,41 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: write # to start snapshot.yml
+
+concurrency:
+  group: rebuild-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUNS: repos/${{ github.repository }}/actions/workflows/snapshot.yml
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          sparse-checkout: |
+            scripts
+            data/forecast
+            data/bootstrap-static
+
+      - name: Decide
+        id: decide
+        run: |
+          LAST_RUN="$(gh api "${RUNS}/runs?per_page=1&branch=${BRANCH}" --jq '.workflow_runs[0] | {status, conclusion, created_at}')"
+          export LAST_RUN
+          python3 scripts/rebuild_due.py
+
+      - name: Start the rebuild
+        if: steps.decide.outputs.due == 'true'
+        run: gh api -X POST "${RUNS}/dispatches" -f ref="${BRANCH}"

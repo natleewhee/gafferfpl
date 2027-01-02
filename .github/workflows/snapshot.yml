@@ -2,7 +2,8 @@ name: Snapshot FPL data
 
 on:
   schedule:
-    # 03:00 UTC daily = 11:00 SGT. Cheap, and gives the season a full daily history
+    # 03:00 UTC daily, though GitHub often starts it 6-8 hours late; rebuild-check.yml starts the
+    # runs that matter around a deadline. Cheap, and gives the season a full daily history
     # instead of just the weekly cadence the rest of the plan uses.
     - cron: "0 3 * * *"
   workflow_dispatch: {}

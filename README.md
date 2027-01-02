@@ -106,8 +106,9 @@ token scoped to `natleewhee/gafferfpl` with **Contents: read and write**
 and **Actions: read and write** permissions. Contents lets the app save a
 transfer; Actions lets it start a forecast rebuild straight away (after a
 saved transfer, and from the "Rebuild now" button on the Squad tab). Without
-Actions the app still saves, but the squad only updates at the daily 03:00 UTC
-rebuild, and the app says so. Optionally set `FPL_REPO_BRANCH` if the app should commit to a
+Actions the app still saves, but the squad only updates at the next automatic
+rebuild, and the app says so. Those are started by `rebuild-check.yml`: soon after a
+deadline, more often in the day before one, and otherwise about once a day. Optionally set `FPL_REPO_BRANCH` if the app should commit to a
 branch other than `main` (defaults to `main`).
 
 ## Local development

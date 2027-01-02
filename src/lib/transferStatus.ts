@@ -46,7 +46,7 @@ export const STATE_COPY: Record<TransferState, { short: string; long: string; to
   "in-forecast": { short: "in forecast", long: "In the forecast", tone: "accent" },
   rebuilding: { short: "rebuilding…", long: "Rebuilding the forecast (about 2 minutes)", tone: "warn" },
   rebuilt: { short: "rebuilt · reload", long: "Rebuilt: reload to see it", tone: "warn" },
-  failed: { short: "rebuild failed", long: "The rebuild failed: retry, or it waits for the daily run (11:00 SGT)", tone: "danger" },
+  failed: { short: "rebuild failed", long: "The rebuild failed: retry, or it waits for the next automatic one", tone: "danger" },
   waiting: { short: "waiting for rebuild", long: "Saved: waiting for the next rebuild", tone: "warn" },
 };
 
