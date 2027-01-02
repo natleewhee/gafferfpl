@@ -259,16 +259,16 @@ export type CaptainWeek = {
   bestPoints: number;
 };
 
-/** A personal fit of log(overall rank) ~ intercept + slope*(points - gameweek
- * average) over the manager's own finished gameweeks -- FPL doesn't publish
- * the live population's score distribution, so this is the closest
- * available stand-in. `null` until there's enough gameweek history. */
+/** The manager's overall rank going into the week, which the Live tab's rank estimate starts from
+ * (src/lib/rankModel.ts). `slope` and `intercept` are an older personal fit that nothing reads now. */
 export type RankCalibration = {
   slope: number;
   intercept: number;
   sampleSize: number;
   lastKnownRank: number | null;
   lastKnownEvent: number | null;
+  /** Overall rank after each of the last few gameweeks (gameweek -> rank). Absent in older files. */
+  recentRanks?: Record<string, number>;
 };
 
 export type PoolPlayer = {

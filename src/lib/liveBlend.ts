@@ -5,6 +5,7 @@
  * scores par. Kept free of Next / React so a later pass can unit-test it. */
 
 import type { Forecast, RankCalibration } from "@/lib/snapshots";
+import { holdMargin, rankAfter, RANK_MODEL_FROM_GW } from "@/lib/rankModel";
 import type { LiveEoGroups } from "@/lib/eoTypes";
 
 /* ---------- /api/live payload ---------- */
@@ -89,6 +90,7 @@ export type LivePayload = {
   parBufferProvisional: number;
   nextDeadline: string | null; // the next not-yet-passed gameweek deadline, for the idle-state countdown
   rankCalibration: RankCalibration | null;
+  totalPlayers?: number; // managers in the game, for the rank estimate
   provisionalXpIds?: number[]; // players whose xP is next week's number (not in this gameweek's forecast pool)
   /** True when the guest's own forecast could not be built: par, safety score and rank are rough. */
   provisional?: boolean;
@@ -126,6 +128,7 @@ export type FplBootstrap = {
   events: FplEvent[];
   elements: { id: number; team: number; element_type: number; web_name: string; code?: number; selected_by_percent?: string | number | null; status?: string; chance_of_playing_next_round?: number | null }[];
   teams: { id: number; short_name: string }[];
+  total_players?: number;
 };
 type FplExplainEntry = { fixture?: number; stats: FplExplainStat[] };
 type FplExplainStat = { identifier: string; points: number; value: number };
@@ -445,6 +448,7 @@ export function buildLivePayload(args: {
     parBufferProvisional: inputs.parBufferProvisional,
     nextDeadline,
     rankCalibration: inputs.rankCalibration,
+    ...(bootstrap.total_players ? { totalPlayers: bootstrap.total_players } : {}),
     threats: pickThreats({ bootstrap, picks, fixturesByTeam, teamName, components, provisionalXpIds: inputs.provisionalXpIds, top1kEo: args.top1kEo }),
     ...(inputs.provisionalXpIds?.length ? { provisionalXpIds: inputs.provisionalXpIds } : {}),
     ...(inputs.provisional ? { provisional: true } : {}),
@@ -567,6 +571,10 @@ export type TrackerRow = {
 
 export type TrackerView = {
   projectedTotal: number;
+  /** What the average manager should end the gameweek on: the average so far plus what is still to come. */
+  expectedAverage: number;
+  /** Points above that average you need to hold your rank. */
+  holdMargin: number;
   par: number;
   buffer: number;
   band: "green" | "amber" | "red";
@@ -586,25 +594,43 @@ export type TrackerView = {
 
 export type EstimatedRank = {
   rank: number;
-  lastKnownRank: number | null;
-  sampleSize: number;
+  /** Overall rank before this gameweek: what the estimate moves from. */
+  rankBefore: number;
 };
 
-/** FPL doesn't publish the live population's score distribution, so this
- * projects off the manager's own personal calibration instead (see
- * `rankCalibration` / `RANK_CALIBRATION_MIN_GAMEWEEKS` in
- * scripts/compute_forecast.py) -- a coarse but real estimate, not a
- * guess: exp(intercept + slope*(live score - live average)). */
-function estimateRank(
-  calibration: RankCalibration | null,
-  projectedTotal: number,
-  liveAverage: number,
-): EstimatedRank | null {
-  if (!calibration) return null;
-  const delta = projectedTotal - liveAverage;
-  const rank = Math.round(Math.exp(calibration.intercept + calibration.slope * delta));
-  if (!Number.isFinite(rank) || rank < 1) return null;
-  return { rank, lastKnownRank: calibration.lastKnownRank, sampleSize: calibration.sampleSize };
+/** Overall rank going into `gameweek`, or null when the forecast doesn't carry that week's. */
+export function rankBeforeGameweek(calibration: RankCalibration | null, gameweek: number): number | null {
+  if (!calibration || gameweek < RANK_MODEL_FROM_GW) return null;
+  const rank =
+    calibration.recentRanks?.[String(gameweek - 1)] ??
+    (calibration.lastKnownEvent === gameweek - 1 ? calibration.lastKnownRank : null);
+  return rank && rank > 0 ? rank : null;
+}
+
+/** What the average manager should finish the gameweek on: FPL's average so far, plus what the players
+ * the field holds are still expected to score. Your own projection covers the whole week, so comparing
+ * it with the average so far would call every week safe until the last match.
+ *
+ * Who the field holds is the Overall group: a sample of real teams (EO), or plain ownership when there
+ * is no sample, scaled to a starting XI plus a captain. Without either it is the average so far. */
+export function expectedAverage(payload: LivePayload, prev: LivePayload | null): number {
+  const group = payload.eoGroups?.overall;
+  if (!group) return payload.liveAverage;
+  const owned = Object.entries(group.eo);
+  const total = owned.reduce((s, [, eo]) => s + eo, 0);
+  const scale = group.proxy && total > 0 ? (12 * 100) / total : 1;
+  let soFar = 0;
+  let remaining = 0;
+  for (const [id, eo] of owned) {
+    const components = payload.componentXpByElement[id] ?? {};
+    const el = payload.liveByElement[id as unknown as number];
+    const status = playerStatus(el, prev?.liveByElement[id as unknown as number], payload.generatedAt, prev?.generatedAt);
+    const p = playerProjection(el, components, status);
+    soFar += (eo / 100) * p.pointsSoFar;
+    remaining += (eo / 100) * p.remainingXp;
+  }
+  // the larger of the two: if FPL is slow to update its average, points just scored still count
+  return Math.max(payload.liveAverage, soFar * scale) + remaining * scale;
 }
 
 const MATCH_MINUTES = 90;
@@ -870,10 +896,15 @@ export function buildTracker(payload: LivePayload, prev: LivePayload | null): Tr
     projectedTotal += id === armbandId ? contribution * armbandMult : contribution;
   }
 
-  const par = payload.liveAverage + payload.parMargin;
-  const buffer = payload.marginProvisional ? payload.parBufferProvisional : payload.parBuffer;
+  const average = expectedAverage(payload, prev);
+  const rankBefore = rankBeforeGameweek(payload.rankCalibration, payload.gameweek);
+  // the margin for your rank when we know it, else the forecast's: your own usual lead over the average
+  const margin = rankBefore != null ? holdMargin(rankBefore, payload.totalPlayers) : payload.parMargin;
+  const marginProvisional = rankBefore == null && payload.marginProvisional;
+  const par = average + margin;
+  const buffer = marginProvisional ? payload.parBufferProvisional : payload.parBuffer;
   const anyMatchStarted = payload.fixtures.some((f) => f.started);
-  const lowConfidence = payload.marginProvisional || !anyMatchStarted;
+  const lowConfidence = marginProvisional || !anyMatchStarted;
   // FPL takes a hit off the total that sets your rank, so the band and the rank estimate do too
   const hit = payload.picks.hit ?? 0;
   const netProjected = projectedTotal - hit;
@@ -917,6 +948,8 @@ export function buildTracker(payload: LivePayload, prev: LivePayload | null): Tr
 
   return {
     projectedTotal,
+    expectedAverage: average,
+    holdMargin: margin,
     par,
     buffer,
     band,
@@ -925,7 +958,10 @@ export function buildTracker(payload: LivePayload, prev: LivePayload | null): Tr
     anyMatchStarted,
     armbandId,
     rows,
-    estimatedRank: estimateRank(payload.rankCalibration, netProjected, payload.liveAverage),
+    estimatedRank:
+      rankBefore != null
+        ? { rank: rankAfter(rankBefore, netProjected - average, payload.gameweek, payload.totalPlayers), rankBefore }
+        : null,
     benchCover: benchBoost ? [] : benchCover(payload.picks.starters, payload.picks.bench, statusById, positionById),
     benchBoost,
     hit,
