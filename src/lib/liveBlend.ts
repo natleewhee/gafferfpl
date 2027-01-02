@@ -91,8 +91,7 @@ export type LivePayload = {
   nextDeadline: string | null; // the next not-yet-passed gameweek deadline, for the idle-state countdown
   rankCalibration: RankCalibration | null;
   totalPlayers?: number; // managers in the game, for the rank estimate
-  provisionalXpIds?: number[]; // players whose xP is next week's number (not in this gameweek's forecast pool)
-  /** True when the guest's own forecast could not be built: par, safety score and rank are rough. */
+  /** True when the guest's season history could not be read: par, safety score and rank are rough. */
   provisional?: boolean;
   /** Highly-owned players the manager does not hold who still have a match to play (see `pickThreats`). */
   threats?: LiveThreat[];
@@ -233,9 +232,7 @@ export type LiveProjectionInputs = {
   parBuffer: number;
   parBufferProvisional: number;
   rankCalibration: RankCalibration | null;
-  /** Players whose components are next week's numbers (no entry in this gameweek's forecast). */
-  provisionalXpIds?: number[];
-  /** The guest's own forecast failed, so these are pool-based fallbacks (par and rank are rough). */
+  /** The guest's season history couldn't be read, so these are pool-based fallbacks (par and rank are rough). */
   provisional?: boolean;
 };
 
@@ -449,8 +446,7 @@ export function buildLivePayload(args: {
     nextDeadline,
     rankCalibration: inputs.rankCalibration,
     ...(bootstrap.total_players ? { totalPlayers: bootstrap.total_players } : {}),
-    threats: pickThreats({ bootstrap, picks, fixturesByTeam, teamName, components, provisionalXpIds: inputs.provisionalXpIds, top1kEo: args.top1kEo }),
-    ...(inputs.provisionalXpIds?.length ? { provisionalXpIds: inputs.provisionalXpIds } : {}),
+    threats: pickThreats({ bootstrap, picks, fixturesByTeam, teamName, components, top1kEo: args.top1kEo }),
     ...(inputs.provisional ? { provisional: true } : {}),
   };
 }
@@ -476,13 +472,10 @@ export function pickThreats(args: {
   teamName: Map<number, string>;
   /** This gameweek's baked xP (the gw{liveGw} pool), so a threat is priced for the match being played. */
   components: Record<string, Record<string, number>>;
-  /** Ids whose components are next week's numbers: no xP is quoted for these. */
-  provisionalXpIds?: number[];
   /** Top-1k EO by element id; when present, high-EO players outside the most-owned join the pool. */
   top1kEo?: Record<string, number>;
 }): LiveThreat[] {
   const { bootstrap, picks, fixturesByTeam, teamName, components } = args;
-  const provisional = new Set(args.provisionalXpIds ?? []);
   // Your own bench still counts as a threat (they are not in the XI), unless Bench Boost puts them in.
   const mine = new Set(
     picks.picks.filter((p) => p.position <= 11 || picks.active_chip === "bboost").map((p) => p.element),
@@ -524,7 +517,7 @@ export function pickThreats(args: {
       opponent: opp ? `${opp} (${home ? "H" : "A"})` : null,
       kickoffTime: f.kickoff_time ?? null,
       ...(benched.has(el.id) ? { onBench: true } : {}),
-      components: provisional.has(el.id) ? undefined : components[String(el.id)],
+      components: components[String(el.id)],
     });
   }
   return out;

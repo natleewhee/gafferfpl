@@ -125,9 +125,8 @@ const pick = (element: number, position: number) => ({ element, position, multip
 const run = (b: FplBootstrap, extra: Record<string, unknown> = {}, picks = [pick(1, 1)], chip: string | null = null) =>
   pickThreats({ bootstrap: b, picks: { picks, active_chip: chip }, fixturesByTeam: fx(), teamName: new Map([[1, "AAA"], [2, "BBB"]]), components: { "2": { goals: 1 } }, ...extra });
 
-test("pickThreats prices threats from the supplied (this-gameweek) components and never from provisional ids", () => {
+test("pickThreats prices threats from the supplied (this-gameweek) components", () => {
   assert.deepEqual(run(mini())[0].components, { goals: 1 });
-  assert.equal(run(mini(), { provisionalXpIds: [2] })[0].components, undefined);
   assert.equal(run(mini(), { components: {} })[0].components, undefined);
 });
 
