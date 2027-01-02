@@ -135,3 +135,101 @@ test("a league that can't be read says so and can be retried", async ({ page }) 
   await feed.getByRole("button", { name: "Retry" }).click();
   await expect(feed.getByTestId("league-feed-standing")).toContainText("The Lads");
 });
+
+/** A desktop browser whose notifications are recorded instead of shown. */
+async function desktop(page: Page, answer: "granted" | "denied") {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript((reply) => {
+    type W = Window & { sent: { title: string; body?: string }[]; away: boolean };
+    const w = window as unknown as W;
+    w.sent = [];
+    w.away = false;
+    class Fake {
+      static permission = sessionStorage.getItem("perm") ?? "default";
+      static async requestPermission() {
+        sessionStorage.setItem("perm", reply);
+        return (Fake.permission = reply);
+      }
+      constructor(title: string, o?: { body?: string }) {
+        w.sent.push({ title, body: o?.body });
+      }
+      close() {}
+    }
+    Object.defineProperty(window, "Notification", { value: Fake, configurable: true });
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (q: string) => (q.includes("pointer: fine") ? ({ matches: true } as MediaQueryList) : real(q));
+    Object.defineProperty(document, "visibilityState", { get: () => (w.away ? "hidden" : "visible"), configurable: true });
+    document.hasFocus = () => !w.away;
+  }, answer);
+}
+const sent = (page: Page) => page.evaluate(() => (window as unknown as { sent: { title: string; body?: string }[] }).sent);
+const away = (page: Page, on: boolean) => page.evaluate((v) => void ((window as unknown as { away: boolean }).away = v), on);
+
+test("goal alerts: off until asked for, then sent while the page is in the background", async ({ page }) => {
+  const state = await setup(page);
+  await desktop(page, "granted");
+  await open(page);
+  await pick(page, "The Lads", "Work league");
+  const button = page.getByTestId("league-feed").getByRole("button", { name: /Goal alerts/ });
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  expect((await sent(page)).map((n) => n.title)).toEqual(["Goal alerts are on"]);
+
+  await away(page, true);
+  state.poll = "live-eo-b.json";
+  await page.clock.runFor(61_000); // the scores are still checked with the page hidden
+  await expect.poll(async () => (await sent(page)).length).toBe(3);
+  const [, palmer, isak] = await sent(page);
+  expect(palmer.title).toBe("Palmer goal +5");
+  expect(palmer.body).toContain("The Lads +2.5: lose to Dan, gain on 3 of 4");
+  expect(isak.title).toBe("Isak assist +3");
+});
+
+test("goal alerts stay quiet with the page in front, and hidden pages don't poll without them", async ({ page }) => {
+  const state = await setup(page);
+  await desktop(page, "granted");
+  await open(page);
+  await pick(page, "The Lads");
+  await away(page, true);
+  state.poll = "live-eo-b.json";
+  await page.clock.runFor(61_000);
+  await expect(page.getByTestId("league-feed-row")).toHaveCount(0); // not polled
+  await away(page, false);
+  await page.getByTestId("league-feed").getByRole("button", { name: /Goal alerts/ }).click();
+  await page.clock.runFor(61_000);
+  const banner = page.getByTestId("league-banner");
+  await expect(banner).toBeVisible();
+  const box = (await banner.boundingBox())!; // a wide screen: the bottom corner, clear of the tabs
+  expect(box.y).toBeGreaterThan(400);
+  expect(box.x).toBeGreaterThan(640);
+  expect((await sent(page)).map((n) => n.title)).toEqual(["Goal alerts are on"]);
+});
+
+test("blocked notifications say so, and a phone isn't offered them", async ({ page, context }) => {
+  await setup(page);
+  await desktop(page, "denied");
+  await open(page);
+  await pick(page, "The Lads");
+  const feed = page.getByTestId("league-feed");
+  await feed.getByRole("button", { name: /Goal alerts/ }).click();
+  await expect(feed).toContainText("Notifications are blocked");
+  const phone = await context.newPage();
+  await setup(phone);
+  await open(phone);
+  await expect(phone.getByTestId("league-feed-standing")).toBeVisible();
+  await expect(phone.getByTestId("league-feed").getByRole("button", { name: /Goal alerts/ })).toHaveCount(0);
+});
+
+test("a goal that moves nobody still pops up, with its assist", async ({ page }) => {
+  const state = await setup(page);
+  LEAGUES["33"] = group("Family", [{ id: 7, name: "Kit", mult: { "7": 1 } }]); // Palmer level with me, Isak nobody's
+  await open(page);
+  await pick(page, "Family");
+  state.poll = "live-eo-b.json";
+  await page.clock.runFor(61_000);
+  const banner = page.getByTestId("league-banner");
+  await expect(banner).toContainText("Palmer goal");
+  await expect(banner).toContainText("Isak assist");
+  await expect(banner).toContainText("No change in your leagues.");
+});

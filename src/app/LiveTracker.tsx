@@ -20,6 +20,7 @@ import RollingNumber from "./RollingNumber";
 import { compactRank } from "@/lib/rankChart";
 import LeagueWatch, { type WatchPlayer } from "./LeagueWatch";
 import VsFieldCard from "./VsFieldCard";
+import { goalAlertsOn } from "./goalAlerts";
 import { useVsFieldGroup } from "./useVsFieldGroup";
 
 /* The in-gameweek surface (KTD7): while matches are live it leads the page with
@@ -138,8 +139,9 @@ export default function LiveTracker({
     if (!active) return; // stopped outside match windows (AE6, R8)
     const id = setInterval(() => {
       // Nobody is looking: skip the poll to save battery and data. The wake
-      // handler below catches up the moment the tab is visible again.
-      if (document.visibilityState === "hidden") return;
+      // handler below catches up the moment the tab is visible again. Desktop goal alerts are the
+      // exception: they are for exactly when nobody is looking at the page.
+      if (document.visibilityState === "hidden" && !goalAlertsOn()) return;
       setNow(Date.now());
       if (!duePoll(failures.current, Date.now() - lastAttempt.current)) return;
       void tick();

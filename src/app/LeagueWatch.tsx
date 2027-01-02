@@ -10,11 +10,16 @@ import {
   MAX_WATCHED,
   WATCH_MAX_EVENTS,
   WATCH_STORE_KEY,
+  alertText,
+  alertTone,
+  alertsFor,
   effectText,
   leagueEffect,
   leagueStanding,
   matters,
+  noMoveText,
   parseWatchStore,
+  type Alert,
   type LeagueEffect,
   type WatchStore,
 } from "@/lib/leagueWatch";
@@ -23,6 +28,7 @@ import { readJson, writeJson } from "@/lib/storage";
 import { advanceStore, type SwingEvent } from "@/lib/swings";
 import { clockTime } from "@/lib/time";
 import { nameMap, signedPts } from "@/lib/vsField";
+import { notify, setGoalAlerts, useGoalAlerts } from "./goalAlerts";
 import { useWatchedLeagues } from "./useWatchedLeagues";
 
 /* League feed: what every goal, assist and card in any live match does to you in the leagues you watch.
@@ -32,10 +38,11 @@ const SHOWN = 4;
 const BANNER_MS = 8_000;
 /** A busy minute can bring several: the biggest go first, and any still waiting after this are left to the feed. */
 const QUEUE_MS = 40_000;
+const MAX_NOTIFICATIONS = 4;
 
 export type WatchPlayer = { id: number; webName: string; team: string | null };
 type Queued = SwingEvent & { seenAt: number };
-type Line = { e: SwingEvent; name: string; club: string | null; effects: LeagueEffect[] };
+type Line = { key: string; label: string; points: number; e: SwingEvent; name: string; club: string | null; effects: LeagueEffect[] };
 
 const tone = (n: number) => (Math.abs(n) < 0.05 ? "text-ink-soft" : n > 0 ? "text-[var(--up)]" : "text-[var(--down)]");
 
@@ -55,6 +62,8 @@ export default function LeagueWatch({
   const mult = useMemo(() => myMultipliers(view, payload.picks.chip), [view, payload.picks.chip]);
   const [store, setStore] = useState<WatchStore | null>(() => parseWatchStore(readJson<unknown>(WATCH_STORE_KEY, null)));
   const [queue, setQueue] = useState<Queued[]>([]);
+  const [fresh, setFresh] = useState<SwingEvent[]>([]); // the last poll's, for desktop notifications
+  const alerts = useGoalAlerts();
   const [seen, setSeen] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [all, setAll] = useState(false);
@@ -73,8 +82,11 @@ export default function LeagueWatch({
     const pollAt = Date.parse(payload.generatedAt);
     if (leagues.ids.length && store && pollAt - Date.parse(store.at) <= BANNER_MAX_GAP_MS) {
       const known = new Set(store.events.map((e) => e.key)); // a reload can be handed the same poll again
-      const fresh = next.events.filter((e) => !known.has(e.key) && BANNER_EVENTS.has(e.identifier));
-      if (fresh.length) setQueue((q) => [...q, ...fresh.map((e) => ({ ...e, seenAt: pollAt }))]);
+      const found = next.events.filter((e) => !known.has(e.key) && BANNER_EVENTS.has(e.identifier));
+      if (found.length) {
+        setQueue((q) => [...q, ...found.map((e) => ({ ...e, seenAt: pollAt }))]);
+        setFresh(found);
+      }
     }
   }
   useEffect(() => {
@@ -94,21 +106,35 @@ export default function LeagueWatch({
 
   const lineOf = (e: SwingEvent): Line | null => {
     const p = who.get(e.playerId);
-    return p ? { e, ...p, effects: groups.map((g) => leagueEffect(e, g)) } : null;
+    return p ? { key: e.key, label: e.label, points: e.points, e, ...p, effects: groups.map((g) => leagueEffect(e, g)) } : null;
   };
-  const size = (l: Line) => Math.max(0, ...l.effects.map((x) => Math.abs(x.impact)));
-
-  // what someone in a league gains or loses by; a goal by a player none of you has stays in the feed only
-  const waiting = groups.length
-    ? queue.map(lineOf).filter((l): l is Line => l != null && l.effects.some(matters)).sort((a, b) => size(b) - size(a))
-    : [];
+  // Every goal, assist and card in any match pops up; wait for all the leagues, so nobody's player is
+  // called nobody's while one is still loading.
+  const ready = groups.length > 0 && (groups.length === leagues.ids.length || leagues.error != null);
+  const waiting = ready ? alertsFor(queue.map(lineOf).filter((l): l is Line => l != null)) : [];
   const banner = waiting[0] ?? null;
-  const bannerKey = banner?.e.key ?? null;
+  const bannerKey = banner?.key ?? null;
   useEffect(() => {
     if (!bannerKey) return;
-    const t = setTimeout(() => setQueue((q) => q.filter((e) => e.key !== bannerKey && Date.now() - e.seenAt < QUEUE_MS)), BANNER_MS);
+    const gone = new Set(bannerKey.split("+"));
+    const t = setTimeout(() => setQueue((q) => q.filter((e) => !gone.has(e.key) && Date.now() - e.seenAt < QUEUE_MS)), BANNER_MS);
     return () => clearTimeout(t);
   }, [bannerKey]);
+
+  // A desktop notification when the page isn't the one being looked at; in front of you the banner does.
+  useEffect(() => {
+    if (!fresh.length || !ready) return;
+    const t = setTimeout(() => {
+      setFresh([]);
+      if (alerts !== "on" || (document.visibilityState === "visible" && document.hasFocus())) return;
+      for (const a of alertsFor(fresh.map(lineOf).filter((l): l is Line => l != null)).slice(0, MAX_NOTIFICATIONS)) {
+        const { title, body } = alertText(a);
+        notify(title, body, a.key);
+      }
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per poll's events, when the leagues are in
+  }, [fresh, ready, alerts]);
 
   const lines = store && store.gw === payload.gameweek
     ? [...store.events]
@@ -214,7 +240,7 @@ export default function LeagueWatch({
                     <span className="shrink-0 font-mono text-ink-faint">{clockTime(l.e.at)}</span>
                     <EventTitle line={l} />
                   </p>
-                  {l.effects.some(matters) ? <Effects line={l} /> : <p className="text-xs text-ink-faint">None of you have him.</p>}
+                  {l.effects.some(matters) ? <Effects line={l} /> : <p className="text-xs text-ink-faint">{noMoveText([l])}</p>}
                 </li>
               ))}
             </ul>
@@ -227,7 +253,29 @@ export default function LeagueWatch({
         </>
       )}
 
-      <Banner line={banner} more={waiting.length - 1} onClose={() => setQueue([])} />
+      {leagues.ids.length > 0 && alerts !== "unsupported" && (
+        <div className="flex items-center justify-between gap-3 border-t border-line pt-2">
+          <p className="text-xs text-ink-faint">
+            {alerts === "blocked"
+              ? "Notifications are blocked for this site in your browser\u2019s settings."
+              : alerts === "on"
+                ? "Goals pop up on your desktop while this page is open in the background."
+                : "Get goals as desktop notifications while you do something else."}
+          </p>
+          {alerts !== "blocked" && (
+            <button
+              type="button"
+              aria-pressed={alerts === "on"}
+              onClick={() => void setGoalAlerts(alerts !== "on")}
+              className={`inline-flex h-11 shrink-0 items-center rounded-full border px-3 text-xs font-medium ${alerts === "on" ? "border-[var(--accent)] text-ink" : "border-line text-ink-soft hover:border-border-strong"}`}
+            >
+              Goal alerts{alerts === "on" ? " on" : ""}
+            </button>
+          )}
+        </div>
+      )}
+
+      <Banner alert={banner} more={waiting.length - 1} onClose={() => setQueue([])} />
     </section>
   );
 }
@@ -258,26 +306,34 @@ function Effects({ line }: { line: Line }) {
   );
 }
 
-/** Over whichever tab is open, under the header and the tab bar. The live region stays mounted so a screen
+const TONE_COLOR = { 1: "var(--up)", 0: "var(--border-strong)", [-1]: "var(--down)" } as const;
+
+/** Over whichever tab is open: under the header and the tab bar, or on a wide screen in the bottom corner,
+ * clear of the tabs. The live region stays mounted so a screen
  * reader hears each new one. */
-function Banner({ line, more, onClose }: { line: Line | null; more: number; onClose: () => void }) {
+function Banner({ alert, more, onClose }: { alert: Alert<Line> | null; more: number; onClose: () => void }) {
+  const color = alert ? TONE_COLOR[alertTone(alert)] : undefined;
   return createPortal(
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3"
-      style={{ top: "calc(var(--sticky-header, 0px) + var(--sticky-tabs, 0px) + 8px)", viewTransitionName: "league-banner" }} // its own layer, so a tab change slides under it
+      className="pointer-events-none fixed inset-x-0 top-[calc(var(--sticky-header,0px)+var(--sticky-tabs,0px)+8px)] z-40 flex justify-center px-3 lg:bottom-6 lg:top-auto lg:justify-end lg:px-6"
+      style={{ viewTransitionName: "league-banner" }} // its own layer, so a tab change slides under it
     >
-      {line && (
+      {alert && (
         <div
-          key={line.e.key}
+          key={alert.key}
           data-testid="league-banner"
-          className="rise pointer-events-auto flex w-full max-w-md items-start gap-2 rounded-xl border border-border-strong bg-[var(--bg-0)] p-3 shadow-lg"
+          data-tone={alertTone(alert)}
+          className="banner-in pointer-events-auto flex w-full max-w-md items-start gap-2 rounded-xl border p-3 shadow-2xl"
+          style={{ borderColor: color, borderLeftWidth: 5, background: `color-mix(in srgb, ${color} ${alert.moves ? 14 : 0}%, var(--bg-2))` }}
         >
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="flex text-sm">
-              <EventTitle line={line} />
-            </p>
-            <Effects line={line} />
+            {alert.lines.map((l) => (
+              <p key={l.key} className={`flex ${alert.moves ? "text-base" : "text-sm"}`}>
+                <EventTitle line={l} />
+              </p>
+            ))}
+            {alert.moves ? <Effects line={alert.lines[0]} /> : <p className="text-xs text-ink-soft">{noMoveText(alert.lines)}</p>}
             {more > 0 && <p className="text-xs text-ink-faint">{more} more coming</p>}
           </div>
           <button type="button" aria-label="Close" onClick={onClose} className="-m-2 inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft hover:text-ink">

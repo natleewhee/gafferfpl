@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { EoGroup } from "@/lib/eoTypes";
-import { FEED_EVENTS, effectText, leagueEffect, leagueStanding, parseWatchStore, parseWatched, shortNames, toggleWatched } from "@/lib/leagueWatch";
+import { FEED_EVENTS, alertText, alertTone, alertsFor, effectText, leagueEffect, leagueStanding, parseWatchStore, parseWatched, shortNames, toggleWatched } from "@/lib/leagueWatch";
 import { advanceStore } from "@/lib/swings";
 
 const league = (...mults: [string, Record<string, number>][]): EoGroup => {
@@ -71,4 +71,21 @@ test("the feed keeps goals and cards, not saves or goals conceded", () => {
   const first = advanceStore(null, poll("a", []), { 7: 1 }, null, { keep: FEED_EVENTS });
   const next = advanceStore(first, poll("b", [["goals_scored", 5, 1], ["saves", 1, 3], ["goals_conceded", -1, 2]]), { 7: 1 }, null, { keep: FEED_EVENTS });
   assert.deepEqual(next.events.map((e) => e.identifier), ["goals_scored"]);
+});
+
+test("pop-ups: what moves you comes first, biggest first, and goals nobody has share one", () => {
+  const pub = league(["Dan", { "7": 2 }], ["Sam", { "8": 1 }]);
+  const line = (playerId: number, name: string, label: string, points: number, mult = 0) => ({
+    key: name, name, label, points, effects: [leagueEffect({ playerId, points, mult }, pub)],
+  });
+  const out = alertsFor([line(1, "Osorio", "goal", 5), line(8, "Isak", "assist", 3), line(2, "Wharton", "assist", 3), line(7, "Palmer", "goal", 5), line(9, "Raya", "penalty save", 5, 1)]);
+  assert.deepEqual(out.map((a) => a.lines.map((l) => l.name)), [["Palmer"], ["Raya"], ["Isak"], ["Osorio", "Wharton"]]);
+  assert.deepEqual(out.map(alertTone), [-1, 1, -1, 0]);
+  assert.deepEqual(alertText(out[0]), { title: "Palmer goal +5", body: "Pub \u22125.0: lose to Dan" });
+  assert.deepEqual(alertText(out[1]), { title: "Raya penalty save +5", body: "Pub +5.0: gain on all 2" });
+  assert.deepEqual(alertText(out[3]), { title: "Osorio goal, Wharton assist", body: "None of you have them." });
+  // you all have him, the same: not "none of you"
+  const level = { ...line(3, "Saka", "goal", 5, 1), effects: [leagueEffect({ playerId: 3, points: 5, mult: 1 }, league(["Dan", { "3": 1 }]))] };
+  assert.equal(alertText(alertsFor([level])[0]).body, "No change in your leagues.");
+  assert.deepEqual(alertsFor([]), []);
 });
