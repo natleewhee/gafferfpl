@@ -15,21 +15,52 @@ export function leagueInputsFor(liveGw: number): LiveProjectionInputs | null {
   return file && poolLiveInputs(file);
 }
 
+/** A team's season so far from FPL's /entry/{id}/history/: one row per gameweek, the one being played last. */
+export type SeasonHistory = {
+  current?: { event?: number; points?: number | null; event_transfers_cost?: number | null; overall_rank?: number | null }[];
+};
+type FinishedEvents = { id: number; finished?: boolean; average_entry_score?: number | null }[];
+
+/* The same rules as par_margin() and rank_calibration() in scripts/compute_forecast.py: too few
+ * finished gameweeks and the margin is provisional, or the rank unknown. */
+const PAR_MARGIN_MIN_GAMEWEEKS = 3;
+const RANK_MIN_GAMEWEEKS = 4;
+
+/** A guest's par and rank inputs, worked out from their season history: their usual lead over the
+ * gameweek average (the median, after hits) and their overall rank after the last few gameweeks. */
+export function guestSeasonInputs(history: SeasonHistory, events: FinishedEvents): Pick<LiveProjectionInputs, "parMargin" | "marginProvisional" | "rankCalibration"> {
+  const average = new Map(events.filter((e) => e.finished && e.average_entry_score != null).map((e) => [e.id, e.average_entry_score!]));
+  const rows = [...(history.current ?? [])].sort((a, b) => (a.event ?? 0) - (b.event ?? 0));
+  const done = rows.filter((r) => r.points != null && average.has(r.event ?? 0));
+  const leads = done.map((r) => r.points! - (r.event_transfers_cost ?? 0) - average.get(r.event!)!).sort((a, b) => a - b);
+  const mid = Math.floor(leads.length / 2);
+  const enough = leads.length >= PAR_MARGIN_MIN_GAMEWEEKS;
+  const last = rows.at(-1);
+  return {
+    parMargin: !enough ? 0 : leads.length % 2 ? leads[mid] : (leads[mid - 1] + leads[mid]) / 2,
+    marginProvisional: !enough,
+    rankCalibration:
+      done.filter((r) => r.overall_rank).length < RANK_MIN_GAMEWEEKS
+        ? null
+        : {
+            lastKnownRank: last?.overall_rank ?? null,
+            lastKnownEvent: last?.event ?? null,
+            recentRanks: Object.fromEntries(rows.slice(-3).filter((r) => r.event && r.overall_rank).map((r) => [String(r.event), r.overall_rank!])),
+          },
+  };
+}
+
 /** Inputs for /api/live.
  *
- * Per-player components are per player, not per squad, so both the owner and guests read them
- * from the committed gw{liveGw} file (its pool merged with its squad, so a player transferred in
- * since the squad snapshot still gets xP). Players outside that pool (it holds only available
- * players) fall back, for a guest, to their own forecast's squad components; those are built for
- * the NEXT deadline, so their ids are listed in `provisionalXpIds`.
- *
- * Par/rank inputs: the owner's come from the same gw{liveGw} file. A guest's come from their
- * on-demand /api/forecast, which targets the next deadline with the last finished gameweek's
- * picks, so they describe next week, not this one; the route cannot fix that from here. */
+ * Expected points are per player, not per squad, so everyone reads them from the committed
+ * gw{liveGw} file (its pool merged with its squad). The owner's par and rank inputs are in the same
+ * file; a guest's come from their season history, so a guest never waits for a model run. */
 export function liveInputsFor(args: {
   liveGw: number;
   owner: boolean;
-  guestInputs?: LiveProjectionInputs | null;
+  /** the guest's season history, or null when FPL didn't give it */
+  history?: SeasonHistory | null;
+  events?: FinishedEvents;
 }): LiveProjectionInputs | null {
   const file = forecastForLiveGameweek(args.liveGw);
   if (!file) return null;
@@ -37,68 +68,8 @@ export function liveInputsFor(args: {
   if (args.owner) {
     return { ...forecastLiveInputs(file), componentXpByElement: fromFile.componentXpByElement };
   }
-  // A guest whose forecast could not be built still gets live points and the projection from the
-  // pool; par and rank are rough, so the payload says `provisional` and the screen labels them.
-  const guest = args.guestInputs;
-  if (!guest) return { ...fromFile, provisional: true };
-  const componentXpByElement = { ...fromFile.componentXpByElement };
-  const provisionalXpIds: number[] = [];
-  for (const [id, components] of Object.entries(guest.componentXpByElement)) {
-    if (id in componentXpByElement) continue;
-    componentXpByElement[id] = components;
-    provisionalXpIds.push(Number(id));
-  }
-  return { ...guest, componentXpByElement, provisionalXpIds };
-}
-
-/* Guests: /api/forecast runs the whole model, and the Live tab polls every 60s, so keep each
- * guest's par/rank inputs and squad components (small) for 15 minutes. The fetch also asks Next's
- * data cache for the same window; this map covers instances where that cache is cold or absent.
- * Only successful responses are stored. */
-export const GUEST_FORECAST_TTL_S = 900;
-const MAX_ENTRIES = 200;
-const guestCache = new Map<string, { at: number; inputs: LiveProjectionInputs }>();
-
-/* A failed forecast build is remembered for 2 minutes (per server instance, per team) so each 60s
- * poll doesn't rebuild it: that is 3+ FPL calls every time. */
-export const GUEST_FAILURE_TTL_S = 120;
-const guestFailures = new Map<string, number>();
-
-export async function guestForecastInputs(
-  teamId: string | number,
-  url: URL,
-  nowMs = Date.now(),
-  /** internalForecastHeaders() for the visitor, so the forecast's rate limit counts them, not the server. */
-  headers: Record<string, string> = {},
-): Promise<LiveProjectionInputs | null> {
-  const key = String(teamId);
-  const hit = guestCache.get(key);
-  if (hit && nowMs - hit.at < GUEST_FORECAST_TTL_S * 1000) return hit.inputs;
-  const failedAt = guestFailures.get(key);
-  if (failedAt !== undefined && nowMs - failedAt < GUEST_FAILURE_TTL_S * 1000) return null;
-  let inputs: LiveProjectionInputs;
-  try {
-    const res = await fetch(new URL(`/api/forecast?teamId=${key}`, url), {
-      headers,
-      next: { revalidate: GUEST_FORECAST_TTL_S },
-    });
-    if (!res.ok) throw new Error(`forecast ${res.status}`);
-    inputs = forecastLiveInputs(await res.json());
-  } catch {
-    guestFailures.delete(key);
-    while (guestFailures.size >= MAX_ENTRIES) guestFailures.delete(guestFailures.keys().next().value!);
-    guestFailures.set(key, nowMs);
-    return null;
-  }
-  guestFailures.delete(key);
-  guestCache.delete(key);
-  while (guestCache.size >= MAX_ENTRIES) guestCache.delete(guestCache.keys().next().value!);
-  guestCache.set(key, { at: nowMs, inputs });
-  return inputs;
-}
-
-/** Test hook. */
-export function clearGuestForecastCache() {
-  guestCache.clear();
-  guestFailures.clear();
+  // Without the history a guest still gets live points and the projection; par and rank are rough,
+  // so the payload says `provisional` and the screen labels them.
+  if (!args.history) return { ...fromFile, provisional: true };
+  return { ...fromFile, ...guestSeasonInputs(args.history, args.events ?? []) };
 }

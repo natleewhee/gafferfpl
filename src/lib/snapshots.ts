@@ -262,9 +262,10 @@ export type CaptainWeek = {
 /** The manager's overall rank going into the week, which the Live tab's rank estimate starts from
  * (src/lib/rankModel.ts). `slope` and `intercept` are an older personal fit that nothing reads now. */
 export type RankCalibration = {
-  slope: number;
-  intercept: number;
-  sampleSize: number;
+  /** An older fit of this manager's rank to their scores, still written by the forecast; nothing reads it. */
+  slope?: number;
+  intercept?: number;
+  sampleSize?: number;
   lastKnownRank: number | null;
   lastKnownEvent: number | null;
   /** Overall rank after each of the last few gameweeks (gameweek -> rank). Absent in older files. */
