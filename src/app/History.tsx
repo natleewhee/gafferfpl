@@ -75,7 +75,7 @@ export default function History({ history }: { history: SeasonHistory }) {
   return (
     <div className="panel rise p-4" data-testid="history">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">HISTORY</h2>
+        <h2 className="card-title">History</h2>
         {seasonTotal != null && (
           <span className="text-xs text-ink-soft">
             season <span className="stat text-ink">{seasonTotal}</span> pts

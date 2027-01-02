@@ -76,5 +76,5 @@ export function Header({ subtitle, actions }: { subtitle: ReactNode; actions?: R
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  return <main className="mx-auto min-h-screen w-full max-w-4xl px-4 pb-16">{children}</main>;
+  return <main className="mx-auto min-h-dvh w-full max-w-4xl px-4 pb-16">{children}</main>;
 }

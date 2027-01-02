@@ -1,6 +1,6 @@
 "use client";
 
-import { Note } from "./Fold";
+import { FoldArrow, Note } from "./Fold";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { trophies as trophiesFrom } from "@/lib/trophies";
 import TrophyRoom from "./TrophyRoom";
@@ -53,7 +53,7 @@ export default function SeasonStats({
   return (
     <div className="panel rise p-4" data-testid="season-stats">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">YOUR SEASON</h2>
+        <h2 className="card-title">Your season</h2>
         {/* as tall as a thumb needs, without making the card taller */}
         <button
           ref={roomButton}
@@ -161,9 +161,9 @@ export default function SeasonStats({
       {c && weeks.length > 0 && (
         <details className="mt-3 border-t border-line" data-testid="season-captains">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
-            <span className="eyebrow">Captain each GW</span>
+            <span className="flex items-center gap-1.5"><FoldArrow /><span className="eyebrow">Captain each GW</span></span>
             <span className="text-xs text-ink-soft">
-              top scorer {c.bestPicked} of {c.weeks} <span aria-hidden>▾</span>
+              top scorer {c.bestPicked} of {c.weeks}
             </span>
           </summary>
           <div className="flex items-baseline justify-end gap-2">

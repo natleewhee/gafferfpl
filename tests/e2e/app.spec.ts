@@ -87,7 +87,7 @@ async function mockLive(page: Page, poll: { current: "a" | "b" }) {
 /** The 3D pitch on the Squad tab. The Live tab's pitch is also in the page (off to the side), so
  * "the first pitch" is not reliable once live data arrives. */
 const squadPitch3d = (page: Page) =>
-  page.locator(".panel", { has: page.getByText(/MODEL · GW/) }).first().getByTestId("pitch3d");
+  page.locator(".panel", { has: page.getByText(/Model · GW/) }).first().getByTestId("pitch3d");
 
 /** Opens the app and waits for the Live tab's pitch (it appears after the first poll). */
 async function open(page: Page) {
@@ -145,9 +145,9 @@ test.describe("Live tab", () => {
     await mockLive(page, { current: "a" });
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
-    const panel = page.locator("[data-team-half='now'] .panel").filter({ has: page.getByText(/^score( ·|$)/) }).first();
+    const panel = page.locator("[data-team-half='now'] .panel").filter({ has: page.getByText(/^Score( ·|$)/) }).first();
     const y = async (l: Locator) => (await l.boundingBox())!.y;
-    const score = await y(panel.getByText(/^score( ·|$)/));
+    const score = await y(panel.getByText(/^Score( ·|$)/));
     const pitch = await y(panel.getByRole("button", { name: /^Van Dijk,/ }).first());
     const verdict = await y(panel.getByTestId("live-verdict"));
     const look = await y(panel.getByTestId("pitch-look"));
@@ -164,7 +164,7 @@ test.describe("Live tab", () => {
     // the live score rides in the sticky header, on one line
     const ticker = page.getByTestId("header-ticker");
     await expect(ticker).toHaveAttribute("data-live", "true");
-    const pts = (await panel.getByText(/^score( ·|$)/).locator("xpath=..").locator(".stat").first().textContent())!.trim();
+    const pts = (await panel.getByText(/^Score( ·|$)/).locator("xpath=..").locator(".stat").first().textContent())!.trim();
     await expect(ticker).toContainText(`${pts} pts`);
     await expect(ticker.locator(".sr-only")).toHaveText(new RegExp(`live: ${pts} points`));
     expect(await ticker.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= window.innerWidth)).toBe(true);
@@ -1921,7 +1921,7 @@ test.describe("The short player card and the keyboard", () => {
 
   test("on the Squad pitch the Replace action sits beside Show all, and the clipped preview cannot be tabbed into", async ({ page }) => {
     await page.goto("/?tab=squad");
-    const pitch = page.locator(".panel", { has: page.getByText(/MODEL · GW/) }).first().getByTestId("pitch3d");
+    const pitch = page.locator(".panel", { has: page.getByText(/Model · GW/) }).first().getByTestId("pitch3d");
     await pitch.locator("button[data-tag]").first().waitFor();
     await pitch.locator("button[data-tag]").first().dispatchEvent("click");
     const card = page.getByRole("dialog");
@@ -1966,7 +1966,7 @@ test.describe("Subs strip", () => {
 
   test("Squad: subs show their expected points", async ({ page }) => {
     await page.goto("/?tab=squad");
-    const pitch = page.locator(".panel", { has: page.getByText(/MODEL · GW/) }).first().getByTestId("pitch3d");
+    const pitch = page.locator(".panel", { has: page.getByText(/Model · GW/) }).first().getByTestId("pitch3d");
     const strip = pitch.getByTestId("subs-strip");
     await strip.waitFor();
     const cards = strip.locator("button[data-tag]");
@@ -2100,7 +2100,7 @@ test.describe("Squad correction from your live squad", () => {
           : route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
       );
       await page.goto("/?tab=squad");
-      const panel = page.locator(".panel", { has: page.getByText(/MODEL · GW/) }).first();
+      const panel = page.locator(".panel", { has: page.getByText(/Model · GW/) }).first();
       await panel.scrollIntoViewIfNeeded();
       const bench = panel.getByTestId("pitch-bench");
       await expect(page.getByTestId("squad-sync-banner")).toContainText("lineup re-picked for your transfers");
@@ -2127,7 +2127,7 @@ test.describe("Squad correction from your live squad", () => {
         : route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
     );
     await page.goto("/?tab=squad");
-    await expect(page.getByText(/MODEL · GW/)).toBeVisible();
+    await expect(page.getByText(/Model · GW/)).toBeVisible();
     await expect(page.getByTestId("squad-sync-banner")).toHaveCount(0);
   });
 
@@ -2142,7 +2142,7 @@ test.describe("Squad correction from your live squad", () => {
         : route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
     );
     await page.goto("/?tab=squad");
-    await expect(page.getByText(/MODEL · GW/)).toBeVisible();
+    await expect(page.getByText(/Model · GW/)).toBeVisible();
     await expect(page.getByTestId("squad-sync-banner")).toHaveCount(0);
   });
 
@@ -2157,13 +2157,13 @@ test.describe("Squad correction from your live squad", () => {
         : route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
     );
     await page.goto("/?tab=squad");
-    await expect(page.getByText(/MODEL · GW/)).toBeVisible();
+    await expect(page.getByText(/Model · GW/)).toBeVisible();
     await expect(page.getByTestId("squad-sync-banner")).toHaveCount(0);
   });
 
   test("live data unavailable: the pitch is left as the model built it", async ({ page }) => {
     await page.goto("/?tab=squad");
-    await expect(page.getByText(/MODEL · GW/)).toBeVisible();
+    await expect(page.getByText(/Model · GW/)).toBeVisible();
     await expect(page.getByTestId("squad-sync-banner")).toHaveCount(0);
   });
 

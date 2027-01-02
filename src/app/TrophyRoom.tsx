@@ -40,7 +40,7 @@ export default function TrophyRoom({ trophies, onClose }: { trophies: Trophy[]; 
   const shown = trophies[picked];
   return (
     <BottomSheet label="Trophy room" onClose={onClose}>
-      <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">TROPHY ROOM</h2>
+      <h2 className="card-title">Trophy room</h2>
       <div
         ref={hostRef}
         data-testid="trophy-cabinet"

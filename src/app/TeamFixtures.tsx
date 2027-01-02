@@ -1,5 +1,6 @@
 "use client";
 
+import { Fold } from "./Fold";
 import type { PoolPlayer } from "@/lib/snapshots";
 import { teamRuns } from "@/lib/playerStats";
 import { Cell } from "./FixtureTicker";
@@ -26,14 +27,7 @@ export default function TeamFixtures({
   const targets = runTargets(pool, easy, gameweeks.length, new Set(owned ?? []));
 
   return (
-    <details className="panel group p-3" data-testid="team-fixtures">
-      <summary className="-my-3 flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block text-xs text-ink-faint transition-transform group-open:rotate-90 motion-reduce:transition-none">&#9656;</span>
-          <span className="eyebrow">Team fixtures</span>
-        </span>
-        <span className="truncate text-xs text-ink-faint">{easy.length > 0 ? `easiest ${easy[0]} · next ${gameweeks.length} GW` : `next ${gameweeks.length} GW`}</span>
-      </summary>
+    <Fold testId="team-fixtures" title="Team fixtures" summary={easy.length > 0 ? `easiest ${easy[0]} · next ${gameweeks.length} GW` : `next ${gameweeks.length} GW`}>
       <div className="mt-2" role="table" aria-label="Every team's next fixtures, easiest run first">
         <div className={`grid ${COLS} gap-x-1 pb-1`} role="row">
           <span role="columnheader"><span className="sr-only">Team</span></span>
@@ -77,6 +71,6 @@ export default function TeamFixtures({
         Ordered by FPL&rsquo;s difficulty over the next {gameweeks.length} GW: each fixture counts more the easier it is, so a
         double helps and a blank hurts.{easy.length > 0 && ` Easiest: ${easy.join(", ")}.`}{tough.length > 0 && ` Toughest: ${tough.join(", ")}.`}
       </p>
-    </details>
+    </Fold>
   );
 }

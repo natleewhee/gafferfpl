@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+import { openFold } from "./folds";
 
 /* Collapsed rows on the Scenarios tab ("Pin players", "Log a transfer") are just their 44 px button plus
  * the panel border, like "Team fixtures": the padding belongs to the body, which is hidden until opened. */
@@ -35,3 +36,12 @@ for (const [name, body] of [
     expect(pad).toBeGreaterThanOrEqual(12);
   });
 }
+
+test("a closed week inside the open multi-week plan keeps its arrow pointing right", async ({ page }) => {
+  await page.goto("/?tab=scenarios");
+  const plan = await openFold(page, "multi-week-plan");
+  const turned = (l: Locator) => l.evaluate((el) => getComputedStyle(el).rotate);
+  await expect.poll(() => turned(plan.locator("summary > span [aria-hidden]").first())).toBe("90deg");
+  const week = plan.getByRole("button", { expanded: false }).first();
+  expect(await turned(week.locator("[aria-hidden]").first())).toBe("none");
+});

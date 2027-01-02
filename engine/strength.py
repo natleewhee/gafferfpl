@@ -32,7 +32,6 @@ from engine.config import (
     TEAM_LAMBDA_CLAMP,
     TEAM_STRENGTH_CLAMP,
     TEAM_STRENGTH_SHRINKAGE_SEASONS,
-    TEAM_STRENGTH_WEIGHT,
 )
 
 # Each side blends both the home- and away-context ratings FPL publishes into
@@ -143,17 +142,6 @@ def opponent_multiplier(
         return 1.0
     # opp > 1 means the opponent is strong on that side -> suppress the player.
     return _clamp(1.0 / opp)
-
-
-def blend_with_fdr(
-    fdr_multiplier: float,
-    strength_multiplier: float,
-    *,
-    weight: float = TEAM_STRENGTH_WEIGHT,
-) -> float:
-    """Fold the strength multiplier into the FDR multiplier at ``weight``.
-    ``weight = 0`` leaves FDR untouched; ``weight = 1`` applies strength fully."""
-    return fdr_multiplier * (1.0 + weight * (strength_multiplier - 1.0))
 
 
 def expected_goals(

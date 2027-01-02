@@ -98,7 +98,7 @@ export default function PlayerBreakdownSheet({
           </div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="stat stat-glow text-3xl leading-none">{xp != null ? xp.toFixed(1) : "—"}</div>
+          <div className="stat text-[var(--accent)] text-3xl leading-none">{xp != null ? xp.toFixed(1) : "—"}</div>
           <div className="eyebrow mt-1">xP</div>
           {isTargetGw && player.floorCeiling && (
             <div className="font-mono text-xs text-ink-faint">

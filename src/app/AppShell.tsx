@@ -472,7 +472,7 @@ function TeamIdBar({
             aria-describedby={hint ? "team-id-bar-hint" : undefined}
             ref={inputRef}
             autoFocus
-            className="h-11 w-36 rounded-lg border border-line bg-[var(--bg-2)] px-2.5 text-xs text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none"
+            className="h-11 w-36 rounded-lg border border-line bg-[var(--bg-2)] px-2.5 text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none"
           />
           <button
             className="inline-flex h-11 items-center rounded-full bg-[var(--accent)] px-4 text-xs font-bold text-[var(--bg-0)] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
@@ -692,7 +692,7 @@ function TeamIdGate({
                 }}
                 aria-label="FPL team ID"
                 aria-describedby={hint ? "team-id-hint" : undefined}
-                className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-[var(--bg-2)] px-3 text-sm text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none"
+                className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-[var(--bg-2)] px-3 text-ink placeholder:text-ink-faint focus:border-[var(--accent)] focus:outline-none"
               />
               {/* h-11 (44px, adapt.md's minimum touch target) here too --
                * this is the very first tap a new visitor makes. */}

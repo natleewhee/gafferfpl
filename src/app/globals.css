@@ -2,7 +2,7 @@
 
 /*
   Dark "data desk" theme (Dec 2026, Nat's pick): navy surfaces, a cyan accent,
-  Space Grotesk for reading and headings, JetBrains Mono for numbers and labels.
+  Space Grotesk for reading and headings, JetBrains Mono for numbers.
   Was the green "match-centre HUD" with a condensed broadcast face.
 
   Dark "match-centre HUD" theme. One committed theme, not light+dark: every
@@ -44,6 +44,7 @@
   --accent: #38d3ff; /* cyan — model / positive */
   --accent-2: #35e0a1; /* spring green — secondary highlight (hauls, swaps, the rank line); was cyan, now the accent */
   --accent-glow: rgba(56, 211, 255, 0.28);
+  --chosen: color-mix(in srgb, var(--accent) 22%, transparent); /* the selected one of a few choices */
   --danger: #fb7185;
   --warn: #ffb547;
   /* deltas (Data desk step 2): one rule everywhere, good = green up, bad = amber down */
@@ -163,6 +164,7 @@ textarea {
   background-color: var(--bg-2);
   color: var(--text);
   border-color: var(--border);
+  font-size: 16px; /* iPhone Safari zooms the whole page into any field smaller than this; beats text-* classes */
 }
 select:disabled,
 input:disabled {
@@ -199,30 +201,32 @@ h3 {
   letter-spacing: 0.02em;
 }
 
-/* uppercase micro-label for HUD stat modules */
+/* A card's own heading ("GW20 at a glance", "Your season") and, one step down, the small label on a
+   row, a fold or a number. Sentence case in the reading face; mono is for numbers only.
+   Both are unlayered, so they beat Tailwind's size utilities: a text-* class beside them does
+   nothing; use "!" if a title really must differ. */
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--text);
+}
 .eyebrow {
-  /* one voice for every section title, whatever element carries it: the mono data face
-     (h2/h3 got it from the heading rule, spans and paragraphs fell back to the UI face).
-     This rule is unlayered, so it beats Tailwind's size utilities: a text-* class next to
-     "eyebrow" does nothing; use "!" if a title really must differ. */
-  font-family: var(--font-data), ui-monospace, monospace;
-  font-size: 12px;
+  font-family: var(--font-ui), ui-sans-serif, sans-serif;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+  line-height: 18px;
+  letter-spacing: 0;
+  color: var(--text-soft);
 }
 
-/* big glowing stat number */
+/* big stat number */
 .stat {
   font-family: var(--font-display-face), "Arial Narrow", sans-serif;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   letter-spacing: -0.01em;
-}
-.stat-glow {
-  color: var(--accent);
-  text-shadow: 0 0 22px var(--accent-glow);
 }
 
 /* pill / chip */
@@ -282,9 +286,14 @@ h3 {
   inset: -4px -1px;
 }
 .segment button[data-active="true"] {
-  color: #04120c;
-  background: linear-gradient(180deg, var(--accent), #23c78c);
-  box-shadow: 0 0 18px var(--accent-glow);
+  color: var(--accent);
+  background: var(--chosen);
+}
+/* The main tab bar is the one solid control on a screen; every choice under it is the tint above,
+   so it is clear which row moves you around the app and which only changes the card. */
+.segment[role="tablist"] button[data-active="true"] {
+  color: var(--bg-0);
+  background: var(--accent);
 }
 /* Team tab's Now/Next switch: two lines per button, so taller and less round than a pill. */
 .segment.team-mode {
@@ -302,7 +311,6 @@ h3 {
 }
 .segment.team-mode button[data-active="true"] {
   background: transparent;
-  box-shadow: none;
 }
 .team-mode-thumb {
   pointer-events: none;
@@ -312,8 +320,7 @@ h3 {
   left: 3px;
   width: calc(50% - 4px);
   border-radius: var(--r-control);
-  background: linear-gradient(180deg, var(--accent), #23c78c);
-  box-shadow: 0 0 18px var(--accent-glow);
+  background: var(--chosen);
 }
 /* it only slides once the viewer has switched: on load it is simply where the page opened */
 .team-mode-thumb[data-moved] {
@@ -596,9 +603,9 @@ h3 {
   line-height: 1;
 }
 .armband-captain {
-  background: linear-gradient(180deg, var(--accent), #23c78c);
-  color: #04120c;
-  box-shadow: 0 0 0 2px var(--bg-0), 0 0 10px var(--accent-glow);
+  background: var(--accent);
+  color: var(--bg-0);
+  box-shadow: 0 0 0 2px var(--bg-0);
 }
 .armband-vice {
   background: var(--border-strong);
