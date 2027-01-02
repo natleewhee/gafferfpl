@@ -3,6 +3,7 @@
 import { PitchScene, type PitchMood } from "./PitchScene";
 import { FaceToggle, PlayerFace } from "./PlayerFace";
 import type { LeagueSquadResponse, LeagueSquadRow } from "./api/league/squad/route";
+import { signed } from "@/lib/fieldEdge";
 import { ArmbandBadge, POSITION_DOT } from "./tokenParts";
 
 const ROWS = ["GKP", "DEF", "MID", "FWD"] as const;
@@ -10,7 +11,7 @@ const ROWS = ["GKP", "DEF", "MID", "FWD"] as const;
 const STATUS_LABEL: Record<LeagueSquadRow["status"], string> = {
   notStarted: "to play",
   playing: "live",
-  offPitch: "off (injury/red card)",
+  offPitch: "taken off",
   finished: "played",
   didNotPlay: "did not play",
 };
@@ -77,7 +78,7 @@ function PlayerToken({ row, bench = false, diff = false }: { row: LeagueSquadRow
       {/* always one line, empty or not, so the fixtures in a row stay level */}
       <span className="min-h-[15px] whitespace-nowrap font-mono text-[10px] leading-[15px] tabular-nums text-[var(--accent)]">
         {row.status === "playing" && <b>{row.minutes}&prime;</b>}
-        {showRemaining && !row.noBakedXp && ` +${row.remainingXp.toFixed(1)}`}
+        {showRemaining && !row.noBakedXp && ` ${signed(row.remainingXp)}`}
       </span>
       <span className="text-[9px] text-ink-faint [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
         {row.opponent ?? "\u2014 blank \u2014"}

@@ -26,7 +26,8 @@ export function sideFrom(squad: Pick<LeagueSquadResponse, "rows" | "chip">): Sid
   const rows = effectiveRows(squad);
   const captainMult = squad.chip === "TC" ? 3 : 2;
   return {
-    banked: rows.reduce((s, r) => s + r.pointsSoFar, 0),
+    // a remaining figure below 0 is a clean sheet or bonus likely to go: take it off now
+    banked: rows.reduce((s, r) => s + r.pointsSoFar + Math.min(0, r.remainingXp), 0),
     pending: rows
       .filter((r) => (r.status === "notStarted" || r.status === "playing") && r.remainingXp > 0)
       .map((r) => ({ mean: r.remainingXp, mult: r.isArmband ? captainMult : 1 })),

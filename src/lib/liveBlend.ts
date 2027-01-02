@@ -6,6 +6,7 @@
 
 import type { Forecast, RankCalibration } from "@/lib/snapshots";
 import { holdMargin, rankAfter, RANK_MODEL_FROM_GW } from "@/lib/rankModel";
+import { inPlayRemaining } from "@/lib/inPlay";
 import type { LiveEoGroups } from "@/lib/eoTypes";
 
 /* ---------- /api/live payload ---------- */
@@ -19,6 +20,11 @@ export type LiveElement = {
    * status and decay read this one; absent on a single-match payload (then `minutes` is it). */
   legMinutes?: number;
   goalsConceded: number; // live goals against the player's team, for the CS carve-out (KTD6)
+  /** The current match's minute: the most any of his club's players has on the clock. Absent = not under way. */
+  clock?: number;
+  /** In the starting XI of the current match, per FPL (single-match weeks only). */
+  started?: boolean;
+  elementType?: number; // 1..4, for what a clean sheet is worth; sent while his match is under way
   fixtureStarted: boolean;
   fixtureFinished: boolean;
   /** Matches this club plays in the gameweek (2 in a double) and how many are already over. Absent = a single match. */
@@ -133,7 +139,7 @@ type FplExplainEntry = { fixture?: number; stats: FplExplainStat[] };
 type FplExplainStat = { identifier: string; points: number; value: number };
 type FplLiveElement = {
   id: number;
-  stats?: { total_points?: number; minutes?: number; goals_conceded?: number };
+  stats?: { total_points?: number; minutes?: number; goals_conceded?: number; starts?: number };
   // one entry per fixture (two for a double gameweek); FPL's own scoring
   // breakdown, already split into named categories with the points each
   // contributed -- the source for the tracker's score breakdown.
@@ -324,7 +330,23 @@ export function buildLivePayload(args: {
       fixtureFinished: isFixtureOver(f),
       bonusPending: list.some((x) => Boolean(x.finished_provisional && !x.finished)),
       breakdown: explainBreakdown(el.explain),
+      ...(list.length <= 1 && el.stats?.starts ? { started: true } : {}),
     };
+  }
+
+  // The match clock, for the players not on it: unused substitutes and those taken off.
+  const clockByTeam = new Map<number, number>();
+  for (const el of live.elements) {
+    const team = elementById.get(el.id)?.team ?? -1;
+    const row = liveByElement[el.id];
+    clockByTeam.set(team, Math.max(clockByTeam.get(team) ?? 0, row.legMinutes ?? row.minutes));
+  }
+  for (const el of live.elements) {
+    const meta = elementById.get(el.id);
+    const row = liveByElement[el.id];
+    if (!meta || !row.fixtureStarted || row.fixtureFinished) continue;
+    row.clock = clockByTeam.get(meta.team) ?? 0;
+    row.elementType = meta.element_type;
   }
 
   // A player whose club has no match this gameweek (a blank, or a match
@@ -630,11 +652,6 @@ const MATCH_MINUTES = 90;
 const OFF_PITCH_MIN_POLL_GAP_MS = 90_000;
 export const MATCH_WINDOW_TAIL_MS = 150 * 60_000;
 
-/** Still-to-play fraction of a 90-minute match (KTD6). Stoppage time clamps to 0. */
-export function decayFactor(minute: number): number {
-  return Math.max(0, (MATCH_MINUTES - minute) / MATCH_MINUTES);
-}
-
 /** Sum of a baked component map, with the clean-sheet leg optionally zeroed
  * (goals already conceded) and every leg scaled by `decay`. */
 export function remainingXp(
@@ -666,6 +683,9 @@ export function playerStatus(
   const minutes = el.legMinutes ?? el.minutes;
   const prevMinutes = prevEl ? prevEl.legMinutes ?? prevEl.minutes : undefined;
   if (minutes === 0) return "playing";
+  // A starter behind his club's clock has been taken off (or sent off). Two minutes of slack for a
+  // feed that updates players one at a time.
+  if (el.started && el.clock != null && el.clock - minutes > 2) return "offPitch";
   // FPL's `finished`/`finished_provisional` flags can lag the final whistle by
   // a poll or two while stats are checked. Minutes cannot legitimately sit at
   // or past 90' for two separate polls without the match being over -- unlike
@@ -707,13 +727,8 @@ export function playerProjection(
     case "playing": {
       const pointsSoFar = el?.points ?? 0;
       const later = Math.max(0, legs - legsDone - 1); // matches after the one in progress
-      const decay = decayFactor(el?.legMinutes ?? el?.minutes ?? 0);
-      const killed = (el?.goalsConceded ?? 0) > 0;
-      let remaining = 0;
-      for (const [key, value] of Object.entries(components)) {
-        const current = key === "cleanSheet" && killed ? 0 : decay;
-        remaining += (value * (later + current)) / legs;
-      }
+      const oneMatch = Object.fromEntries(Object.entries(components).map(([key, value]) => [key, value / legs]));
+      const remaining = inPlayRemaining(el, oneMatch) + remainingXp(oneMatch, later, false);
       return { pointsSoFar, remainingXp: remaining, contribution: pointsSoFar + remaining };
     }
     case "offPitch":

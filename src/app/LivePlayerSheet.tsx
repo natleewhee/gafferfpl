@@ -2,6 +2,7 @@
 
 import type { TrackerRow } from "@/lib/liveBlend";
 import { liveLegs } from "@/lib/liveBlend";
+import { signed } from "@/lib/fieldEdge";
 import OppStrip from "./OppStrip";
 import { sgKickoff, statLabel, visibleBreakdown } from "@/lib/liveLabels";
 import BottomSheet from "./BottomSheet";
@@ -122,7 +123,10 @@ export default function LivePlayerSheet({
         {stillToCome && (
           <>
             <dt className="text-ink-faint">Still to come</dt>
-            <dd className="text-right font-mono text-[var(--accent)]">+{row.remainingXp.toFixed(1)} xP</dd>
+            <dd className="text-right font-mono text-[var(--accent)]">{signed(row.remainingXp)} xP
+              {/* the points shown already hold a clean sheet or bonus that can still be lost */}
+              {row.remainingXp < 0 && <span className="block font-sans text-xs text-ink-faint">clean sheet or bonus could go</span>}
+            </dd>
           </>
         )}
         {row.noBakedXp && (
