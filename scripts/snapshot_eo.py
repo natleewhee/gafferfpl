@@ -43,7 +43,6 @@ KINDS = ("top1k", "overall")
 PAUSE_S = 0.2
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 ATTEMPTS = 4
-CHIP_KEYS = ("3xc", "bboost", "freehit", "wildcard", "manager")
 
 
 class CallBudgetExceeded(RuntimeError):

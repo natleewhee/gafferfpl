@@ -9,7 +9,8 @@ import { pickCaption } from "@/lib/shareCaption";
 import { recordError } from "@/lib/errorLog";
 import { LiveLoadError, codeFromResponse, loadErrorLogText, plainLiveError, responseDetail } from "@/lib/liveErrors";
 import { readJson, writeJson } from "@/lib/storage";
-import { ChevronIcon, CrystalIcon } from "./Icons";
+import { FoldArrow } from "./Fold";
+import { CrystalIcon } from "./Icons";
 import { renderRecapCard } from "./recapCanvas";
 import { recentPoints } from "@/lib/form";
 import type { SeasonHistory } from "@/lib/snapshots";
@@ -165,8 +166,9 @@ export default function RecapCard({
         type="button"
         onClick={() => setUserOpen(!open)}
         aria-expanded={open}
-        className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
+        className="flex min-h-11 w-full items-center gap-1.5 text-left"
       >
+        <FoldArrow open={open} />
         <span className="min-w-0">
           <span className="eyebrow block">
             GW{recap.gameweek} recap · <span style={{ color: t.color }}>{t.label}</span>
@@ -175,7 +177,6 @@ export default function RecapCard({
             <span className="stat text-lg text-[var(--accent)]">{recap.points}</span> pts · {verdict(recap)}
           </span>
         </span>
-        <ChevronIcon open={open} className="shrink-0 text-ink-faint" />
       </button>
 
       {open && (
@@ -195,7 +196,7 @@ export default function RecapCard({
                   aria-pressed={gw === recap.gameweek}
                   className={`inline-flex h-11 shrink-0 snap-center items-center rounded-full border px-3.5 text-xs font-bold ${
                     gw === recap.gameweek
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--bg-0)]"
+                      ? "border-[var(--accent)] bg-[var(--chosen)] text-[var(--accent)]"
                       : "border-line text-ink-soft hover:border-border-strong"
                   }`}
                 >
@@ -256,7 +257,7 @@ export default function RecapCard({
                 className="inline-flex h-11 items-center gap-1.5 text-xs font-semibold text-ink-soft"
                 aria-expanded={showRegrets}
               >
-                <CrystalIcon /> Regret machine <ChevronIcon open={showRegrets} width={14} height={14} />
+                <FoldArrow open={showRegrets} /> <CrystalIcon /> Regret machine
               </button>
               {showRegrets && (
                 <ul className="space-y-1.5 text-xs" data-testid="regrets">

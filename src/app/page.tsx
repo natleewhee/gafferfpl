@@ -50,7 +50,6 @@ export default function Home() {
 
   const footer = (
     <p className="pt-2 text-center font-mono text-xs text-ink-faint">
-      <span className="text-[var(--accent)] opacity-60">{"// "}</span>
       data from {bootstrap.date}
       {/* the other dates only when they differ: a stale one is worth seeing, three the same are not */}
       {fixturesDate && fixturesDate !== bootstrap.date && ` · fixtures ${fixturesDate}`}

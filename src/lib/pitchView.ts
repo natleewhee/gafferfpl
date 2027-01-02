@@ -32,10 +32,6 @@ function subscribe(cb: () => void) {
   };
 }
 
-export function usePitchView(): PitchView {
-  return useSyncExternalStore(subscribe, read, () => "3d");
-}
-
 export function setPitchView(view: PitchView) {
   writeItem(KEY, view);
   if (view === "3d") {

@@ -1,5 +1,6 @@
 "use client";
 
+import { FoldArrow } from "./Fold";
 import { useRef, useState, type ReactNode } from "react";
 import type { Forecast, ForecastPlayer, OpponentLeg, PoolPlayer } from "@/lib/snapshots";
 import { availabilityFlag } from "@/lib/availability";
@@ -351,7 +352,7 @@ export default function Pitch({
                 onClick={() => setGwIdx(i)}
                 className={`shrink-0 rounded-xl border px-3 py-1.5 text-left transition ${
                   on
-                    ? "border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]"
+                    ? "border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-[var(--chosen)]"
                     : "border-line hover:border-border-strong"
                 }`}
               >
@@ -377,8 +378,8 @@ export default function Pitch({
         {/* mb-5: the range line and the photo toggle below it each need their own 44px tap area */}
         <div className="mb-5 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-mono text-[15px] font-bold tracking-[0.12em] text-ink">
-              MODEL · GW{active.gameweek}
+            <h2 className="card-title">
+              Model · GW{active.gameweek}
             </h2>
             {isTargetGw ? (
               <p className="mt-1 text-xs leading-snug text-ink-faint">{MODEL_SHORT}</p>
@@ -387,7 +388,7 @@ export default function Pitch({
             )}
           </div>
           <div className="shrink-0 text-right">
-            <div className="stat stat-glow text-2xl leading-none sm:text-3xl">
+            <div className="stat text-[var(--accent)] text-2xl leading-none sm:text-3xl">
               {headlineMoved ? "~" : ""}
               {headline.toFixed(0)}
             </div>
@@ -519,10 +520,10 @@ export default function Pitch({
             aria-expanded={showKey}
             aria-controls="pitch-key"
             onClick={() => setShowKey((k) => !k)}
-            className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-xs font-medium text-ink-soft hover:text-ink"
+            className="flex min-h-11 w-full items-center gap-1.5 text-left text-xs font-medium text-ink-soft hover:text-ink"
           >
+            <FoldArrow open={showKey} />
             <span>How to read the pitch</span>
-            <span aria-hidden>{showKey ? "▴" : "▾"}</span>
           </button>
           {showKey && (
             <p id="pitch-key" className="text-xs leading-snug text-ink-faint">
@@ -543,8 +544,8 @@ export default function Pitch({
 
         {isTargetGw && (
           <details className="border-t border-line">
-            <summary className="flex min-h-11 cursor-pointer items-center text-xs font-medium text-ink-soft hover:text-ink">
-              Why this XI?
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
+              <FoldArrow /> Why this XI?
             </summary>
             <ul className="mt-2 space-y-1 font-mono text-xs leading-relaxed text-ink-faint [overflow-wrap:anywhere]">
               {(benchIds.filter((id) => active.bench.includes(id) && !swaps.has(id)).map((id) => byId.get(id)).filter(Boolean) as ForecastPlayer[])

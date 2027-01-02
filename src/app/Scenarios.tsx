@@ -1,6 +1,6 @@
 "use client";
 
-import { Fold, Note } from "./Fold";
+import { Fold, FoldArrow, Note } from "./Fold";
 import { chipPlan, chipPlanText, freeHitGains, median, rebuildsSquad, type ChipAssignment, type ChipGain } from "@/lib/chipPlan";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { priceSignal, type PriceSignal } from "@/lib/priceWatch";
@@ -429,8 +429,8 @@ function TransferScenarioCard({
       )}
       {scenario.weeks.length > 1 && (
         <details className="border-t border-line">
-          <summary className="cursor-pointer py-3.5 text-xs font-medium text-ink-soft">
-            Show my squad over these {scenario.weeks.length} GWs
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-ink-soft [&::-webkit-details-marker]:hidden">
+            <FoldArrow /> Show my squad over these {scenario.weeks.length} GWs
           </summary>
           <div className="mt-2">
             <WeeklyXi
@@ -487,10 +487,10 @@ function ChipCard({
         type="button"
         aria-expanded={showXi}
         onClick={onToggleXi}
-        className="flex min-h-11 w-full items-center justify-between rounded-lg border border-line px-2.5 text-left text-xs font-medium text-ink-soft"
+        className="flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-line px-2.5 text-left text-xs font-medium text-ink-soft"
       >
+        <FoldArrow open={showXi} />
         <span>{showXi ? "Hide the XI" : "Show the XI"}</span>
-        <span aria-hidden className="text-ink-faint">{showXi ? "▾" : "▸"}</span>
       </button>
       {showXi && (
         <WeeklyXi
@@ -590,9 +590,9 @@ function ForceLockPanel({
           onClick={() => setOpen((v) => !v)}
           className="flex min-h-11 w-full items-center justify-between gap-2 text-left"
         >
-          <span className="eyebrow">Pin players ({locks.size})</span>
+          <span className="flex items-center gap-1.5"><FoldArrow open={open} /><span className="eyebrow">Pin players ({locks.size})</span></span>
           <span className="text-xs text-ink-faint">
-            Force keep / remove <span aria-hidden>{open ? "▾" : "▸"}</span>
+            force keep or remove
           </span>
         </button>
       </h3>
@@ -621,7 +621,7 @@ function ForceLockPanel({
       </div>
       <div className="flex items-center gap-2">
         <button
-          className="min-h-11 rounded-lg bg-gradient-to-b from-[var(--accent)] to-[#23c78c] px-3 py-1.5 text-xs font-bold text-black shadow-[0_0_20px_var(--accent-glow)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-white/5 disabled:text-ink-faint disabled:shadow-none"
+          className="min-h-11 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--bg-0)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-white/5 disabled:text-ink-faint"
           disabled={locks.size === 0 || status === "loading"}
           onClick={solve}
         >
@@ -680,6 +680,7 @@ function PlanWeekRow({
         className="flex min-h-11 w-full items-center justify-between gap-2 px-2.5 py-2 text-left"
       >
         <div className="flex items-center gap-2">
+          <FoldArrow open={isOpen} />
           <span className="font-mono text-xs font-bold text-ink">GW{week.targetGw}</span>
           <span className="text-xs text-ink-soft">
             {nTransfers === 0 ? "Hold" : `${nTransfers} transfer${nTransfers > 1 ? "s" : ""}`}
@@ -693,7 +694,6 @@ function PlanWeekRow({
           <span className="font-mono text-xs font-semibold text-[var(--accent)]">
             {week.weekXp.toFixed(1)}
           </span>
-          <span aria-hidden className="text-ink-faint">{isOpen ? "▾" : "▸"}</span>
         </div>
       </button>
       {isOpen && (
@@ -838,7 +838,7 @@ function ChipToggle({
           {wildcard && (
             <ChipCard
               key={wildcardHorizon}
-              title={`WILDCARD — ${wildcardHorizon} GW`}
+              title={`Wildcard · ${wildcardHorizon} GW`}
               scenario={wildcard}
               baselineNetPoints={rollForWildcardHorizon}
               poolById={poolById}
@@ -1084,7 +1084,8 @@ function FreeTransferNote({ freeTransfers }: { freeTransfers: ScenariosData["fre
   }
   return (
     <details className="px-1 text-xs text-ink-faint" data-testid="ft-derivation">
-      <summary className="flex min-h-[44px] cursor-pointer items-center gap-1">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
+        <FoldArrow />
         <span className="font-semibold text-ink-soft">{freeTransfers.value} FT</span>
         <span>· how is this counted?</span>
       </summary>

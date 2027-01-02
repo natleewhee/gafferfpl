@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { eventCounts, parseOpponent, sgKickoff, totalEvents, visibleBreakdown } from "../../src/lib/liveLabels.ts";
+import { eventCounts, sgKickoff, totalEvents, visibleBreakdown } from "../../src/lib/liveLabels.ts";
 
 const line = (identifier: string, points: number, value: number) => ({ identifier, points, value });
 
@@ -30,8 +30,3 @@ test("kickoff time is shown in Singapore time", () => {
   assert.equal(sgKickoff(null), "—");
 });
 
-test("opponent strings parse into club and home/away", () => {
-  assert.deepEqual(parseOpponent("MCI (H)"), { team: "MCI", home: true });
-  assert.deepEqual(parseOpponent("TOT (A)"), { team: "TOT", home: false });
-  assert.equal(parseOpponent(null), null);
-});

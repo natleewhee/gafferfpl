@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestTransfer, transferSentence } from "@/lib/weekDigest";
+import { bestTransfer } from "@/lib/weekDigest";
 import type { Forecast } from "@/lib/snapshots";
 
 const p = (webName: string) => ({ webName }) as never;
@@ -13,21 +13,20 @@ test("the gain is measured against rolling the transfer, not the XI's whole tota
   assert.equal(t.kind, "move");
   if (t.kind !== "move") return;
   assert.ok(Math.abs(t.gain! - 2.17) < 1e-9);
-  assert.equal(
-    transferSentence(t),
-    "Best move: Calafiori, Tavernier → Branthwaite, Barnes (+2.2 pts on rolling it this week)",
-  );
+  assert.deepEqual([t.out, t.in, t.gws], [["Calafiori", "Tavernier"], ["Branthwaite", "Barnes"], 1]);
 });
 
 test("without a roll among the scenarios there is no gain to claim, only the projection", () => {
   const t = bestTransfer(fc([sc(["A"], ["B"], 61, 4)]));
-  assert.equal(transferSentence(t), "Best move: A → B (61.0 projected this week, after a −4 hit)");
+  assert.ok(t.kind === "move" && t.gain === null);
+  assert.deepEqual([t.projected, t.hit], [61, 4]);
 });
 
 test("the move is judged on the next three gameweeks, not on this one alone", () => {
   // B wins this week by 2, C wins the next three by 3
   const t = bestTransfer(fc([sc(["A"], ["B"], 62), sc([], [], 60)], [sc(["A"], ["C"], 183), sc([], [], 180)]));
-  assert.equal(transferSentence(t), "Best move: A → C (+3.0 pts on rolling it over 3 GWs)");
+  assert.ok(t.kind === "move");
+  assert.deepEqual([t.in, t.gain, t.gws], [["C"], 3, 3]);
   // a one-week gain that the next weeks take back is a roll
   assert.deepEqual(bestTransfer(fc([sc(["A"], ["B"], 62), sc([], [], 60)], [sc([], [], 180), sc(["A"], ["B"], 179)])), { kind: "roll" });
 });

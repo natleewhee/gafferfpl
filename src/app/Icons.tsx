@@ -37,11 +37,3 @@ export function CrystalIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-
-export function ChevronIcon({ open, ...props }: SVGProps<SVGSVGElement> & { open?: boolean }) {
-  return (
-    <svg {...base(props)} style={{ transform: open ? "rotate(90deg)" : undefined, transition: "transform .15s" }}>
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  );
-}

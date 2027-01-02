@@ -1,5 +1,6 @@
 "use client";
 
+import { FoldArrow } from "./Fold";
 import { useState } from "react";
 import type { Forecast } from "@/lib/snapshots";
 import { buildCaptainShortlist } from "@/lib/captainShortlist";
@@ -134,10 +135,10 @@ export default function CaptainShortlist({
         aria-controls={more ? "captain-more-details" : undefined}
         data-testid="captain-more"
         onClick={() => setMore((m) => !m)}
-        className="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-line px-3 text-xs font-medium text-ink-soft hover:border-border-strong"
+        className="inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-line px-3 text-left text-xs font-medium text-ink-soft hover:border-border-strong"
       >
+        <FoldArrow open={more} />
         <span>{more ? "Less" : `More${hiddenCount > 0 ? `: ${hiddenCount} more pick${hiddenCount === 1 ? "" : "s"}, ` : ": "}why, range, ownership, form`}</span>
-        <span aria-hidden>{more ? "▴" : "▾"}</span>
       </button>
       {more && (
         <p id="captain-more-details" className="text-xs leading-snug text-ink-faint">

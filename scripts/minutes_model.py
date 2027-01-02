@@ -49,7 +49,6 @@ ROLLING_WINDOW = 5  # gameweeks behind the prior and per90Points
 
 # Pseudo-observations for empirical Bayes shrinkage. Small on purpose — this
 # is meant to be conservative, not to manufacture confidence from nothing.
-START_SHRINKAGE_GAMES = 3
 MINUTES_SHRINKAGE_GAMES = 3
 PER90_SHRINKAGE_MINUTES = 180  # ~2 full games' worth
 # Pseudo-appearances behind the prior's minutes per appearance (see minutes_per_appearance).
