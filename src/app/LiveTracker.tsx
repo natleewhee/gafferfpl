@@ -433,8 +433,8 @@ function TrackerPanel({
         </summary>
         <div className="mt-1.5 space-y-1.5">
           <p>
-            The average manager should finish this gameweek on about {view.expectedAverage.toFixed(1)}: the average so far
-            ({payload.liveAverage}) plus what is still expected from the players most teams hold. To hold{" "}
+            The average manager should finish this gameweek on about {view.expectedAverage.toFixed(1)}: what the
+            players most teams hold have scored so far, plus what is still expected from them. To hold{" "}
             {view.estimatedRank ? `a rank of ${view.estimatedRank.rankBefore.toLocaleString("en-GB")}` : "your rank"} you need
             about {view.holdMargin.toFixed(1)} {view.holdMargin < 0 ? "(so below it)" : "more"} than that: {view.par.toFixed(1)}.
             &ldquo;Safe&rdquo; adds a cushion of {view.buffer.toFixed(0)}, so {(view.par + view.buffer).toFixed(1)}. Between the two is

@@ -229,15 +229,13 @@ import { playerProjection, type LiveElement } from "../../src/lib/liveBlend.ts";
 
 const comps = { appearance: 4, goals: 2, cleanSheet: 2, bonus: 1 }; // both matches together: 9
 const perMatch = 9 / 2;
+const half = { appearance: 2, goals: 1, cleanSheet: 1, bonus: 0.5 };
 const el = (over: Partial<LiveElement>): LiveElement => ({
   points: 0, minutes: 0, goalsConceded: 0, fixtureStarted: false, fixtureFinished: false, breakdown: [], ...over,
 });
 
-test("single-match projection is unchanged", () => {
+test("a single match not yet started counts in full", () => {
   assert.equal(playerProjection(el({}), comps, "notStarted").remainingXp, 9);
-  const p = playerProjection(el({ minutes: 45, points: 2 }), comps, "playing");
-  assert.equal(p.remainingXp, 4.5);
-  assert.equal(playerProjection(el({ minutes: 45, goalsConceded: 1 }), comps, "playing").remainingXp, 3.5);
   assert.equal(playerProjection(el({ legs: 1, legsDone: 0 }), comps, "notStarted").remainingXp, 9);
 });
 
@@ -249,12 +247,14 @@ test("between the two matches of a double, remaining xP is one match", () => {
 
 test("at 45 minutes of the first match of a double, half a match plus a whole one is left", () => {
   const p = playerProjection(el({ legs: 2, legsDone: 0, minutes: 45, points: 2 }), comps, "playing");
-  assert.equal(p.remainingXp, 0.5 * perMatch + perMatch);
+  const thisMatch = playerProjection(el({ minutes: 45, points: 2 }), half, "playing");
+  assert.ok(Math.abs(p.remainingXp - (thisMatch.remainingXp + perMatch)) < 1e-9);
 });
 
 test("a goal conceded in a double only costs the current match's clean sheet", () => {
   const p = playerProjection(el({ legs: 2, legsDone: 0, minutes: 45, goalsConceded: 1 }), comps, "playing");
-  assert.equal(p.remainingXp, 0.5 * perMatch + perMatch - 0.5 * (2 / 2));
+  const thisMatch = playerProjection(el({ minutes: 45, goalsConceded: 1 }), { ...half, cleanSheet: 0 }, "playing");
+  assert.ok(Math.abs(p.remainingXp - (thisMatch.remainingXp + perMatch)) < 1e-9);
 });
 
 

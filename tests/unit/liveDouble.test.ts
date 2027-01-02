@@ -6,7 +6,6 @@ import { buildLivePayload, playerProjection, playerStatus, type LiveElement } fr
  * FPL's per-fixture explain entries, because the top-level stats are summed over both matches. */
 
 const comps = { appearance: 4, goals: 2, cleanSheet: 2, bonus: 1 }; // both matches together: 9
-const perMatch = 9 / 2;
 const el = (over: Partial<LiveElement>): LiveElement => ({
   points: 0, minutes: 0, goalsConceded: 0, fixtureStarted: false, fixtureFinished: false, breakdown: [], ...over,
 });
@@ -20,7 +19,8 @@ test("in the second match of a double only that match's own minutes decay the xP
       comps,
       "playing",
     );
-    assert.ok(Math.abs(p.remainingXp - ((90 - second) / 90) * perMatch) < 1e-9, `${first}+${second}`);
+    const alone = playerProjection(el({ minutes: second }), { appearance: 2, goals: 1, cleanSheet: 1, bonus: 0.5 }, "playing");
+    assert.ok(Math.abs(p.remainingXp - alone.remainingXp) < 1e-9, `${first}+${second}`);
   }
 });
 

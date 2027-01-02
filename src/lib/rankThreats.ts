@@ -66,7 +66,7 @@ export function buildRankThreats(
   // Your own: who in the counting side still has a match to play.
   const pending = view.rows.filter((r) => r.inLineup && toPlay(r.status) && r.opponent != null);
   const xp = pending.length > 0 && pending.every((r) => !r.noBakedXp) ? pending.reduce((s, r) => s + r.remainingXp, 0) : null;
-  const xpText = xp != null ? ` The model still expects about ${pts(xp)} pts from your ${pending.length} to play.` : "";
+  const xpText = xp != null && xp >= 0.05 ? ` The model still expects about ${pts(xp)} pts from your ${pending.length} to play.` : "";
   const armband = pending.find((r) => r.isArmband);
   const others = pending.filter((r) => !r.isArmband);
   if (armband) {
@@ -81,7 +81,7 @@ export function buildRankThreats(
   }
   // Who is left, and when, is the card's count line and kickoff list above these lines;
   // only the model's expectation is new here.
-  if (others.length > 0 && xp != null) {
+  if (others.length > 0 && xpText) {
     own.push({ key: "xi-pending", kind: "yours", text: xpText.trim() });
   }
 
@@ -102,7 +102,7 @@ export function buildRankThreats(
       text:
         `${Math.round(t.shownPct)}% of ${t.shownLabel ?? "managers"} ${t.shownIsOwnership ? "own" : "count"} ${t.webName}, he ${when(status, legMins(el), t.kickoffTime)} vs ${t.opponent}, ` +
         (t.onBench ? "on your bench so his points only count if he is subbed in." : "not in your squad.") +
-        (exp != null ? ` The model expects about ${pts(exp)} more pts.` : ""),
+        (exp != null && exp >= 0.05 ? ` The model expects about ${pts(exp)} more pts.` : ""),
     });
   }
   return [...own.slice(0, MAX_OWN), ...missing];
