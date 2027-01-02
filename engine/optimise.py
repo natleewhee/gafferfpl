@@ -6,6 +6,7 @@ infeasibility bugs; callers pass and receive plain float £m."""
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 
 import pulp
@@ -100,7 +101,19 @@ def with_held_rows(players: list[dict], held, cards: dict) -> list[dict]:
 _MAX_FULL_CLUBS = (SQUAD_SIZE - 1) // CLUB_LIMIT
 
 
-def without_dominated(players: list[dict], keep: set[int], banned: set[int], horizon_gws: int) -> list[dict]:
+# CBC's cuts, heuristics and preprocessing cost more than they save on problems this small: with
+# them off the answers are the same (each is still solved to the optimum) in about half the time.
+_CBC_OPTIONS = {"cuts": False, "options": ["heuristics off", "preprocess off"]}
+
+
+def without_dominated(
+    players: list[dict],
+    keep: set[int],
+    banned: set[int],
+    horizon_gws: int,
+    max_buys: int | None = None,
+    held: set[int] = frozenset(),
+) -> list[dict]:
     """``players`` minus those who can't improve any squad, so the solver has far fewer to weigh.
 
     A buy is beaten by another buy in the same position who costs no more and projects at least as
@@ -109,7 +122,14 @@ def without_dominated(players: list[dict], keep: set[int], banned: set[int], hor
     some can be at clubs that are full. So the best total is exactly the same as without this.
 
     ``keep`` (held and pinned-in players) are never dropped, and, like ``banned`` ones, never count
-    as the better player: swapping one in would change the number of transfers, or break a pin."""
+    as the better player: swapping one in would change the number of transfers, or break a pin.
+
+    With exactly ``max_buys`` transfers out of ``held``, far fewer better players are enough. At a
+    club that the other ``max_buys - 1`` buys can't fill, a better player is only ever unavailable
+    because he is one of those buys, so ``max_buys`` such players always leave one free."""
+    if max_buys == 0:
+        return [p for p in players if p["id"] in keep]
+    held_at_club = Counter(p["team"] for p in players if p["id"] in held)
     rows: dict[int, list[tuple]] = {}
     for p in players:
         if p["id"] in keep or p["id"] in banned:
@@ -123,10 +143,15 @@ def without_dominated(players: list[dict], keep: set[int], banned: set[int], hor
         clubs_needed = SQUAD_COMPOSITION[elem_type] - 1 + _MAX_FULL_CLUBS + 1
         for i, (_, price, pid, per_gw, _team) in enumerate(ranked):
             clubs: set = set()
+            always_room = 0
             for _, other_price, _, other_gw, other_team in ranked[:i]:
-                if other_price <= price and other_team not in clubs and all(a >= b for a, b in zip(other_gw, per_gw)):
+                has_room = max_buys is not None and held_at_club[other_team] + max_buys <= CLUB_LIMIT
+                if other_price > price or (other_team in clubs and not has_room):
+                    continue
+                if all(a >= b for a, b in zip(other_gw, per_gw)):
                     clubs.add(other_team)
-                    if len(clubs) == clubs_needed:
+                    always_room += has_room
+                    if len(clubs) == clubs_needed or always_room == max_buys:
                         dropped.add(pid)
                         break
     return [p for p in players if p["id"] not in dropped]
@@ -180,7 +205,17 @@ def solve_squad(
     # solve as if the pin weren't there.
     if any(pid not in by_id for pid in force_in or []):
         return _infeasible(horizon_gws)
-    players = without_dominated(players, held_ids | set(force_in or []), set(force_out or []), horizon_gws)
+    # Each transfer is one sale and one buy, so a pinned count caps the buys -- but only when the
+    # solver sees all 15 held players: a held one with no row is replaced without counting as a sale.
+    full_squad = len(held_ids) == SQUAD_SIZE and all(pid in by_id for pid in held_ids)
+    players = without_dominated(
+        players,
+        held_ids | set(force_in or []),
+        set(force_out or []),
+        horizon_gws,
+        max_buys=max_transfers if full_squad and not unlimited and not force_in else None,
+        held=held_ids,
+    )
     prob = pulp.LpProblem("squad", pulp.LpMaximize)
 
     x = {p["id"]: pulp.LpVariable(f"x_{p['id']}", cat="Binary") for p in players}
@@ -269,7 +304,7 @@ def solve_squad(
         )
     prob += objective
 
-    status = prob.solve(pulp.PULP_CBC_CMD(msg=False))
+    status = prob.solve(pulp.PULP_CBC_CMD(msg=False, **_CBC_OPTIONS))
     if pulp.LpStatus[status] != "Optimal":
         return _infeasible(horizon_gws)
 

@@ -169,3 +169,39 @@ test("/api/league?list=1 returns only the private leagues, without standings or 
   assert.ok(!seen.some((u) => u.includes("standings") || u.includes("/picks/") || u.includes("/api/forecast")), seen.join("\n"));
   assert.equal(seen.length, 2);
 });
+
+test("/api/league gives a guest this gameweek's xP without building them a forecast, and reads big leagues in rounds", async () => {
+  const row = (entry: number) => ({
+    entry, entry_name: `T${entry}`, player_name: "M", rank: entry, last_rank: entry, total: 900 - entry, event_total: 20,
+  });
+  const page = (n: number) => ({
+    league: { id: 77, name: "Mates" },
+    standings: { results: Array.from({ length: 50 }, (_, i) => row((n - 1) * 50 + i + 1)), has_next: n < 4 },
+  });
+  const pages = Object.fromEntries([2, 3, 4].map((n) => [`page_standings=${n}`, { body: page(n) }]));
+  const seen = stubFpl({
+    "/bootstrap-static/": { body: bootstrap() },
+    "/event/9/live/": { body: live },
+    "/fixtures/": { body: fixtures },
+    "/picks/": { body: picks },
+    ...pages,
+    "/standings/": { body: page(1) },
+    "/entry/160/": { body: { summary_overall_points: 740, leagues: { classic: [{ id: 77, name: "Mates", league_type: "x" }] } } },
+  });
+  const { GET } = await import("../../src/app/api/league/route.ts");
+  const res = await GET(req("/api/league?teamId=160"));
+  assert.equal(res.status, 200);
+  const { league } = await res.json();
+  assert.ok(!seen.some((u) => u.includes("/api/forecast")), "a league table needs no forecast of your own team");
+  assert.equal(league.totalEntries, 200);
+  assert.equal(league.totalEntriesIsFloor, false);
+  assert.equal(league.myRank, 160);
+  assert.deepEqual(league.entries.map((e: { entryId: number }) => e.entryId), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 160]);
+  assert.ok(league.entries.every((e: { projectedXp: number | null }) => e.projectedXp !== null));
+
+  // the file built for the gameweek being played, not the newest one
+  const { leagueInputsFor } = await import("../../src/lib/liveInputs.ts");
+  const { loadForecastFor } = await import("../../src/lib/snapshots.ts");
+  const player = loadForecastFor(9)!.pool!.find((p) => p.components)!;
+  assert.deepEqual(leagueInputsFor(9)!.componentXpByElement[String(player.id)], player.components);
+});

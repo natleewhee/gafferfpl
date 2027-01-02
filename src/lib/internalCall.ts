@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { clientIp } from "./rateLimit.ts";
 
-/* Three server routes (/api/live via liveInputs, /api/league, /api/league/squad)
- * call /api/forecast for a guest. Seen from api/forecast.py, those calls come
+/* /api/live (via liveInputs) calls /api/forecast for a guest. Seen from
+ * api/forecast.py, those calls come
  * from Vercel's own outgoing address, so every guest would share one rate-limit
- * bucket (engine/ratelimit.py) and one busy spell would break Live and Leagues
+ * bucket (engine/ratelimit.py) and one busy spell would break Live
  * for all of them. These headers pass on the visitor's own address, so each
  * guest is counted on their own. The address is only believed alongside a key
  * derived from OWNER_SECRET, which a caller outside the server can't know; with

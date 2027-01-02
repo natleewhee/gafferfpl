@@ -1,19 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fpl, upstreamFailure } from "@/lib/fplApi";
-import { loadLatestForecast, type Forecast } from "@/lib/snapshots";
+import { leagueInputsFor } from "@/lib/liveInputs";
 import {
   buildLivePayload,
   buildTracker,
   liveGameweek,
-  poolLiveInputs,
   type FplBootstrap,
   type FplFixture,
   type FplLive,
   type FplPicks,
+  type LiveProjectionInputs,
 } from "@/lib/liveBlend";
-import { OWNER_TEAM_ID, resolveTeamIdFromRequest } from "@/lib/teamId";
-import { internalOrigin } from "@/lib/internalOrigin";
-import { internalForecastHeaders } from "@/lib/internalCall";
+import { resolveTeamIdFromRequest } from "@/lib/teamId";
 
 type FplStandingsEntry = {
   entry: number;
@@ -100,6 +98,9 @@ export type LeaguesResponse = {
 // sequential FPL requests just to find one rank. Past this cap, your rank
 // (if not yet found) shows as unknown rather than blocking the page.
 const MAX_STANDINGS_PAGES = 10;
+// Pages asked for side by side: a big league waits for 3 rounds rather than 9, and a league that
+// ends early costs at most two empty pages.
+const STANDINGS_PAGES_AT_ONCE = 3;
 
 // Past MAX_STANDINGS_PAGES, "your rank" used to just show as unknown --
 // exactly the "#? of 500+" a big public/YouTuber league (thousands of
@@ -219,7 +220,7 @@ async function fetchLeague(
     bootstrap: FplBootstrap;
     live: FplLive;
     fixtures: FplFixture[];
-    inputs: ReturnType<typeof poolLiveInputs>;
+    inputs: LiveProjectionInputs;
     gameweek: number;
     now: string;
     myEntryId: number;
@@ -228,6 +229,58 @@ async function fetchLeague(
 ): Promise<LeaguePayload | null> {
   const { bootstrap, live, fixtures, inputs, gameweek, now, myEntryId, myOverallPoints } = args;
 
+  const detailRow = async (row: FplStandingsEntry): Promise<LeagueEntryRow> => {
+    let projectedXp: number | null = null;
+    let chip: string | null = null;
+    let captainName: string | null = null;
+    let playersPlayed: number | null = null;
+    let playersLive: number | null = null;
+    let playersToPlay: number | null = null;
+    try {
+      const picks = await fpl<FplPicks>(`/entry/${row.entry}/event/${gameweek}/picks/`);
+      const payload = buildLivePayload({ bootstrap, live, fixtures, picks, inputs, gameweek, now });
+      // Autosubs are computed the same way as your own tracker, but a
+      // league entry's chip is read from the picks (Bench Boost counts
+      // the bench, Triple Captain triples the armband).
+      const tracker = buildTracker(payload, null);
+      projectedXp = tracker.projectedTotal;
+      chip = picks.active_chip ? CHIP_LABEL[picks.active_chip] ?? picks.active_chip : null;
+      captainName = payload.squad.find((s) => s.isCaptain)?.webName ?? null;
+      // Three-way split matching FPL's own gameweek view: played (their
+      // match is over, or they were subbed off mid-match), live
+      // (currently mid-match), to play (fixture hasn't kicked off). The
+      // three always sum to the full XI (11) -- which needs the *post*
+      // autosub XI (a declared starter who autosubbed off swapped out for
+      // a bench player), not the pre-match one: `!isBench` alone still
+      // counts a subbed-off starter's now-empty slot while dropping their
+      // replacement entirely, silently mis-tallying any entry that had a
+      // sub fire this gameweek.
+      const lineupRows = tracker.rows.filter((r) => r.inLineup);
+      playersPlayed = lineupRows.filter(
+        (r) => r.status === "finished" || r.status === "offPitch" || r.status === "didNotPlay",
+      ).length;
+      playersLive = lineupRows.filter((r) => r.status === "playing").length;
+      playersToPlay = lineupRows.filter((r) => r.status === "notStarted").length;
+    } catch {
+      projectedXp = null; // one entry's picks failing shouldn't sink the table
+    }
+    return {
+      entryId: row.entry,
+      entryName: row.entry_name,
+      playerName: row.player_name,
+      rank: row.rank,
+      lastRank: row.last_rank,
+      totalPoints: row.total,
+      eventPoints: row.event_total,
+      projectedXp,
+      chip,
+      captainName,
+      playersPlayed,
+      playersLive,
+      playersToPlay,
+    };
+  };
+
   let firstPage: FplStandings;
   try {
     firstPage = await fpl<FplStandings>(`/leagues-classic/${leagueRef.id}/standings/`);
@@ -235,28 +288,34 @@ async function fetchLeague(
     return null; // one league failing shouldn't sink the others
   }
 
-  // Top 10 always come from the first page (already sorted by rank). Page
-  // through the rest (lightly -- just the standings list, no picks) up to
-  // the cap regardless of whether your entry has already turned up: stopping
-  // early the moment it's found would make `allResults.length` reflect
-  // "which page your rank happened to fall on" rather than a stable count,
-  // e.g. showing a *smaller* total for a *better* rank.
+  // Top 10 always come from the first page (already sorted by rank), so their squads load while the
+  // other pages do.
+  const top10 = firstPage.standings.results.slice(0, 10);
+  const topRows = Promise.all(top10.map(detailRow));
+
+  // Page through the rest (lightly -- just the standings list, no picks) up to the cap regardless of
+  // whether your entry has already turned up: stopping early the moment it's found would make
+  // `allResults.length` reflect "which page your rank happened to fall on" rather than a stable
+  // count, e.g. showing a *smaller* total for a *better* rank.
   const allResults = [...firstPage.standings.results];
   let lastPageResults = firstPage.standings.results;
   let hasNext = firstPage.standings.has_next;
   let page = 1;
   while (hasNext && page < MAX_STANDINGS_PAGES) {
-    page += 1;
-    try {
-      const next = await fpl<FplStandings>(
-        `/leagues-classic/${leagueRef.id}/standings/?page_standings=${page}`,
-      );
+    const count = Math.min(STANDINGS_PAGES_AT_ONCE, MAX_STANDINGS_PAGES - page);
+    const batch = await Promise.all(
+      Array.from({ length: count }, (_, i) =>
+        fpl<FplStandings>(`/leagues-classic/${leagueRef.id}/standings/?page_standings=${page + 1 + i}`).catch(() => null),
+      ),
+    );
+    for (const next of batch) {
+      if (!next || !hasNext) break;
+      page += 1;
       allResults.push(...next.standings.results);
       lastPageResults = next.standings.results;
       hasNext = next.standings.has_next;
-    } catch {
-      break; // couldn't page further -- show what we have
     }
+    if (batch.includes(null)) break; // couldn't page further -- show what we have
   }
   let myResult = allResults.find((r) => r.entry === myEntryId);
 
@@ -268,63 +327,8 @@ async function fetchLeague(
       undefined;
   }
 
-  const top10 = firstPage.standings.results.slice(0, 10);
   const wasAppended = Boolean(myResult && !top10.some((r) => r.entry === myResult.entry));
-  const resultsToDetail = wasAppended ? [...top10, myResult!] : top10;
-
-  const entries = await Promise.all(
-    resultsToDetail.map(async (row): Promise<LeagueEntryRow> => {
-      let projectedXp: number | null = null;
-      let chip: string | null = null;
-      let captainName: string | null = null;
-      let playersPlayed: number | null = null;
-      let playersLive: number | null = null;
-      let playersToPlay: number | null = null;
-      try {
-        const picks = await fpl<FplPicks>(`/entry/${row.entry}/event/${gameweek}/picks/`);
-        const payload = buildLivePayload({ bootstrap, live, fixtures, picks, inputs, gameweek, now });
-        // Autosubs are computed the same way as your own tracker, but a
-        // league entry's chip is read from the picks (Bench Boost counts
-        // the bench, Triple Captain triples the armband).
-        const tracker = buildTracker(payload, null);
-        projectedXp = tracker.projectedTotal;
-        chip = picks.active_chip ? CHIP_LABEL[picks.active_chip] ?? picks.active_chip : null;
-        captainName = payload.squad.find((s) => s.isCaptain)?.webName ?? null;
-        // Three-way split matching FPL's own gameweek view: played (their
-        // match is over, or they were subbed off mid-match), live
-        // (currently mid-match), to play (fixture hasn't kicked off). The
-        // three always sum to the full XI (11) -- which needs the *post*
-        // autosub XI (a declared starter who autosubbed off swapped out for
-        // a bench player), not the pre-match one: `!isBench` alone still
-        // counts a subbed-off starter's now-empty slot while dropping their
-        // replacement entirely, silently mis-tallying any entry that had a
-        // sub fire this gameweek.
-        const lineupRows = tracker.rows.filter((r) => r.inLineup);
-        playersPlayed = lineupRows.filter(
-          (r) => r.status === "finished" || r.status === "offPitch" || r.status === "didNotPlay",
-        ).length;
-        playersLive = lineupRows.filter((r) => r.status === "playing").length;
-        playersToPlay = lineupRows.filter((r) => r.status === "notStarted").length;
-      } catch {
-        projectedXp = null; // one entry's picks failing shouldn't sink the table
-      }
-      return {
-        entryId: row.entry,
-        entryName: row.entry_name,
-        playerName: row.player_name,
-        rank: row.rank,
-        lastRank: row.last_rank,
-        totalPoints: row.total,
-        eventPoints: row.event_total,
-        projectedXp,
-        chip,
-        captainName,
-        playersPlayed,
-        playersLive,
-        playersToPlay,
-      };
-    }),
-  );
+  const entries = [...(await topRows), ...(wasAppended ? [await detailRow(myResult!)] : [])];
 
   entries.sort((a, b) => a.rank - b.rank);
 
@@ -361,31 +365,23 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(listOnly);
     }
 
-    let forecast: Forecast | null;
-    if (teamId === OWNER_TEAM_ID) {
-      forecast = loadLatestForecast();
-    } else {
-      // Same reasoning as /api/live: a guest's own par margin/component xP
-      // don't come from the owner's cached forecast.
-      const forecastRes = await fetch(new URL(`/api/forecast?teamId=${teamId}`, internalOrigin(request.url)), {
-        headers: internalForecastHeaders(request.headers),
-      });
-      forecast = forecastRes.ok ? await forecastRes.json() : null;
-    }
-    if (!forecast) {
+    const [bootstrap, entry] = await Promise.all([
+      fpl<FplBootstrap>("/bootstrap-static/"),
+      fpl<FplEntry>(`/entry/${teamId}/`),
+    ]);
+    const gameweek = liveGameweek(bootstrap);
+
+    const inputs = leagueInputsFor(gameweek);
+    if (!inputs) {
       return NextResponse.json(
         { error: "no committed forecast snapshot on disk" },
         { status: 503 },
       );
     }
 
-    const bootstrap = await fpl<FplBootstrap>("/bootstrap-static/");
-    const gameweek = liveGameweek(bootstrap);
-
-    const [live, fixtures, entry] = await Promise.all([
+    const [live, fixtures] = await Promise.all([
       fpl<FplLive>(`/event/${gameweek}/live/`),
       fpl<FplFixture[]>(`/fixtures/?event=${gameweek}`),
-      fpl<FplEntry>(`/entry/${teamId}/`),
     ]);
 
     const privateLeagues = (entry.leagues?.classic ?? []).filter((l) => l.league_type === "x");
@@ -398,7 +394,6 @@ export async function GET(request: NextRequest) {
     const selectedRef =
       privateLeagues.find((l) => l.id === requestedId) ?? privateLeagues[0] ?? null;
 
-    const inputs = poolLiveInputs(forecast);
     const now = new Date().toISOString();
 
     const league = selectedRef

@@ -39,23 +39,19 @@ export async function GET(req: NextRequest) {
     // Components come from the forecast built for THIS gameweek; a guest's own
     // par/rank inputs come from their on-demand forecast, cached for 15 minutes.
     const owner = teamId === OWNER_TEAM_ID;
-    const inputs = liveInputsFor({
-      liveGw: gameweek,
-      owner,
-      guestInputs: owner ? null : await guestForecastInputs(teamId, new URL(internalOrigin(req.url)), Date.now(), internalForecastHeaders(req.headers)),
-    });
+    const [guestInputs, live, fixtures, picks] = await Promise.all([
+      owner ? null : guestForecastInputs(teamId, new URL(internalOrigin(req.url)), Date.now(), internalForecastHeaders(req.headers)),
+      fpl<FplLive>(`/event/${gameweek}/live/`),
+      fpl<FplFixture[]>(`/fixtures/?event=${gameweek}`),
+      fpl<FplPicks>(`/entry/${teamId}/event/${gameweek}/picks/`),
+    ]);
+    const inputs = liveInputsFor({ liveGw: gameweek, owner, guestInputs });
     if (!inputs) {
       return NextResponse.json(
         { error: "no committed forecast snapshot on disk", code: "no_snapshot" },
         { status: 503 },
       );
     }
-
-    const [live, fixtures, picks] = await Promise.all([
-      fpl<FplLive>(`/event/${gameweek}/live/`),
-      fpl<FplFixture[]>(`/fixtures/?event=${gameweek}`),
-      fpl<FplPicks>(`/entry/${teamId}/event/${gameweek}/picks/`),
-    ]);
 
     const eoGroups = buildEoGroups(gameweek, bootstrap);
     const payload = buildLivePayload({

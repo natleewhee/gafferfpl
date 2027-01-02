@@ -8,6 +8,13 @@ export function forecastForLiveGameweek(liveGw: number) {
   return loadForecastFor(liveGw) ?? loadForecastUpTo(liveGw);
 }
 
+/** Per-player inputs for the league routes: the same file's whole pool, so any entry's picks get this
+ * gameweek's xP. Nothing in it depends on who is asking, so a guest needs no forecast of their own. */
+export function leagueInputsFor(liveGw: number): LiveProjectionInputs | null {
+  const file = forecastForLiveGameweek(liveGw);
+  return file && poolLiveInputs(file);
+}
+
 /** Inputs for /api/live.
  *
  * Per-player components are per player, not per squad, so both the owner and guests read them

@@ -44,6 +44,7 @@ import sys
 import traceback
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -173,9 +174,37 @@ def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
         bootstrap, datetime.now(timezone.utc), fallback=based_on_gw + 1
     )
 
+    def _fetch_gw_picks(gw: int) -> dict | None:
+        # Best effort, inside a ~10s function budget: any failure (404, timeout,
+        # bad JSON) falls back to the Free Hit squad rather than failing the build.
+        try:
+            return _fpl_get(f"/entry/{team_id}/event/{gw}/picks/", timeout=4)
+        except Exception:  # noqa: BLE001
+            return None
+
+    def _fetch_transfers() -> list | None:
+        # FPL selling prices need the team's transfer history; without it, today's prices (and the
+        # bank note says so). Never let it fail the forecast.
+        try:
+            transfers = _fpl_get(f"/entry/{team_id}/transfers/", timeout=4)
+            return transfers if isinstance(transfers, list) else None
+        except Exception:  # noqa: BLE001
+            return None
+
+    # The week before the target is the live one (its deadline has passed);
+    # target_gw - 1 rather than based_on_gw + 1, in case the bundled
+    # bootstrap is a few days stale and more than one deadline has passed.
+    live_gw = target_gw - 1
+
+    # The team itself first (an unknown ID or a refusal stops here), then the rest side by side.
+    fetches = ThreadPoolExecutor(max_workers=4)
     try:
         entry = _first_fpl_get(f"/entry/{team_id}/")
-        history = _fpl_get(f"/entry/{team_id}/history/")
+        history_call = fetches.submit(_fpl_get, f"/entry/{team_id}/history/")
+        picks_call = fetches.submit(_fpl_get, f"/entry/{team_id}/event/{based_on_gw}/picks/")
+        transfers_call = fetches.submit(_fetch_transfers)
+        live_call = fetches.submit(_fetch_gw_picks, live_gw) if live_gw > based_on_gw else None
+        history = history_call.result()
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return 404, {"error": f"no FPL team found with ID {team_id}"}
@@ -184,10 +213,12 @@ def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
         return 502, {"error": f"FPL API error: {exc}"}
     except urllib.error.URLError as exc:
         return 502, {"error": f"couldn't reach the FPL API: {exc}"}
+    finally:
+        fetches.shutdown(wait=False)  # takes no new work; the calls already under way carry on
 
     no_picks = {"error": f"team {team_id} has no picks recorded for GW{based_on_gw} yet"}
     try:
-        picks_payload = _fpl_get(f"/entry/{team_id}/event/{based_on_gw}/picks/")
+        picks_payload = picks_call.result()
     except urllib.error.HTTPError as exc:
         # The team exists (its entry loaded), so a 404 here means it didn't play that week:
         # it joined after it. That is the 422 the app words as "check back after the next
@@ -205,25 +236,13 @@ def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
     if not picks:
         return 422, no_picks
 
-    def _fetch_gw_picks(gw: int) -> dict | None:
-        # Best effort, inside a ~10s function budget: any failure (404, timeout,
-        # bad JSON) falls back to the Free Hit squad rather than failing the build.
-        try:
-            return _fpl_get(f"/entry/{team_id}/event/{gw}/picks/", timeout=4)
-        except Exception:  # noqa: BLE001
-            return None
-
     # Mid-gameweek (the next gameweek's deadline has passed but it hasn't
     # finished), that week's picks are already public and are the squad the
     # manager actually holds now -- with this week's transfers in it. Before
     # the deadline FPL answers 404 and the last finished week stands.
-    # The week before the target is the live one (its deadline has passed);
-    # target_gw - 1 rather than based_on_gw + 1, in case the bundled
-    # bootstrap is a few days stale and more than one deadline has passed.
     squad_gw, squad_chip = based_on_gw, picks_payload.get("active_chip")
     squad_from_picks, squad_from_entry = picks, entry_history
-    live_gw = target_gw - 1
-    live = _fetch_gw_picks(live_gw) if live_gw > based_on_gw else None
+    live = live_call.result() if live_call else None
     if live and live.get("picks"):
         squad_gw, squad_chip = live_gw, live.get("active_chip")
         squad_from_picks, squad_from_entry = live["picks"], live.get("entry_history", {})
@@ -240,13 +259,6 @@ def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
 
     pool_ctx = _get_pool_context(bootstrap, target_gw)
     extra_elements = _listings_for_unknown(squad_ids, pool_ctx["elementsById"])
-    # FPL selling prices need the team's transfer history; without it, today's prices (and the
-    # bank note says so). Never let it fail the forecast.
-    try:
-        transfers = _fpl_get(f"/entry/{team_id}/transfers/", timeout=4)
-        transfers = transfers if isinstance(transfers, list) else None
-    except Exception:  # noqa: BLE001
-        transfers = None
     forecast = compute_forecast.build_personal_forecast(
         bootstrap,
         pool_ctx,
@@ -264,7 +276,7 @@ def build_forecast_for_team(team_id: int) -> tuple[int, dict]:
             reverted_from if reverted_from is not None else (squad_gw if squad_gw != based_on_gw else None)
         ),
         extra_elements=extra_elements,
-        transfers=transfers,
+        transfers=transfers_call.result(),
     )
     forecast["teamName"] = entry.get("name")
     forecast["managerName"] = f"{entry.get('player_first_name', '')} {entry.get('player_last_name', '')}".strip()
